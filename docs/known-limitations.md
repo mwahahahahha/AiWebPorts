@@ -18,11 +18,13 @@
 5. **Optional data removed:** Go type archives (`typeinfo/golang`, 103 MiB) and Windows
    symbol lists (`Base/data/symbols`, 28 MiB) are not shipped. Generic, Win32 and macOS
    data type archives are kept.
-6. **Python scripting is not available**, and **Java scripting is not usable in this
-   browser build either.** `GhidraScriptMgrPlugin` fails to construct because its
+6. **Python scripting is not available.** In the browser test, Java scripting was not
+   usable either: `GhidraScriptMgrPlugin` failed to construct because its
    `OSGiParallelLock` calls `FileChannel.lock()`, which throws `NullPointerException`
-   under CheerpJ. Closing the `Error Restoring Plugins` dialog lets CodeBrowser open.
-   Python scripting additionally needs PyGhidra/native CPython (excluded).
+   under CheerpJ, and closing the `Error Restoring Plugins` dialog let CodeBrowser open.
+   A no-op drop-in `OSGiParallelLock` was added to the launcher classes after that test;
+   the browser flow and script execution with this shim were not re-tested. Python
+   scripting needs PyGhidra/native CPython (excluded).
 7. **Shared projects / Ghidra Server are not available.** Use Non-Shared projects stored in
    `/files`.
 8. **No restore of last opened project by the launcher.** The browser launcher opens the

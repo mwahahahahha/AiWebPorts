@@ -58,7 +58,7 @@ def copy_tree(src_root: Path, dst_root: Path, rel: str, skip_data: set[str]) -> 
             relp = p.relative_to(src_root).as_posix()
             if p.is_dir() and (name in SKIP_DIR_NAMES or relp in skip_data):
                 ignored.add(name)
-            elif name.endswith("-src.zip") or name == ".dbDirLock":
+            elif name.endswith("-src.zip") or name.endswith(".lock") or name == ".dbDirLock":
                 ignored.add(name)
         return ignored
 

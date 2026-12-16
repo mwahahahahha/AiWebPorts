@@ -96,8 +96,8 @@ steps without that class loader:
 
 ### Browser compatibility shims
 
-Two platform gaps in CheerpJ 5.0 (Java 25 preview) were found with the real application and
-handled without editing the original Ghidra release:
+Three platform gaps in CheerpJ 5.0 (Java 25 preview) were found with the real application
+and handled without editing the original Ghidra release:
 
 - **File locking:** `FileChannel.tryLock()` throws `NullPointerException` in
   `sun.nio.ch.FileLockTable.add()`. Ghidra's `LockFactory` probes channel locking without
@@ -112,6 +112,12 @@ handled without editing the original Ghidra release:
   is a drop-in replacement with the same package, class and method; it builds unique IDs from
   a per-session value, `System.nanoTime()` and an atomic counter, with no socket. The launcher
   JAR is added first to `ghidra-web.jar`, so the JVM loads this class instead of the original.
+- **Scripting plugin lock:** `ghidra.app.plugin.core.osgi.OSGiParallelLock` calls
+  `FileChannel.lock()` while `GhidraScriptMgrPlugin` constructs, which throws
+  `NullPointerException` under CheerpJ and showed an `Error Restoring Plugins` dialog.
+  `launcher/src/ghidra/app/plugin/core/osgi/OSGiParallelLock.java` is a no-op drop-in with
+  the same package, name and public API, also linked first in the fat JAR. The browser flow
+  with this shim was not re-tested.
 
 ### Performance technique: single-JAR class lookup
 
