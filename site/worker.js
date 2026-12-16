@@ -15,22 +15,24 @@ const JAR_PATH = "/ghidra-web.jar";
 const JAR_META_PATH = "/ghidra-web.jar.parts.json";
 const JAR_BUFFER_LIMIT = 8 * 1024 * 1024;
 
-let metaPromise = null;
+const metaCache = new Map();
 
 function loadMeta(env, origin) {
-  if (!metaPromise) {
-    metaPromise = env.ASSETS
+  let promise = metaCache.get(origin);
+  if (!promise) {
+    promise = env.ASSETS
       .fetch(new Request(new URL(JAR_META_PATH, origin)))
       .then(async (res) => {
         if (!res.ok) throw new Error("JAR metadata HTTP " + res.status);
         return res.json();
       })
       .catch((err) => {
-        metaPromise = null;
+        metaCache.delete(origin);
         throw err;
       });
+    metaCache.set(origin, promise);
   }
-  return metaPromise;
+  return promise;
 }
 
 function parseRange(value, size) {
@@ -69,27 +71,49 @@ async function fetchPart(env, origin, part, localStart, localEnd) {
   return new Blob([buf.slice(localStart, localEnd + 1)]).stream();
 }
 
+async function* iterateJar(meta, env, origin, start, end) {
+  let offset = start;
+  while (offset <= end) {
+    const part = meta.parts.find((p) => offset >= p.offset && offset < p.offset + p.size);
+    if (!part) throw new Error("JAR part map does not cover byte " + offset);
+    const partEnd = Math.min(end, part.offset + part.size - 1);
+    const body = await fetchPart(env, origin, part, offset - part.offset, partEnd - part.offset);
+    const reader = body.getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        yield value;
+      }
+    } finally {
+      try {
+        await reader.cancel();
+      } catch {
+        /* already closed */
+      }
+    }
+    offset = partEnd + 1;
+  }
+}
+
 function partStream(meta, env, origin, start, end) {
+  // Pull one chunk per pull() call so a full GET streams with backpressure.
+  const iter = iterateJar(meta, env, origin, start, end)[Symbol.asyncIterator]();
   return new ReadableStream({
     async pull(controller) {
       try {
-        let offset = start;
-        while (offset <= end) {
-          const part = meta.parts.find((p) => offset >= p.offset && offset < p.offset + p.size);
-          if (!part) throw new Error("JAR part map does not cover byte " + offset);
-          const partEnd = Math.min(end, part.offset + part.size - 1);
-          const body = await fetchPart(env, origin, part, offset - part.offset, partEnd - part.offset);
-          const reader = body.getReader();
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            controller.enqueue(value);
-          }
-          offset = partEnd + 1;
-        }
-        controller.close();
+        const { done, value } = await iter.next();
+        if (done) controller.close();
+        else controller.enqueue(value);
       } catch (err) {
         controller.error(err);
+      }
+    },
+    async cancel() {
+      try {
+        await iter.return();
+      } catch {
+        /* ignore */
       }
     },
   });

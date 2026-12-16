@@ -9,7 +9,6 @@ Usage: scripts/package_site.py [--web web] [--site site] [--chunk-mib 20]
 """
 import argparse
 import json
-import os
 import shutil
 import sys
 from pathlib import Path
