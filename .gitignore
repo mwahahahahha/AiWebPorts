@@ -15,6 +15,9 @@
 /trial-ghidra/
 /testdata/*.elf
 
+# Generated Freebuff Sites deployment payload (run scripts/package_site.py)
+/site/assets/
+
 node_modules/
 *.log
 .DS_Store
