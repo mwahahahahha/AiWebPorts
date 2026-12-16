@@ -127,7 +127,6 @@ def main() -> int:
     if tmp.exists():
         tmp.unlink()
     with zipfile.ZipFile(out_jar) as zin, zipfile.ZipFile(tmp, "w", allowZip64=True) as zout:
-        names = set(zin.namelist())
         for info in zin.infolist():
             if info.filename in ("_Root/Ghidra/classModuleTree", "_Root/Ghidra/EXTENSION_POINT_CLASSES"):
                 continue

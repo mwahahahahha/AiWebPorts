@@ -7,7 +7,6 @@ copied unmodified except for signature files and module-info.class; META-INF
 service files are merged as required by ServiceLoader.
 """
 import argparse
-import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -19,7 +18,6 @@ Multi-Release: true\r
 """
 
 SERVICE_PREFIX = "META-INF/services/"
-SKIP_PREFIXES = ("META-INF/services/",)
 SKIP_ENTRIES = {"META-INF/MANIFEST.MF"}
 SKIP_SUFFIXES = (".SF", ".RSA", ".DSA", ".EC")
 

@@ -11,15 +11,10 @@ import shutil
 import sys
 from pathlib import Path
 
-# All framework modules and the release configuration are required.
-FRAMEWORK = [
-    "DB", "Docking", "Emulation", "FileSystem", "Generic", "Graph", "Gui",
-    "Help", "Project", "Pty", "SoftwareModeling", "Utility",
-]
-
 # Features kept in the browser edition. Dropped: BSim*, FunctionID, GhidraServer,
 # PyGhidra, GnuDemangler, SystemEmulation, SourceCodeLookup, GhidraGo and Debug/*
-# (see docs/limitations.md for why).
+# (see docs/known-limitations.md for why). All framework modules are kept through the
+# "Framework" tree below.
 FEATURES = [
     "Base", "BytePatterns", "ByteViewer", "CodeCompare", "DataGraph",
     "Decompiler", "DecompilerDependent", "FunctionGraph",
