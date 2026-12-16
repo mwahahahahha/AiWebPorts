@@ -113,7 +113,7 @@ The live site is https://ghidra-12-2-web-port-c2vnup.freebuff.site (production) 
 https://ghidra-12-2-web-port-c2vnup-preview.freebuff.site (preview). Both are
 published Freebuff Sites; the site ID is in `site/site-id.txt`.
 
-Sites runs a Worker plus static assets. Two platform limits need workarounds:
+Sites runs a Worker plus static assets. Three platform limits need workarounds:
 
 - One static file must be under 25 MiB. `ghidra-web.jar` is 75.7 MiB.
 - Worker static assets ignore HTTP `Range` headers, but CheerpJ probes every `/app` file
