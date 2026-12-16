@@ -111,8 +111,9 @@ module JARs are merged into `ghidra-web.jar` without changing class or resource 
 ### 3.8 Python and Java scripts
 
 - Ghidra ships example/automation scripts (`ghidra_scripts/*.py`, `*.java`). They stay
-  unchanged. Java scripts can be run by Ghidra's built-in Java script engine. Python scripts
-  need a Python interpreter (not available in this port; Ghidra's Python scripting uses
+  unchanged. Java scripting is not usable in this browser build because
+  `GhidraScriptMgrPlugin` fails on CheerpJ `FileChannel.lock()`. Python scripts need a
+  Python interpreter (not available in this port; Ghidra's Python scripting uses
   PyGhidra/Jython, and PyGhidra is excluded).
 
 ## 4. CheerpJ runtime terms (important)
