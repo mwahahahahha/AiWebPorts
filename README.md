@@ -11,6 +11,8 @@ are reused. Only a small launcher and static web shell were added.
 
 ![Ghidra CodeBrowser disassembling an x86-64 ELF in the browser](docs/screenshots/ghidra-disassembly.png)
 
+**Live site (Freebuff Sites):** https://ghidra-12-2-web-port-c2vnup.freebuff.site
+
 ## Status
 
 Verified in the browser test (details and errors in
@@ -41,9 +43,11 @@ The first start downloads the CheerpJ runtime, `ghidra-web.jar` (75.7 MiB) and t
 runtime tree. It takes a few minutes in a cold preview browser. Accept the Ghidra User
 Agreement dialog when it appears.
 
-To deploy, upload the contents of `web/` to static hosting with HTTPS and HTTP Range
-support (GitHub Pages, Netlify, Vercel). See
-[`docs/build-and-deploy.md`](docs/build-and-deploy.md).
+The live site runs on **Freebuff Sites**. It uses a small Worker (`site/worker.js`) that
+serves the static build, adds HTTP Range responses for CheerpJ and rebuilds
+`ghidra-web.jar` from 20 MiB parts (static asset files must be under 25 MiB). See
+[`docs/build-and-deploy.md`](docs/build-and-deploy.md) for the Sites deployment steps and
+other static hosts.
 
 ## Rebuild from upstream
 
@@ -84,6 +88,9 @@ web profile.
 launcher/       browser launcher source and compiled launcher JAR
 scripts/        fetch, build, staging, indexing and asset-inventory scripts
 web/            deployable static site (index.html, app.js, styles.css, assets/, docs/)
+site/           Freebuff Sites worker and site id; site/assets/ is generated
+sites-manifest.json  Freebuff Sites deploy manifest
+scripts/package_site.py  copy web/ to site/assets and split the JAR into parts
 docs/           technical report, strategy, compatibility, testing, limitations, licenses
 server.mjs      local static server with Range requests and CheerpJ directory listings
 ```

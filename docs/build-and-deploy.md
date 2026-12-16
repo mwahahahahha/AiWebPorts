@@ -107,7 +107,43 @@ Notes for static hosts:
   runtime tree adds about 130 MiB. The complete `web/` build is typically uploaded as a
   deployment artifact, not committed to Git.
 
-## 6. Repository source layout
+## 6. Deploy to Freebuff Sites (live site)
+
+The live site is https://ghidra-12-2-web-port-c2vnup.freebuff.site (production) and
+https://ghidra-12-2-web-port-c2vnup-preview.freebuff.site (preview). Both are
+published Freebuff Sites; the site ID is in `site/site-id.txt`.
+
+Sites runs a Worker plus static assets. Two platform limits need workarounds:
+
+- One static file must be under 25 MiB. `ghidra-web.jar` is 75.7 MiB.
+- Worker static assets ignore HTTP `Range` headers, but CheerpJ probes every `/app` file
+  with `Range: bytes=0-0` and reads the class-path JAR with Range requests.
+- Sites rejects hidden files (Ghidra ships `Decompiler/src/decompile/.cproject`).
+
+`scripts/package_site.py` copies `web/` to `site/assets/`, skips hidden files and symlinks,
+and splits `ghidra-web.jar` into four 20 MiB parts plus `ghidra-web.jar.parts.json`.
+`site/worker.js` then:
+
+1. serves `site/assets/` with `env.ASSETS.fetch`;
+2. returns `206` with `Content-Range` and `Content-Length` for any static file Range
+   request (including empty files: `416` with `bytes */0`, as the local server does);
+3. serves `/ghidra-web.jar` as one virtual file across the parts for GET, HEAD and Range
+   requests (including ranges that cross part boundaries);
+4. returns `301` for extensionless directory paths without a trailing slash (`/dir` ->
+   `/dir/`), because CheerpJ detects directories from that redirect.
+
+Package and deploy:
+
+```bash
+python3 scripts/package_site.py
+# deploy sites-manifest.json to the preview environment first, test, then production
+```
+
+The manifest is `sites-manifest.json`: entrypoint `site/worker.js` (type `esm`),
+assets directory `site/assets`, `spa: false`, compatibility date `2026-12-16`.
+Generated `site/assets/` is ignored by git; rebuild it with `scripts/package_site.py`.
+
+## 7. Repository source layout
 
 ```text
 launcher/src/web/GhidraWebLauncher.java  browser launcher for Ghidra
@@ -121,6 +157,11 @@ scripts/generate_indexes.py             CheerpJ index.list + index.html markers
 scripts/extract_assets.py               extract original PNGs
 scripts/asset_inventory.py              asset inventory generator
 server.mjs                              local static server with Range + listings
+scripts/package_site.py                 package web/ and split the JAR for Sites
+site/worker.js                          Freebuff Sites Worker (Range + virtual JAR +
+                                        directory redirects)
+site/site-id.txt                        Freebuff Sites site ID
+sites-manifest.json                     Freebuff Sites deploy manifest
 web/                                    deployable site (index.html, app.js, styles.css,
                                         assets/, docs/, and generated build output)
 docs/                                   reports and guides
