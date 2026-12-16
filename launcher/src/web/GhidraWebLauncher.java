@@ -34,6 +34,7 @@ public class GhidraWebLauncher {
     System.out.flush();
   }
 
+  /** DefaultProjectManager has a protected constructor, so a small subclass exposes it. */
   private static class WebProjectManager extends DefaultProjectManager {
     WebProjectManager() {
       super();

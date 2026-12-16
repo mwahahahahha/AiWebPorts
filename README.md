@@ -23,10 +23,11 @@ Verified in the browser test (details and errors in
   39 memory blocks, 16 functions, 50 symbols) and CodeBrowser disassembly work. For a
   binary with DWARF debug data, uncheck the `DWARF` analyzer in Analysis Options; the
   default run otherwise aborts in Ghidra's DWARF analyzer.
-- **Not available:** native decompiler (verified `Decompiler Not Found`), Java/Python
-  scripting (`GhidraScriptMgrPlugin` fails on `FileChannel.lock`), GNU demangler, PDB
-  helper, Ghidra Server, BSim, debugger agents, Function ID. See
-  [`docs/known-limitations.md`](docs/known-limitations.md).
+- **Not available:** native decompiler (verified `Decompiler Not Found`), GNU demangler,
+  PDB helper, Ghidra Server, BSim, debugger agents, Function ID, Python scripting. Java
+  scripting failed in the browser test (`GhidraScriptMgrPlugin` hit CheerpJ
+  `FileChannel.lock()`); a no-op `OSGiParallelLock` shim was added afterwards and was not
+  re-tested. See [`docs/known-limitations.md`](docs/known-limitations.md).
 
 ## Quick start (use the built site)
 
@@ -64,7 +65,9 @@ web profile.
    because CheerpJ `FileChannel.tryLock()` throws `NullPointerException`.
    `launcher/src/ghidra/framework/store/FileIDFactory.java` is a drop-in replacement for
    the original class: it generates file IDs without `ServerSocket` (CheerpJ lacks the
-   native `UnixDispatcher.init`). Both launcher classes are linked first in the fat JAR.
+   native `UnixDispatcher.init`). `launcher/src/ghidra/app/plugin/core/osgi/OSGiParallelLock.java`
+   is a no-op drop-in for the scripting plugin lock that calls `FileChannel.lock()`.
+   All launcher classes are linked first in the fat JAR.
 2. `scripts/build_fatjar.py` merges the 96 selected Ghidra module JARs and the launcher
    into `web/ghidra-web.jar`.
 3. `scripts/build_singlejar_index.py` generates `EXTENSION_POINT_CLASSES` and

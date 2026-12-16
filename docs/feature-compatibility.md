@@ -29,7 +29,7 @@ available** = cannot work in this port.
 | Ghidra Server / shared projects | **Not available** | Server module excluded; use Non-Shared projects |
 | Debugger (dbgeng, x64dbg, DAP, RMI trace) | **Not available** | Debug modules depend on native agents; excluded |
 | Python scripting (PyGhidra) | **Not available** | Needs native CPython; PyGhidra excluded |
-| Java scripting / Scripting console | **Not available** | `GhidraScriptMgrPlugin` fails to construct (`Error Restoring Plugins`) because `OSGiParallelLock` calls `FileChannel.lock()`, which throws `NullPointerException` in CheerpJ. The CodeBrowser still opens after closing the dialog |
+| Java scripting / Scripting console | Previously failed; shim not re-tested | In the browser test `GhidraScriptMgrPlugin` failed to construct (`Error Restoring Plugins`) because `OSGiParallelLock` calls `FileChannel.lock()`, which throws `NullPointerException` in CheerpJ. A no-op drop-in `OSGiParallelLock` was added after the test; the browser flow and actual Java script execution were not re-tested |
 | Processor coverage | Partial by design | x86, ARM, AARCH64, MIPS, PowerPC, RISCV, JVM, Dalvik. Other processors can be added with `PROFILE=full` |
 | File upload / download | Upload works; download not tested | CheerpJ adds an upload button to Java window title bars; uploaded `crackme.elf` to `/files/uploads` and imported it. Downloads from `/files/downloads` were not tested |
 | Clipboard | Present, not verified | Provided by CheerpJ window manager |
