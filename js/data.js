@@ -149,6 +149,10 @@ export const APPS = {
     name: 'Frida', icon: 'assets/icons/app-frida.svg', w: 1180, h: 740, minW: 780, minH: 520,
     category: 'GitHub Apps', desc: 'Dynamic instrumentation toolkit in the browser', keywords: 'frida dynamic instrumentation hooking reverse engineering security frida-server cli repl github branch',
   },
+  binwalk: {
+    name: 'Binwalk', icon: 'assets/icons/app-binwalk.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Firmware analysis and extraction in the browser', keywords: 'binwalk firmware analysis extraction reverse engineering gzip romfs squashfs entropy wasm github branch',
+  },
 };
 
 export const PINNED_START = ['edge', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'store', 'explorer', 'settings', 'photos', 'xbox', 'solitaire', 'paint', 'clock', 'calculator', 'notepad'];
@@ -160,7 +164,7 @@ export const START_CATEGORIES = [
   { name: 'Creativity', apps: ['photos', 'paint'] },
   { name: 'Entertainment', apps: ['solitaire', 'xbox'] },
   { name: 'Other', apps: ['edge', 'store', 'copilot', 'linkedin', 'getstarted'] },
-  { name: 'GitHub Apps', apps: ['frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'] },
+  { name: 'GitHub Apps', apps: ['frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry', 'binwalk'] },
 ];
 
 export const ALL_APPS = Object.entries(APPS).filter(([, a]) => !a.hidden).map(([id, a]) => ({ id, ...a })).sort((a, b) => a.name.localeCompare(b.name));

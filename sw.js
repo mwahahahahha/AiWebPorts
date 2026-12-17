@@ -13,6 +13,7 @@ const PROXY_APPS = {
   angr: { branch: 'angr', root: 'web' },
   mindustry: { branch: 'mindustry', root: 'site' },
   frida: { branch: 'frida', root: 'web' },
+  binwalk: { branch: 'binwalk', root: 'web' },
 };
 
 const MIME = {

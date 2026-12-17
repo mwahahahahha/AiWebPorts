@@ -220,6 +220,7 @@ const APP_ALIASES = {
   rzweb: 'rizin', retdec: 'retdec', 'retdec web': 'retdec', ghidra: 'ghidra', 'ghidra web': 'ghidra',
   mindustry: 'mindustry', 'mindustry web': 'mindustry', angr: 'angr', 'angr management': 'angr',
   frida: 'frida', 'frida web': 'frida', 'frida cli': 'frida',
+  binwalk: 'binwalk', 'binwalk web': 'binwalk', firmware: 'binwalk', 'firmware analysis': 'binwalk',
   'get started': 'getstarted', tips: 'getstarted', 'microsoft solitaire': 'solitaire', cards: 'solitaire',
 };
 

@@ -42,6 +42,12 @@ export const FALLBACK_BRANCH_APPS = [
     description: 'Frida 17.32.1 dynamic instrumentation toolkit ported to the browser. IDE, Frida CLI/REPL terminal and live Browser Lab targets, plus real remote frida-server support over WebSocket.',
     license: 'MIT (port) / LGPL-2.0+ with WxWindows exception (Frida)', sizeHint: '~3 MB',
   },
+  {
+    id: 'binwalk', name: 'Binwalk', branch: 'binwalk', repoPath: 'web', entry: 'index.html', source: 'github',
+    fallbackUrl: 'https://binwalk-3-1-1-web-port-jh43gm-preview.freebuff.site/', branchUrl: `https://github.com/${REPO}/tree/binwalk`,
+    description: 'Binwalk 3.1.1 firmware analysis tool. Original Rust engine compiled to WebAssembly: 111 signatures, 40 built-in extractors, recursive extraction, carving, entropy graphs and JSON logs. Runs fully in a Web Worker.',
+    license: 'MIT', sizeHint: '~1.3 MB',
+  },
 ];
 
 let catalog = FALLBACK_BRANCH_APPS.map(a => ({ ...a }));

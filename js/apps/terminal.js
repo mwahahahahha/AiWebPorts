@@ -5,7 +5,7 @@ import * as VFS from '../vfs.js';
 import { esc, uid, formatBytes, fmtDateTimeShort, fmtTime, fmtShortDate } from '../util.js';
 import { openContextMenuAt, requestOpenNode } from '../ui.js';
 
-const APP_COMMANDS = ['explorer', 'notepad', 'calculator', 'calc', 'settings', 'paint', 'photos', 'edge', 'store', 'clock', 'terminal', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'xbox', 'solitaire', 'copilot', 'linkedin', 'frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'];
+const APP_COMMANDS = ['explorer', 'notepad', 'calculator', 'calc', 'settings', 'paint', 'photos', 'edge', 'store', 'clock', 'terminal', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'xbox', 'solitaire', 'copilot', 'linkedin', 'frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry', 'binwalk'];
 
 // Live controllers for every open Terminal window, used by Copilot tools.
 const liveControllers = new Map();
