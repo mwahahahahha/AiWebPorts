@@ -15,6 +15,7 @@ const PROXY_APPS = {
   mindustry: { branch: 'mindustry', root: 'site' },
   frida: { branch: 'frida', root: 'web' },
   binwalk: { branch: 'binwalk', root: 'web' },
+  jadx: { branch: 'Jadx', root: 'web' },
 };
 
 const MIME = {
@@ -29,6 +30,7 @@ const MIME = {
   woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', eot: 'application/vnd.ms-fontobject',
   mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'video/webm', mp4: 'video/mp4',
   pdf: 'application/pdf', zip: 'application/zip', gz: 'application/gzip', tar: 'application/x-tar',
+  jar: 'application/java-archive', apk: 'application/vnd.android.package-archive',
   pak: 'application/octet-stream', whl: 'application/octet-stream', manifest: 'text/cache-manifest',
 };
 
@@ -142,6 +144,34 @@ self.addEventListener('message', event => {
 
 async function proxyFetch(event, appId, app, rest) {
   const url = new URL(event.request.url);
+  const range = event.request.headers.get('range');
+  const rawUrl = `${RAW_BASE}/${app.branch}/${app.root}/${rest}${url.search}`;
+
+  // CheerpJ loads JAR files with HTTP Range requests. Forward the Range header and
+  // return GitHub's 206 response untouched; partial bodies must not go into Cache Storage.
+  if (range) {
+    let partial;
+    try {
+      partial = await fetch(rawUrl, { cache: 'no-store', redirect: 'follow', headers: { Range: range } });
+    } catch (err) {
+      return textResponse(503, `Could not reach GitHub for ${appId}/${rest}. Check your connection and try again.`);
+    }
+    if (partial.status !== 206 && !partial.ok) {
+      return textResponse(partial.status, `GitHub returned HTTP ${partial.status} for ${app.branch}/${app.root}/${rest}.`);
+    }
+    const headers = new Headers();
+    headers.set('Content-Type', partial.headers.get('Content-Type') || mimeFor(rest));
+    headers.set('Accept-Ranges', 'bytes');
+    headers.set('Cache-Control', 'no-cache');
+    headers.set('X-Win11-Branch-Source', `${app.branch}/${app.root}/${rest}`);
+    const contentRange = partial.headers.get('Content-Range');
+    if (contentRange) headers.set('Content-Range', contentRange);
+    const contentLength = partial.headers.get('Content-Length');
+    if (contentLength) headers.set('Content-Length', contentLength);
+    const body = event.request.method === 'HEAD' ? null : await partial.arrayBuffer();
+    return new Response(body, { status: partial.status, statusText: partial.statusText, headers });
+  }
+
   const cache = cacheEnabled ? await caches.open(CACHE_NAME) : null;
   const cacheKey = url.origin + url.pathname;
   if (cache) {
@@ -157,7 +187,6 @@ async function proxyFetch(event, appId, app, rest) {
     } catch (_) {}
   }
 
-  const rawUrl = `${RAW_BASE}/${app.branch}/${app.root}/${rest}${url.search}`;
   let upstream;
   try {
     upstream = await fetch(rawUrl, { cache: 'no-store', redirect: 'follow' });
@@ -171,6 +200,7 @@ async function proxyFetch(event, appId, app, rest) {
   const headers = {
     'Content-Type': mimeFor(rest),
     'Content-Length': String(body.byteLength),
+    'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-cache',
     'X-Win11-Branch-Source': `${app.branch}/${app.root}/${rest}`,
   };
