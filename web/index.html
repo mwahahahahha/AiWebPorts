@@ -1,69 +1,332 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ghidra 12.2 — Web</title>
-  <link rel="icon" type="image/png" href="assets/ghidra-icon-32.png">
-  <link rel="stylesheet" href="styles.css">
-  <script>
-    // Capture console output early: the launcher and CheerpJ log progress here.
-    window.__cjl = [];
-    for (const k of ['log', 'info', 'warn', 'error', 'debug']) {
-      const orig = console[k].bind(console);
-      console[k] = (...args) => {
-        try {
-          window.__cjl.push(k + ': ' + args.map((x) => (x && x.stack) || String(x)).join(' '));
-          if (window.__cjl.length > 4000) window.__cjl.splice(0, 1000);
-        } catch (e) {}
-        orig(...args);
-      };
-    }
-    window.addEventListener('error', (e) => window.__cjl.push('window.error: ' + e.message));
-    window.addEventListener('unhandledrejection', (e) => window.__cjl.push('unhandledrejection: ' + ((e.reason && e.reason.stack) || e.reason)));
-  </script>
-  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <meta name="description" content="RetDec Web: the RetDec v5.0 retargetable machine-code decompiler, compiled to WebAssembly and running in your browser.">
+  <meta name="color-scheme" content="dark">
+  <title>RetDec Web — WebAssembly decompiler</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261217">
 </head>
 <body>
-  <div id="stage">
-    <div id="display"></div>
-  </div>
-
-  <div id="boot" role="status" aria-live="polite">
-    <div class="boot-card">
-      <div class="boot-head">
-        <img src="assets/ghidra-icon-64.png" alt="" width="48" height="48">
-        <div>
-          <h1>Ghidra <span>12.2</span></h1>
-          <p class="sub">Software Reverse Engineering Suite &mdash; running in your browser</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="RetDec">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2dd4bf"/>
+                <stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#0f1b2d" stroke="url(#brandGrad)" stroke-width="1.5"/>
+            <path d="M13 13.5h7.4c3.3 0 5.4 1.8 5.4 4.7 0 2.1-1.2 3.6-3.2 4.2l3.9 5.6h-3.9l-3.2-4.9h-2.7v4.9H13V13.5zm3.7 2.9v3.8h3.2c1.3 0 2.1-.7 2.1-1.9 0-1.2-.8-1.9-2.1-1.9h-3.2z" fill="url(#brandGrad)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>RetDec <span>Web</span></h1>
+          <p>v5.0 decompiler &middot; original C++ engine compiled to WebAssembly</p>
         </div>
       </div>
-      <p id="boot-status">Loading CheerpJ 5.0 (Java 25 preview)&hellip;</p>
-      <div class="bar"><div id="boot-bar"></div></div>
-      <ol id="boot-steps">
-        <li data-step="runtime">Start CheerpJ browser JVM</li>
-        <li data-step="jar">Load Ghidra runtime (ghidra-web.jar)</li>
-        <li data-step="modules">Discover Ghidra modules and themes</li>
-        <li data-step="ui">Open Ghidra windows</li>
-      </ol>
-      <details id="boot-details">
-        <summary>Startup log</summary>
-        <pre id="boot-log"></pre>
-      </details>
-      <p class="fine">First start downloads the runtime and Ghidra data (about 100&nbsp;MB). Later starts reuse browser cache. Ghidra 12.2 is Apache-2.0 licensed. Browser JVM: CheerpJ Community Edition (personal / non-business use; see <a href="docs/asset-license-report.md">licensing notes</a>).</p>
-    </div>
+      <div class="topbar-right">
+        <span id="enginePill" class="pill pill-idle" role="status" aria-live="polite">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="enginePillText">Engine idle</span>
+        </span>
+        <a class="ghost-link" href="https://github.com/avast/retdec" target="_blank" rel="noopener noreferrer">Upstream RetDec &#8599;</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-column">
+        <section class="card input-card" aria-labelledby="inputHeading">
+          <div class="card-head">
+            <h2 id="inputHeading"><span class="step-badge">1</span> Choose a binary</h2>
+            <span id="fileMeta" class="muted small">No file selected</span>
+          </div>
+
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose a binary file or drop it here">
+            <input id="fileInput" type="file" hidden>
+            <div class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"/>
+                <path d="m7 9 5-5 5 5"/>
+                <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop an executable here or <span class="link-look">browse files</span></p>
+            <p class="drop-hint">ELF, PE, Mach-O, COFF, Intel HEX, raw binary &middot; max 64 MB &middot; files stay in your browser</p>
+            <div id="selectedFile" class="selected-file hidden">
+              <span class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <path d="M14 2v6h6"/>
+                </svg>
+              </span>
+              <span id="selectedFileName" class="selected-name"></span>
+              <span id="selectedFileSize" class="selected-size muted small"></span>
+              <button id="clearFileBtn" type="button" class="icon-btn" title="Remove file" aria-label="Remove selected file">&times;</button>
+            </div>
+          </div>
+
+          <div class="samples-row">
+            <span class="muted small">Try a sample:</span>
+            <div class="sample-chips">
+              <button type="button" class="chip" data-sample="samples/crackme_O0.elf" data-name="crackme_O0.elf">crackme_O0.elf <span class="chip-tag">-O0</span></button>
+              <button type="button" class="chip" data-sample="samples/crackme_O2.elf" data-name="crackme_O2.elf">crackme_O2.elf <span class="chip-tag">-O2</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card options-card" aria-labelledby="optionsHeading">
+          <div class="card-head">
+            <h2 id="optionsHeading"><span class="step-badge">2</span> Options</h2>
+            <span class="muted small">RetDec CLI flags</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Input mode</span>
+            <div class="segmented" role="group" aria-label="Input mode">
+              <label>
+                <input type="radio" name="mode" value="bin" checked>
+                <span>Executable / binary</span>
+              </label>
+              <label>
+                <input type="radio" name="mode" value="raw">
+                <span>Raw binary</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="rawFields" class="raw-fields hidden">
+            <div class="field-grid three">
+              <label class="field">
+                <span class="field-label">Architecture</span>
+                <select id="arch">
+                  <option value="x86-64">x86-64</option>
+                  <option value="x86">x86</option>
+                  <option value="arm">ARM</option>
+                  <option value="thumb">Thumb</option>
+                  <option value="arm64">ARM64</option>
+                  <option value="mips">MIPS</option>
+                  <option value="pic32">PIC32</option>
+                  <option value="powerpc">PowerPC</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Endianness</span>
+                <select id="endian">
+                  <option value="little">Little</option>
+                  <option value="big">Big</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Bit size</span>
+                <select id="bits">
+                  <option value="16">16</option>
+                  <option value="32">32</option>
+                  <option value="64" selected>64</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">Section VMA</span>
+                <input id="rawSectionVma" type="text" inputmode="text" placeholder="0x1000" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field">
+                <span class="field-label">Entry point</span>
+                <input id="rawEntryPoint" type="text" inputmode="text" placeholder="0x1000" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <p class="hint">Raw mode requires an architecture, endianness, bit size, section VMA and entry point.</p>
+          </div>
+
+          <div class="field-grid two">
+            <label class="field">
+              <span class="field-label">Output format</span>
+              <select id="outputFormat">
+                <option value="plain">C source (plain)</option>
+                <option value="json">JSON</option>
+                <option value="json-human">JSON (human-readable)</option>
+              </select>
+            </label>
+            <div class="field checks-single">
+              <label class="check">
+                <input id="keepUnreachable" type="checkbox">
+                <span>Keep unreachable functions <code>-k</code></span>
+              </label>
+              <label class="check">
+                <input id="verboseLog" type="checkbox" checked>
+                <span>Show RetDec phase log</span>
+              </label>
+            </div>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced options</summary>
+            <div class="advanced-body">
+              <fieldset>
+                <legend>Selective decompilation</legend>
+                <div class="field-grid two">
+                  <label class="field">
+                    <span class="field-label">Functions <span class="muted">(<code>--select-functions</code>)</span></span>
+                    <input id="selectFunctions" type="text" placeholder="main,checksum" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Address ranges <span class="muted">(<code>--select-ranges</code>)</span></span>
+                    <input id="selectRanges" type="text" placeholder="0x401136-0x401180" autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+                <label class="check">
+                  <input id="selectDecodeOnly" type="checkbox">
+                  <span>Decode only selected parts <code>--select-decode-only</code></span>
+                </label>
+              </fieldset>
+
+              <fieldset>
+                <legend>Backend</legend>
+                <div class="field-grid two">
+                  <label class="field">
+                    <span class="field-label">Variable renamer</span>
+                    <select id="backendVarRenamer">
+                      <option value="">Default (readable)</option>
+                      <option value="readable">readable</option>
+                      <option value="address">address</option>
+                      <option value="hungarian">hungarian</option>
+                      <option value="simple">simple</option>
+                      <option value="unified">unified</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Call info obtainer</span>
+                    <select id="backendCallInfoObtainer">
+                      <option value="">Default (optim)</option>
+                      <option value="optim">optim</option>
+                      <option value="pessim">pessim</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="checks-grid">
+                  <label class="check"><input id="keepLibraryFuncs" type="checkbox"><span>Keep library functions</span></label>
+                  <label class="check"><input id="noVarRenaming" type="checkbox"><span>No variable renaming</span></label>
+                  <label class="check"><input id="noCompoundOperators" type="checkbox"><span>No compound operators</span></label>
+                  <label class="check"><input id="noSymbolicNames" type="checkbox"><span>No symbolic names</span></label>
+                  <label class="check"><input id="noTimeVaryingInfo" type="checkbox"><span>No time-varying info</span></label>
+                  <label class="check"><input id="noOpts" type="checkbox"><span>Disable backend optimizations</span></label>
+                  <label class="check"><input id="emitCfg" type="checkbox"><span>Emit CFG (<code>.dot</code>)</span></label>
+                  <label class="check"><input id="emitCg" type="checkbox"><span>Emit call graph (<code>.dot</code>)</span></label>
+                </div>
+                <div class="field-grid two">
+                  <label class="field">
+                    <span class="field-label">Disabled optimizer opts</span>
+                    <input id="backendDisabledOpts" type="text" placeholder="comma-separated names" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Enabled optimizer opts</span>
+                    <input id="backendEnabledOpts" type="text" placeholder="comma-separated names" autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Archive &amp; limits</legend>
+                <div class="field-grid two">
+                  <label class="field">
+                    <span class="field-label">Archive member index <span class="muted">(<code>--ar-index</code>)</span></span>
+                    <input id="arIndex" type="number" min="0" step="1" placeholder="e.g. 0" autocomplete="off">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Archive member name <span class="muted">(<code>--ar-name</code>)</span></span>
+                    <input id="arName" type="text" placeholder="e.g. main.o" autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+                <label class="check">
+                  <input id="disableStaticCodeDetection" type="checkbox">
+                  <span>Disable static-code detection <code>--disable-static-code-detection</code></span>
+                </label>
+                <label class="field timeout-field">
+                  <span class="field-label">Timeout in seconds <span class="muted">(0 = no timeout)</span></span>
+                  <input id="timeoutSeconds" type="number" min="0" step="1" value="0">
+                </label>
+                <p class="hint">A timeout is enforced by the browser page, which stops the Web Worker and discards its Wasm memory. RetDec's internal thread-based timeout is disabled because the engine is single-threaded in the browser.</p>
+              </fieldset>
+            </div>
+          </details>
+        </section>
+
+        <div class="actions">
+          <button id="decompileBtn" type="button" class="btn btn-primary" disabled>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span id="decompileBtnLabel">Decompile</span>
+          </button>
+          <button id="cancelBtn" type="button" class="btn btn-danger" hidden>Cancel</button>
+        </div>
+      </aside>
+
+      <section class="card results-card" aria-labelledby="resultsHeading">
+        <div class="results-head">
+          <div>
+            <h2 id="resultsHeading"><span class="step-badge">3</span> Result</h2>
+            <p id="statusDetail" class="status-detail muted">Choose a binary and press Decompile.</p>
+          </div>
+          <div class="result-meta">
+            <span id="elapsedLabel" class="mono muted small" aria-live="off"></span>
+          </div>
+        </div>
+
+        <div id="messageBox" class="message-box hidden" role="alert">
+          <span class="message-icon" aria-hidden="true">!</span>
+          <div id="messageText" class="message-text"></div>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap hidden" aria-hidden="true">
+          <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+          <span id="progressLabel" class="progress-label muted small"></span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-art" aria-hidden="true">
+            <div class="empty-window">
+              <div class="empty-dots"><span></span><span></span><span></span></div>
+              <pre class="empty-code">int32_t <span class="tok-fn">main</span>(int argc, char ** argv) {
+    if (argc &lt; 2) {
+        <span class="tok-call">puts</span>(<span class="tok-str">"Nope"</span>);
+        return 0;
+    }
+    <span class="tok-call">puts</span>(<span class="tok-str">"OK"</span>);
+    return 0;
+}</pre>
+            </div>
+          </div>
+          <h3>Ready to decompile</h3>
+          <p>Load a binary or pick one of the samples, then press <strong>Decompile</strong>. RetDec runs locally in a Web Worker &mdash; your file is never uploaded.</p>
+          <div class="empty-badges">
+            <span class="badge">RetDec v5.0 engine</span>
+            <span class="badge">LLVM 8 IR pipeline</span>
+            <span class="badge">C / JSON output</span>
+            <span class="badge">Runs locally in your browser</span>
+          </div>
+        </div>
+
+        <div id="resultArea" class="result-area hidden">
+          <div class="result-top">
+            <div id="tabs" class="tabs" role="tablist" aria-label="Decompilation outputs"></div>
+            <span id="resultSummary" class="muted small result-summary"></span>
+          </div>
+          <div id="panels" class="panels"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Engine: <a href="https://github.com/avast/retdec" target="_blank" rel="noopener noreferrer">Avast RetDec v5.0</a> (MIT license), compiled from original C++/LLVM source to WebAssembly. Browser interface and port scripts are part of this project.</p>
+      <p class="muted">No analytics, no server-side processing, no external assets. The static-code library signature database (1.09 GB) is omitted from the browser build.</p>
+    </footer>
   </div>
 
-  <div id="corner" hidden>
-    <span id="corner-dot"></span>
-    <span id="corner-text">Ghidra 12.2 web</span>
-    <button id="corner-toggle" title="Show startup log" aria-label="Show startup log">Log</button>
-  </div>
-  <div id="logpanel" hidden>
-    <div class="log-head"><strong>Startup / runtime log</strong><button id="log-close" aria-label="Close log">&times;</button></div>
-    <pre id="log-body"></pre>
-  </div>
-
-  <script type="module" src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
