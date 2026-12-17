@@ -6,8 +6,6 @@ The port runs the **original JADX Swing GUI** in a modern browser with CheerpJ 5
 
 On the [AiWebPorts](https://github.com/mwahahahahha/AiWebPorts) main site the app appears under **Start → GitHub Apps → JADX**. The main site's service worker proxies `webapps/jadx/*` from this branch (`Jadx/web`) and forwards HTTP Range requests for the JAR.
 
-![JADX web port with a decompiled class](docs/screenshots/sample-decompiled.webp)
-
 ## Quick start (local)
 
 ```bash
@@ -16,7 +14,7 @@ node scripts/serve.mjs
 # optional demo: http://localhost:8080/web/?demo=1
 ```
 
-A static server must support **HTTP Range** for `jadx-gui-all.jar` (CheerpJ loads the JAR lazily). GitHub raw content, GitHub Pages, Cloudflare Pages, Netlify and Vercel support this; `scripts/serve.mjs` is a small Range-capable server for local use. Browsers need WebAssembly and a desktop-sized viewport. First start downloads the CheerpJ runtime from `cjrtnc.leaningtech.com` and the JAR (69,069,184 bytes) on demand.
+A static server must support **HTTP Range** for `jadx-gui-all.jar` (CheerpJ loads the JAR lazily). GitHub raw content, GitHub Pages, Cloudflare Pages, Netlify and Vercel support this; `scripts/serve.mjs` is a small Range-capable server for local use. Browsers need WebAssembly and a desktop-sized viewport. First start downloads the CheerpJ runtime from `cjrtnc.leaningtech.com` and the JAR (69,069,190 bytes) on demand.
 
 ## Features
 
@@ -41,11 +39,11 @@ See [docs/FEATURE_COMPATIBILITY.md](docs/FEATURE_COMPATIBILITY.md) for the full 
 | `scripts/serve.mjs` | Local static server with HTTP Range support. |
 | `.github/workflows/build-jadx-web.yml` | GitHub Actions workflow that builds the JAR and commits it to `web/jadx-gui-all.jar` on the `Jadx` branch. |
 | `tests/` | Playwright regression/smoke test scripts used for the recorded results. |
-| `docs/` | Technical report, feature compatibility, testing results, asset/license report and screenshots. |
+| `docs/` | Technical report, feature compatibility, testing results and asset/license report. |
 
 ## Build
 
-**GitHub Actions (used for this branch):** push changes to `patches/`, `scripts/patch-jar.sh` or the workflow on the `Jadx` branch, or run the **Build JADX web JAR** workflow manually. It checks out upstream JADX at the pinned commit, applies the patch, runs `./gradlew :jadx-gui:shadowJar`, runs `scripts/patch-jar.sh`, and commits the ~66 MB JAR to the branch. The workflow needs `contents: write` permission (declared in the YAML).
+**GitHub Actions (used for this branch):** push changes to `patches/`, `scripts/patch-jar.sh` or the workflow on the `Jadx` branch, or run the **Build JADX web JAR** workflow manually. It checks out upstream JADX at the pinned commit, applies the patch, runs `./gradlew :jadx-gui:shadowJar`, runs `scripts/patch-jar.sh`, copies the original JADX logos and upstream `small.apk` into `web/`, and commits the ~66 MB JAR plus those original assets to the branch. The workflow needs `contents: write` permission (declared in the YAML).
 
 **Locally:**
 

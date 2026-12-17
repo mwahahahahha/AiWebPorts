@@ -10,10 +10,10 @@ The port-specific source in this branch (web shell, `WebBridge`, scripts, workfl
 
 | Asset | Original location | Format | Port location | Changes | License / notes |
 | --- | --- | --- | --- | --- | --- |
-| JADX logo | `jadx-gui/src/main/resources/logos/jadx-logo.png` | PNG 252×252 RGBA | `web/assets/jadx-logo.png`; boot overlay | None (byte-for-byte copy) | Part of the JADX project; no separate logo license file was found in the repository. Credited to JADX/Skylot; if redistributing separately, treat as JADX project branding. |
-| JADX logo (small) | `jadx-gui/src/main/resources/logos/jadx-logo-48px.png` | PNG 48×48 RGBA | `web/assets/jadx-logo-48.png`; header/favicon | None (byte-for-byte copy) | Same as above. |
-| Main-site app icon | copy of `jadx-logo.png` | PNG 252×252 | `assets/icons/app-jadx.png` in the AiWebPorts `main` branch | None; used as the app/taskbar icon | Same as above. |
-| Sample APK | `jadx-cli/src/test/resources/samples/small.apk` | APK (9,886 bytes) | `web/sample/small.apk` | None | Upstream JADX test fixture, covered by JADX's Apache-2.0 repository license. |
+| JADX logo | `jadx-gui/src/main/resources/logos/jadx-logo.png` | PNG 252×252 RGBA | `web/assets/jadx-logo.png`; boot overlay | None (byte-for-byte copy staged into `web/` by the build workflow) | Part of the JADX project; no separate logo license file was found in the repository. Credited to JADX/Skylot; if redistributing separately, treat as JADX project branding. |
+| JADX logo (small) | `jadx-gui/src/main/resources/logos/jadx-logo-48px.png` | PNG 48×48 RGBA | `web/assets/jadx-logo-48.png`; header/favicon | None (byte-for-byte copy staged into `web/` by the build workflow) | Same as above. |
+| Main-site app icon | downscaled copy of `jadx-logo.png` | WebP 80×80 (3,656 bytes) | `assets/icons/app-jadx.webp` in the AiWebPorts `main` branch | Resized from the 252×252 original for the Start-menu tile; colours and transparency preserved. Converted with Chromium canvas/WebP encoding. | Same as above. |
+| Sample APK | `jadx-cli/src/test/resources/samples/small.apk` | APK (9,886 bytes) | `web/sample/small.apk` | None (staged into `web/` by the build workflow) | Upstream JADX test fixture, covered by JADX's Apache-2.0 repository license. |
 | JADX UI icons and resources | Inside upstream source/dependencies, packed into `jadx-gui-all.jar` | SVG, PNG, properties, XML, `.ser`, etc. | Unchanged inside `web/jadx-gui-all.jar` | None | JADX APACHE-2.0 and upstream dependency licenses (see NOTICE). |
 
 No original JADX texture, icon, font or UI asset was replaced with a generated approximation. The web toolbar's small inline icons (upload arrow, drop arrow) are simple SVG glyphs added only for the browser wrapper; they do not replace any JADX interface asset.
@@ -34,7 +34,7 @@ JADX is a developer tool, not a game. The repository contains no 3D models, mesh
 
 ### Conversion requirements
 
-None of the reused original assets required format conversion. PNG/SVG images, fonts and data files are already browser-compatible and are rendered either by the browser shell or by Swing through CheerpJ.
+The JADX logos, SVG/PNG icons, fonts and data files are already browser-compatible and are rendered either by the browser shell or by Swing through CheerpJ. The only converted asset is the main-site app tile icon, which is an 80×80 WebP downscale of the original JADX logo generated with Chromium canvas.
 
 ## 4. Third-party runtime and libraries
 
