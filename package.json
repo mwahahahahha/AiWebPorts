@@ -1,0 +1,30 @@
+{
+  "name": "wireshark-web-port",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wireshark for the web — Wireshark 5.0 dissection engine compiled to WebAssembly with a browser-native Wireshark UI.",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "sync:engine": "node scripts/sync-engine.mjs",
+    "derive:logo": "node scripts/derive-logo.mjs",
+    "assets": "node scripts/asset-manifest.mjs",
+    "predev": "node scripts/derive-logo.mjs && node scripts/sync-engine.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "prebuild": "node scripts/derive-logo.mjs && node scripts/sync-engine.mjs",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node tests/engine-regression.mjs"
+  },
+  "dependencies": {
+    "@goodtools/wiregasm": "2.1.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.7.3",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  }
+}

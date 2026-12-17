@@ -1,0 +1,84 @@
+Wireshark Web — NOTICE and attribution
+======================================
+
+Wireshark Web 1.0.0 is an independent browser port of the Wireshark network
+protocol analyzer. It is licensed under the GNU General Public License,
+version 2 or (at your option) any later version (GPL-2.0-or-later).
+The full licence text is in LICENSE and public/licenses/.
+
+Upstream components reused
+--------------------------
+
+1. Wireshark 5.0.0 (dissection engine)
+   Copyright: the Wireshark authors and contributors
+   Project:   https://github.com/wireshark/wireshark
+   Licence:   GPL-2.0-or-later (COPYING in upstream; copy in
+              public/licenses/WIRESHARK-GPL-2.0.txt)
+   Use here:  The Wireshark dissection engine is compiled to WebAssembly in
+              Wiregasm and executed unchanged. Wireshark's original SVG icons,
+              logos, sample capture conventions and GPL licence text are
+              reused in this project.
+
+2. Wiregasm 2.1.0 (@goodtools/wiregasm)
+   Copyright: the Wiregasm authors and contributors
+   Project:   https://github.com/good-tools/wiregasm
+   Licence:   GPL-2.0-or-later (copy in public/licenses/WIREGASM-GPL-2.0.txt)
+   Use here:  Prebuilt wireshark.wasm.gz and wiregasm.data.gz engine assets,
+              JavaScript loader, and sample capture files. The engine is
+              loaded from the pinned npm package; no Wiregasm or good.tools
+              application source code was copied into this port.
+
+3. Wireshark SVG icons (98 files)
+   Source:    Wireshark resources/svg_icons/*.svg (byte-identical copies)
+   Licence:   GPL-2.0-or-later; individual icons follow Wireshark's
+              resources/svg_icons/README.adoc (copied to
+              docs/upstream-svg-icons-README.adoc), which credits Microsoft
+              Fluent System Icons (MIT) for many glyphs and original
+              Wireshark drawings for others.
+
+4. Wireshark logos and application icons
+   Source:    Wireshark resources/wslogo.svg, resources/icons/wsicon32.png,
+              wsicon64.png and wsicon256.png (byte-identical copies).
+              wslogo-outlined.svg is derived from wslogo.svg by enabling the
+              outlined-path layer and hiding the font-dependent text layer.
+   Licence:   GPL-2.0-or-later. The Wireshark name and logo are trademarks
+              of the Wireshark Foundation; they are used only to identify the
+              upstream project and this port is not affiliated with or
+              endorsed by the Wireshark Foundation.
+
+5. Fluent System Icons
+   Copyright: Microsoft Corporation
+   Project:   https://github.com/microsoft/fluentui-system-icons
+   Licence:   MIT (copy in public/licenses/FLUENT-MIT.txt)
+   Use here:  Glyphs incorporated in Wireshark's SVG icon set that this port
+              reuses verbatim.
+
+6. Sample captures (http.cap, dhcp.pcap, dns_port.pcap, tftp_rrq.pcap,
+   http2-16-ssl.pcapng)
+   Source:    @goodtools/wiregasm samples/ directory, whose README points to
+              https://wiki.wireshark.org/SampleCaptures. The files are
+              byte-identical copies.
+   Use here:  Demo captures on the welcome page and engine test fixtures.
+
+7. Build-time dependencies (not bundled as source)
+   Vue 3 (MIT), Vite (MIT), TypeScript (Apache-2.0), @vitejs/plugin-vue (MIT),
+   vue-tsc and associated tooling. Their licence notices are distributed in
+   node_modules by npm; the built output contains only the small runtime
+   portions of Vue and the application code.
+
+Projects researched but NOT reused
+----------------------------------
+
+- WebShark (https://github.com/good-tools/webshark): AGPL-3.0-or-later.
+  Studied for background only; no code or assets were copied. Its AGPL
+  licence is not compatible with this port's GPL-2.0-or-later-only approach.
+- good.tools monorepo (https://github.com/good-tools/good-tools): MIT.
+  Studied for inspiration only; no code was copied. The UI in this port is
+  an original Vue 3 implementation.
+
+No warranty
+-----------
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for details.

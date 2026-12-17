@@ -1,0 +1,18 @@
+{
+  "package": "@goodtools/wiregasm",
+  "packageVersion": "2.1.0",
+  "wiresharkVersion": "5.0.0",
+  "license": "GPL-2.0-or-later",
+  "source": "https://www.npmjs.com/package/@goodtools/wiregasm",
+  "builtAt": "2026-12-17T15:23:26.234Z",
+  "assets": {
+    "wiregasm.wasm.gz": {
+      "bytes": 21500452,
+      "sha256": "753663c42a62a593237314cd4523fd7f5ebaddf64fe9650389a9a86e670c8a01"
+    },
+    "wiregasm.data.gz": {
+      "bytes": 523229,
+      "sha256": "b81fa51b9b2edddec9ba1c00619d83a5bd86a330482cdbb352fcef6841693ae3"
+    }
+  }
+}

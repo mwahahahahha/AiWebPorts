@@ -1,0 +1,1292 @@
+Frame 38: Packet, 478 bytes on wire (3824 bits), 478 bytes captured (3824 bits)
+	Encapsulation type: Ethernet (1)
+	Arrival Time: May 13, 2004 06:17:12.158193000 UTC-0400
+	UTC Arrival Time: May 13, 2004 10:17:12.158193000 UTC
+	Epoch Arrival Time: 1084443432.158193000
+	Time shift for this packet: 0.000000000 seconds
+	Time delta from previous captured frame: 70.101000 milliseconds
+	Time delta from previous displayed frame: 70.101000 milliseconds
+	Time since reference or first frame: 4.846969000 seconds
+	Frame Number: 38
+	Frame Length: 478 bytes (3824 bits)
+	Capture Length: 478 bytes (3824 bits)
+	Frame is marked: False
+	Frame is ignored: False
+	Protocols in frame: eth:ethertype:ip:tcp:http:data-text-lines:xml
+	Character encoding: ASCII (0)
+	Coloring Rule Name: HTTP
+	Coloring Rule String: http || tcp.port == 80 || http2 || http3
+Ethernet II, Src: fe:ff:20:00:01:00 (fe:ff:20:00:01:00), Dst: Xerox_00:00:00 (00:00:01:00:00:00)
+	Destination: Xerox_00:00:00 (00:00:01:00:00:00)
+		.... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+		.... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+	Source: fe:ff:20:00:01:00 (fe:ff:20:00:01:00)
+		.... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+		.... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+	Type: IPv4 (0x0800)
+	Stream index: 0
+Internet Protocol Version 4, Src: 65.208.228.223, Dst: 145.254.160.237
+	0100 .... = Version: 4
+	.... 0101 = Header Length: 20 bytes (5)
+	Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+		0000 00.. = Differentiated Services Codepoint: Default (0)
+		.... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+	Total Length: 464
+	Identification: 0xc0ac (49324)
+	010. .... = Flags: 0x2, Don't fragment
+		0... .... = Reserved bit: Not set
+		.1.. .... = Don't fragment: Set
+		..0. .... = More fragments: Not set
+	...0 0000 0000 0000 = Fragment Offset: 0
+	Time to Live: 47
+	Protocol: TCP (6)
+	Header Checksum: 0x2fe0 [validation disabled]
+	Header checksum status: Unverified
+	Source Address: 65.208.228.223
+	Destination Address: 145.254.160.237
+	Stream index: 0
+Transmission Control Protocol, Src Port: 80, Dst Port: 3372, Seq: 17941, Ack: 480, Len: 424
+	Source Port: 80
+	Destination Port: 3372
+	Stream index: 0
+	Stream Packet Number: 29
+	Conversation completeness: Complete, WITH_DATA (31)
+		..0. .... = RST: Absent
+		...1 .... = FIN: Present
+		.... 1... = Data: Present
+		.... .1.. = ACK: Present
+		.... ..1. = SYN-ACK: Present
+		.... ...1 = SYN: Present
+		Completeness Flags: ·FDASS
+	TCP Segment Len: 424
+	Sequence Number: 17941    (relative sequence number)
+	Sequence Number (raw): 290236320
+	Next Sequence Number: 18365    (relative sequence number)
+	Acknowledgment Number: 480    (relative ack number)
+	Acknowledgment number (raw): 951058419
+	0101 .... = Header Length: 20 bytes (5)
+	.... 0000 0001 1000 = Flags: 0x018 (PSH, ACK)
+		000. .... .... = Reserved: Not set
+		...0 .... .... = Accurate ECN: Not set
+		.... 0... .... = Congestion Window Reduced: Not set
+		.... .0.. .... = ECN-Echo: Not set
+		.... ..0. .... = Urgent: Not set
+		.... ...1 .... = Acknowledgment: Set
+		.... .... 1... = Push: Set
+		.... .... .0.. = Reset: Not set
+		.... .... ..0. = Syn: Not set
+		.... .... ...0 = Fin: Not set
+		TCP Flags: ·······AP···
+	Window: 6432
+	Calculated window size: 6432
+	Window size scaling factor: -2 (no window scaling used)
+	Checksum: 0x3d97 [unverified]
+	Checksum Status: Unverified
+	Urgent Pointer: 0
+	Timestamps
+		Time since first frame in this TCP stream: 4.846969000 seconds
+		Time since previous frame in this TCP stream: 350.504000 milliseconds
+	SEQ/ACK analysis
+		iRTT: 911.310000 milliseconds
+		Bytes in flight: 424
+		Bytes sent since last PSH flag: 4564
+	Client Contiguous Streams: 1
+	Server Contiguous Streams: 1
+	TCP payload (424 bytes)
+	TCP segment data (424 bytes)
+14 Reassembled TCP Segments (18364 bytes): #6(1380), #8(1380), #10(1380), #11(1380), #14(1380), #16(1380), #20(1380), #21(1380), #23(1380), #29(1380), #31(1380), #32(1380), #34(1380), #38(424)
+	Frame: 6, payload: 0-1379 (1380 bytes)
+	Frame: 8, payload: 1380-2759 (1380 bytes)
+	Frame: 10, payload: 2760-4139 (1380 bytes)
+	Frame: 11, payload: 4140-5519 (1380 bytes)
+	Frame: 14, payload: 5520-6899 (1380 bytes)
+	Frame: 16, payload: 6900-8279 (1380 bytes)
+	Frame: 20, payload: 8280-9659 (1380 bytes)
+	Frame: 21, payload: 9660-11039 (1380 bytes)
+	Frame: 23, payload: 11040-12419 (1380 bytes)
+	Frame: 29, payload: 12420-13799 (1380 bytes)
+	Frame: 31, payload: 13800-15179 (1380 bytes)
+	Frame: 32, payload: 15180-16559 (1380 bytes)
+	Frame: 34, payload: 16560-17939 (1380 bytes)
+	Frame: 38, payload: 17940-18363 (424 bytes)
+	Segment count: 14
+	Reassembled TCP length: 18364
+	Reassembled TCP Data […]: 485454502f312e3120323030204f4b0d0a446174653a205468752c203133204d617920323030342031303a31373a313220474d540d0a5365727665723a204170616368650d0a4c6173742d4d6f6469666965643a205475652c2032302041707220323030342031333a3
+Hypertext Transfer Protocol
+	HTTP/1.1 200 OK\r\n
+		Response Version: HTTP/1.1
+		Status Code: 200
+		Status Code Description: OK
+		Response Phrase: OK
+	Date: Thu, 13 May 2004 10:17:12 GMT\r\n
+	Server: Apache\r\n
+	Last-Modified: Tue, 20 Apr 2004 13:17:00 GMT\r\n
+	ETag: "9a01a-4696-7e354b00"\r\n
+	Accept-Ranges: bytes\r\n
+	Content-Length: 18070\r\n
+		Content length: 18070
+	Keep-Alive: timeout=15, max=100\r\n
+	Connection: Keep-Alive\r\n
+	Content-Type: text/html; charset=ISO-8859-1\r\n
+	\r\n
+	Request in frame: 4
+	Time since request: 3.935659000 seconds
+	Request URI: /download.html
+	Full request URI: http://www.ethereal.com/download.html
+	File Data: 18070 bytes
+eXtensible Markup Language
+	<?xml
+		version="1.0"
+		encoding="UTF-8"
+		?>
+	<!DOCTYPE html\n  PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"\n  "DTD/xhtml1-strict.dtd">
+	<html
+		xmlns="http://www.w3.org/1999/xhtml"
+		xml:lang="en"
+		lang="en">
+		<head>
+			<title>
+				Ethereal: Download
+				</title>
+			<style
+				type="text/css"
+				media="all">
+				@import url("mm/css/ethereal-3-0.css");\n    
+				</style>
+			</head>
+		<body>
+			<div
+				class="top">
+				<table
+					width="100%"
+					cellspacing="0"
+					cellpadding="0"
+					border="0"
+					summary="">
+					<tr>
+						<td
+							valign="middle"
+							width="1">
+							<a
+								href="/">
+								<img
+									class="logo"
+									title="Ethereal home"
+									src="mm/image/elogo-64-trans.gif"
+									alt=""
+									width="64"
+									height="64">
+									</img>
+								</a>
+							</td>
+						<td
+							align="left"
+							valign="middle">
+							<h2>
+								Ethereal
+								</h2>
+							<h5
+								style="white-space: nowrap;">
+								Download
+								</h5>
+							</td>
+						<td
+							align="right">
+							<table
+								style="margin-right: 10px;"
+								cellspacing="0"
+								cellpadding="0"
+								border="0"
+								summary="">
+								<form
+									name="search"
+									method="post"
+									action="http://www.ethereal.com/cgi-bin/htsearch">
+									<tr>
+										<td>
+											<div
+												class="topformtext">
+												<a
+													href="search.html">
+													Search:
+													</a>
+												</div>
+											</td>
+										<td>
+											<div
+												class="topformtext">
+												<input
+													type="text"
+													size="12"
+													name="words">
+													<input
+														type="hidden"
+														name="config"
+														value="ethereal">
+														</div>
+													</td>
+												<td
+													valign="bottom">
+													<input
+														type="image"
+														class="gobutton"
+														src="mm/image/go-button.gif">
+														</td>
+													</tr>
+												</form>
+											</table>
+										</div>
+									</td>
+								</tr>
+							</table>
+						</div>
+					<div
+						class="sitebar">
+						<p>
+							<a
+								href="/">
+								Home
+								</a>
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							<a
+								href="introduction.html">
+								Introduction
+								</a>
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							Download\n  
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							<a
+								href="docs/">
+								Documentation
+								</a>
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							<a
+								href="lists/">
+								Lists
+								</a>
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							<a
+								href="faq.html">
+								FAQ
+								</a>
+							<span
+								class="sitebarsep">
+								|
+								</span>
+							<a
+								href="development.html">
+								Development
+								</a>
+							</p>
+						</div>
+					<div
+						class="navbar">
+						<p>
+							<a
+								href="#releases">
+								Official Releases
+								</a>
+							<span
+								class="navbarsep">
+								|
+								</span>
+							<a
+								href="#otherplat">
+								Other Platforms
+								</a>
+							<span
+								class="navbarsep">
+								|
+								</span>
+							<a
+								href="#otherdown">
+								Other Downloads
+								</a>
+							<span
+								class="navbarsep">
+								|
+								</span>
+							<a
+								href="#legal">
+								Legal Notices
+								</a>
+							</p>
+						</div>
+					<!-- Begin Ad 468x60 -->
+					<div
+						class="adblock">
+						<script
+							type="text/javascript">
+							[…] <!--\ngoogle_ad_client = "pub-2309191948673629";\ngoogle_ad_width = 468;\ngoogle_ad_height = 60;\ngoogle_ad_format = "468x60_as";\ngoogle_color_border = "666633";\ngoogle_color_bg = "FFFFFF";\ngoogle_color_link = "000000";\ngoogle_co
+							</script>
+						<script
+							type="text/javascript"
+							src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+							</script>
+						</div>
+					<!-- End Ad -->
+					<div
+						class="block">
+						<h2
+							class="headerline"
+							id="releases">
+							Official Releases
+							</h2>
+						<p>
+							The Official source code release and installers for Windows, Red Hat\n  Linux/Fedora, and Solaris can be found on the main Ethereal web site and\n  its mirrors.\n
+							</p>
+						<h4>
+							Source Code
+							</h4>
+						<p>
+							HTTP:\n
+							<a
+								href="http://www.ethereal.com/distribution/">
+								Main site
+								</a>
+							<a
+								href="http://ethereal.planetmirror.com/distribution/">
+								Australia
+								</a>
+							<a
+								href="http://www.mirrors.wiretapped.net/security/packet-capture/ethereal/">
+								Australia
+								</a>
+							<a
+								href="http://netmirror.org/mirror/ftp.ethereal.com/">
+								Germany
+								</a>
+							<a
+								href="http://ethereal.netarc.jp/distribution/">
+								Japan
+								</a>
+							<a
+								href="http://ethereal.secuwiz.com/distribution/">
+								Korea
+								</a>
+							<a
+								href="http://ethereal.0ni0n.org/distribution/">
+								Malaysia
+								</a>
+							<a
+								href="http://ftp.sunet.se/pub/network/monitoring/ethereal/">
+								Sweden
+								</a>
+							<a
+								href="http://sourceforge.net/project/showfiles.php?group_id=255">
+								SourceForge
+								</a>
+							</p>
+						<p>
+							FTP:\n
+							<a
+								href="ftp://ftp.ethereal.com/pub/ethereal/">
+								Main site
+								</a>
+							<a
+								href="ftp://ftp.planetmirror.com/pub/ethereal/">
+								Australia
+								</a>
+							<a
+								href="ftp://ftp.mirrors.wiretapped.net/pub/security/packet-capture/ethereal/">
+								Australia
+								</a>
+							<a
+								href="ftp://gd.tuwien.ac.at/infosys/security/ethereal/">
+								Austria
+								</a>
+							<a
+								href="ftp://netmirror.org/ftp.ethereal.com/">
+								Germany
+								</a>
+							<a
+								href="ftp://ftp.ayamura.org/pub/ethereal/">
+								Japan
+								</a>
+							<a
+								href="ftp://ftp.azc.uam.mx/mirrors/ethereal/">
+								Mexico
+								</a>
+							<a
+								href="ftp://ftp.sunet.se/pub/network/monitoring/ethereal/">
+								Sweden
+								</a>
+							</p>
+						<p>
+							The latest development sources are available via\n
+							<a
+								href="development.html#anoncvs">
+								anonymous CVS
+								</a>
+							.\n
+							</p>
+						<h4>
+							Windows 98/ME/2000/XP/2003 Installers
+							</h4>
+						<p>
+							HTTP:\n
+							<a
+								href="http://www.ethereal.com/distribution/win32/">
+								Main site
+								</a>
+							<a
+								href="http://ethereal.planetmirror.com/distribution/win32/">
+								Australia
+								</a>
+							<a
+								href="http://www.mirrors.wiretapped.net/security/packet-capture/ethereal/win32/">
+								Australia
+								</a>
+							<a
+								href="http://netmirror.org/mirror/ftp.ethereal.com/win32/">
+								Germany
+								</a>
+							<a
+								href="http://ethereal.netarc.jp/distribution/win32/">
+								Japan
+								</a>
+							<a
+								href="http://ethereal.secuwiz.com/distribution/win32/">
+								Korea
+								</a>
+							<a
+								href="http://ethereal.0ni0n.org/distribution/win32/">
+								Malaysia
+								</a>
+							<a
+								href="http://ftp.sunet.se/pub/network/monitoring/ethereal/win32/">
+								Sweden
+								</a>
+							<a
+								href="http://sourceforge.net/project/showfiles.php?group_id=255">
+								SourceForge
+								</a>
+							</p>
+						<p>
+							FTP:\n
+							<a
+								href="ftp://ftp.ethereal.com/pub/ethereal/win32/">
+								Main site
+								</a>
+							<a
+								href="ftp://ftp.planetmirror.com/pub/ethereal/win32/">
+								Australia
+								</a>
+							<a
+								href="ftp://ftp.mirrors.wiretapped.net/pub/security/packet-capture/ethereal/win32/">
+								Australia
+								</a>
+							<a
+								href="ftp://gd.tuwien.ac.at/infosys/security/ethereal/win32/">
+								Austria
+								</a>
+							<a
+								href="ftp://netmirror.org/ftp.ethereal.com/win32/">
+								Germany
+								</a>
+							<a
+								href="ftp://ftp.ayamura.org/pub/ethereal/win32/">
+								Japan
+								</a>
+							<a
+								href="ftp://ftp.azc.uam.mx/mirrors/ethereal/win32/">
+								Mexico
+								</a>
+							<a
+								href="ftp://ftp.sunet.se/pub/network/monitoring/ethereal/win32/">
+								Sweden
+								</a>
+							</p>
+						<h4>
+							Red Hat Linux / Fedora Packages
+							</h4>
+						<p>
+							HTTP:\n
+							<a
+								href="http://www.ethereal.com/distribution/rpms/">
+								Main site
+								</a>
+							<a
+								href="http://ethereal.planetmirror.com/distribution/rpms/">
+								Australia
+								</a>
+							<a
+								href="http://www.mirrors.wiretapped.net/security/packet-capture/ethereal/rpms/">
+								Australia
+								</a>
+							<a
+								href="http://netmirror.org/mirror/ftp.ethereal.com/rpms/">
+								Germany
+								</a>
+							<a
+								href="http://ethereal.netarc.jp/distribution/rpms/">
+								Japan
+								</a>
+							<a
+								href="http://ethereal.secuwiz.com/distribution/rpms/">
+								Korea
+								</a>
+							<a
+								href="http://ethereal.0ni0n.org/distribution/rpms/">
+								Malaysia
+								</a>
+							<a
+								href="http://ftp.sunet.se/pub/network/monitoring/ethereal/rpms/">
+								Sweden
+								</a>
+							</p>
+						<p>
+							FTP:\n
+							<a
+								href="ftp://ftp.ethereal.com/pub/ethereal/rpms/">
+								Main site
+								</a>
+							<a
+								href="ftp://ftp.planetmirror.com/pub/ethereal/rpms/">
+								Australia
+								</a>
+							<a
+								href="ftp://ftp.mirrors.wiretapped.net/pub/security/packet-capture/ethereal/rpms/">
+								Australia
+								</a>
+							<a
+								href="ftp://gd.tuwien.ac.at/infosys/security/ethereal/rpms/">
+								Austria
+								</a>
+							<a
+								href="ftp://netmirror.org/ftp.ethereal.com/rpms/">
+								Germany
+								</a>
+							<a
+								href="ftp://ftp.ayamura.org/pub/ethereal/rpms/">
+								Japan
+								</a>
+							<a
+								href="ftp://ftp.azc.uam.mx/mirrors/ethereal/rpms/">
+								Mexico
+								</a>
+							<a
+								href="ftp://ftp.sunet.se/pub/network/monitoring/ethereal/rpms/">
+								Sweden
+								</a>
+							</p>
+						<h4>
+							Solaris Packages
+							</h4>
+						<p>
+							HTTP:\n
+							<a
+								href="http://www.ethereal.com/distribution/solaris/">
+								Main site
+								</a>
+							<a
+								href="http://ethereal.planetmirror.com/distribution/solaris/">
+								Australia
+								</a>
+							<a
+								href="http://www.mirrors.wiretapped.net/security/packet-capture/ethereal/solaris/">
+								Australia
+								</a>
+							<a
+								href="http://netmirror.org/mirror/ftp.ethereal.com/solaris/">
+								Germany
+								</a>
+							<a
+								href="http://ethereal.netarc.jp/distribution/solaris/">
+								Japan
+								</a>
+							<a
+								href="http://ethereal.secuwiz.com/distribution/solaris/">
+								Korea
+								</a>
+							<a
+								href="http://ethereal.0ni0n.org/distribution/solaris/">
+								Malaysia
+								</a>
+							<a
+								href="http://ftp.sunet.se/pub/network/monitoring/ethereal/solaris/">
+								Sweden
+								</a>
+							<a
+								href="http://sourceforge.net/project/showfiles.php?group_id=255">
+								SourceForge
+								</a>
+							</p>
+						<p>
+							FTP:\n
+							<a
+								href="ftp://ftp.ethereal.com/pub/ethereal/solaris/">
+								Main site
+								</a>
+							<a
+								href="ftp://ftp.planetmirror.com/pub/ethereal/solaris/">
+								Australia
+								</a>
+							<a
+								href="ftp://ftp.mirrors.wiretapped.net/pub/security/packet-capture/ethereal/solaris/">
+								Australia
+								</a>
+							<a
+								href="ftp://gd.tuwien.ac.at/infosys/security/ethereal/solaris/">
+								Austria
+								</a>
+							<a
+								href="ftp://netmirror.org/ftp.ethereal.com/solaris/">
+								Germany
+								</a>
+							<a
+								href="ftp://ftp.ayamura.org/pub/ethereal/solaris/">
+								Japan
+								</a>
+							<a
+								href="ftp://ftp.azc.uam.mx/mirrors/ethereal/solaris/">
+								Mexico
+								</a>
+							<a
+								href="ftp://ftp.sunet.se/pub/network/monitoring/ethereal/solaris/">
+								Sweden
+								</a>
+							</p>
+						</div>
+					<div
+						class="block">
+						<h2
+							class="headerline"
+							id="otherplat">
+							Other Platforms
+							</h2>
+						<p>
+							[…] Binary distributions and ready-to-compile packages are available for\n  most platforms. Please note these packages may depend on external\n  libraries including GLib/GTK+, libpcap, Net-SNMP, PCRE, and GNU ADNS.\n  You may have to dow
+							</p>
+						<table
+							cellspacing="1"
+							cellpadding="2"
+							border="0"
+							summary="">
+							<tr
+								bgcolor="#cccc99">
+								<th>
+									Platform
+									</th>
+								<th>
+									Location(s)
+									</th>
+								</tr>
+							<tr>
+								<td
+									valign="top">
+									Apple Computer:
+									<br>
+										Mac OS X
+										</td>
+									<td
+										valign="top">
+										<a
+											href="http://fink.sourceforge.net/pdb/package.php/ethereal">
+											Fink Project
+											</a>
+										<a
+											href="http://darwinports.opendarwin.org">
+											DarwinPorts
+											</a>
+										</td>
+									</tr>
+								<tr
+									class="even">
+									<td
+										valign="top">
+										Be (Palm?):
+										<br>
+											BeOS
+											</td>
+										<td
+											valign="top">
+											<a
+												href="http://www.bebits.com/app/2979">
+												BeBits
+												</a>
+											</td>
+										</tr>
+									<tr>
+										<td
+											valign="top">
+											Debian:
+											<br>
+												Debian GNU/Linux
+												</td>
+											<td
+												valign="top">
+												<a
+													href="http://packages.debian.org/stable/net/ethereal">
+													stable
+													</a>
+												,\n    
+												<a
+													href="http://packages.debian.org/testing/net/ethereal">
+													testing
+													</a>
+												,\n    
+												<a
+													href="http://packages.debian.org/unstable/net/ethereal">
+													unstable
+													</a>
+												</td>
+											</tr>
+										<tr
+											class="even">
+											<td
+												valign="top">
+												The FreeBSD Project:
+												<br>
+													FreeBSD
+													</td>
+												<td
+													valign="top">
+													<a
+														href="http://www.freebsd.org/cgi/ports.cgi?query=ethereal&stype=all">
+														ports
+														</a>
+													</td>
+												</tr>
+											<tr>
+												<td
+													valign="top">
+													Gentoo Technologies:
+													<br>
+														Gentoo Linux
+														</td>
+													<td
+														valign="top">
+														<a
+															href="http://www.gentoo.org/packages/net-analyzer/ethereal.html">
+															portage
+															</a>
+														</td>
+													</tr>
+												<tr
+													class="even">
+													<td
+														valign="top">
+														HP:
+														<br>
+															Tru64 Unix
+															</td>
+														<td
+															valign="top">
+															<a
+																href="ftp://ftp.thewrittenword.com/packages/by-name/ethereal-0.9.16/">
+																The Written Word (4.0d, 5.1)
+																</a>
+															<super>
+																<small>
+																	1
+																	</small>
+																</super>
+															</td>
+														</tr>
+													<tr>
+														<td
+															valign="top">
+															HP:
+															<br>
+																HP-UX
+																</td>
+															<td
+																valign="top">
+																<a
+																	href="http://hpux.connect.org.uk/hppd/hpux/Gtk/Applications/">
+																	UK
+																	</a>
+																,\n    
+																<a
+																	href="http://hpux.asknet.de/hppd/hpux/Gtk/Applications/">
+																	Germany
+																	</a>
+																,\n    
+																<a
+																	href="http://hpux.tn.tudelft.nl/hppd/hpux/Gtk/Applications/">
+																	Netherlands
+																	</a>
+																,\n    
+																<a
+																	href="http://hpux.cs.utah.edu/hppd/hpux/Gtk/Applications/">
+																	US
+																	</a>
+																,\n    
+																<a
+																	href="http://hpux.ee.ualberta.ca/hppd/hpux/Gtk/Applications/">
+																	Canada
+																	</a>
+																,\n    
+																<a
+																	href="http://hpux.petech.ac.za//hppd/hpux/Gtk/Applications/">
+																	South&nbsp;Africa
+																	</a>
+																<br>
+																	(more mirrors are listed on each site's home page),
+																	<br>
+																		<a
+																			href="ftp://ftp.thewrittenword.com/packages/by-name/ethereal-0.9.16/">
+																			The Written Word (10.20, 11.00, 11.11)
+																			</a>
+																		<super>
+																			<small>
+																				1
+																				</small>
+																			</super>
+																		</td>
+																	</tr>
+																<tr
+																	class="even">
+																	<td
+																		valign="top">
+																		IBM:
+																		<br>
+																			AIX
+																			</td>
+																		<td
+																			valign="top">
+																			<a
+																				href="http://www.bullfreeware.com/">
+																				Bull archive
+																				</a>
+																			<br>
+																				<a
+																					href="http://ftp.univie.ac.at/aix/">
+																					Vienna University mirror
+																					</a>
+																				<br>
+																					<a
+																						href="http://aixpdslib.seas.ucla.edu/bull.html">
+																						UCLA mirror
+																						</a>
+																					</td>
+																				</tr>
+																			<!-- Ashley G Chaloner <csuwf [at] dcs.warwick.ac.uk> -->
+																			<tr>
+																				<td
+																					valign="top">
+																					IBM:
+																					<br>
+																						S/390 Linux (Red Hat 7.2)
+																						</td>
+																					<td
+																						valign="top">
+																						<a
+																							href="http://www.dcs.warwick.ac.uk/~csuwf/RPMs/">
+																							Ashley Chaloner
+																							</a>
+																						<br>
+																							</td>
+																						</tr>
+																					<tr
+																						class="even">
+																						<td
+																							valign="top">
+																							MandrakeSoft:
+																							<br>
+																								Mandrake Linux
+																								</td>
+																							<td
+																								valign="top">
+																								<a
+																									href="http://www.linux-mandrake.com/en/cookerdevel.php3">
+																									Cooker
+																									</a>
+																								(in the contrib section)\n
+																								</td>
+																							</tr>
+																						<tr>
+																							<td
+																								valign="top">
+																								Microsoft:
+																								<br>
+																									Windows (Intel, 32-bit)
+																									</td>
+																								<td
+																									valign="top">
+																									<a
+																										href="http://www.ethereal.com/distribution/win32">
+																										local archive
+																										</a>
+																									<br>
+																										<a
+																											href="http://www.openxtra.com/products/ethereal_xtra.htm">
+																											OPENEXTRA
+																											</a>
+																										</td>
+																									</tr>
+																								<tr
+																									class="even">
+																									<td
+																										valign="top">
+																										NetBSD Foundation:
+																										<br>
+																											NetBSD
+																											</td>
+																										<td
+																											valign="top">
+																											<a
+																												href="ftp://ftp.netbsd.org/pub/NetBSD/packages/pkgsrc/net/ethereal/README.html">
+																												packages
+																												</a>
+																											</td>
+																										</tr>
+																									<tr>
+																										<td
+																											valign="top">
+																											OpenBSD:
+																											<br>
+																												OpenBSD
+																												</td>
+																											<td
+																												valign="top">
+																												<a
+																													href="http://www.openbsd.org/cgi-bin/cvsweb/ports/net/ethereal/">
+																													ports
+																													</a>
+																												</td>
+																											</tr>
+																										<tr
+																											class="even">
+																											<td
+																												valign="top">
+																												PLD Team:
+																												<br>
+																													PLD Linux
+																													</td>
+																												<td
+																													valign="top">
+																													<a
+																														href="ftp://ftp.pld-linux.org/dists/ra">
+																														FTP site
+																														</a>
+																													</td>
+																												</tr>
+																											<tr>
+																												<td
+																													valign="top">
+																													Red Hat:
+																													<br>
+																														Red Hat Linux
+																														</td>
+																													<td
+																														valign="top">
+																														<a
+																															href="http://rpmfind.net/linux/RPM/EByName.html">
+																															RPMFind
+																															</a>
+																														(requires glibc)
+																														<br>
+																															<a
+																																href="ftp://ftp.falsehope.com/home/gomez/ethereal/">
+																																Henri Gomez
+																																</a>
+																															<br>
+																																<a
+																																	href="ftp://ftp.thewrittenword.com/packages/by-name/ethereal-0.9.16/">
+																																	The Written Word (7.1)
+																																	</a>
+																																<super>
+																																	<small>
+																																		1
+																																		</small>
+																																	</super>
+																																<br>
+																																	<a
+																																		href="ftp://ftp.ethereal.com/pub/ethereal/rpms/">
+																																		local archive
+																																		</a>
+																																	<br>
+																																		</td>
+																																	</tr>
+																																<tr
+																																	class="even">
+																																	<td
+																																		valign="top">
+																																		ROCK Linux:
+																																		<br>
+																																			ROCK Linux
+																																			</td>
+																																		<td
+																																			valign="top">
+																																			<a
+																																				href="http://www.rocklinux.org/sources/package/tsa/ethereal/">
+																																				package
+																																				</a>
+																																			<br>
+																																				</td>
+																																			</tr>
+																																		<tr>
+																																			<td
+																																				valign="top">
+																																				SCO (formerly Caldera):
+																																				<br>
+																																					UnixWare/OpenUnix
+																																					</td>
+																																				<td
+																																					valign="top">
+																																					<a
+																																						href="http://www.sco.com/skunkware/">
+																																						Skunkware
+																																						</a>
+																																					:\n    
+																																					<a
+																																						href="ftp://ftp2.caldera.com/pub/skunkware/uw7/net/ethereal/">
+																																						UnixWare 7
+																																						</a>
+																																					<a
+																																						href="ftp://ftp2.caldera.com/pub/skunkware/ou8/net/ethereal/">
+																																						Open UNIX 8
+																																						</a>
+																																					</td>
+																																				</tr>
+																																			<tr
+																																				class="even">
+																																				<td
+																																					valign="top">
+																																					SGI:
+																																					<br>
+																																						Irix
+																																						</td>
+																																					<td
+																																						valign="top">
+																																						<a
+																																							href="ftp://ftp.thewrittenword.com/packages/by-name/ethereal-0.9.16/">
+																																							The Written Word (6.5)
+																																							</a>
+																																						<super>
+																																							<small>
+																																								1
+																																								</small>
+																																							</super>
+																																						<br>
+																																							<a
+																																								href="http://freeware.sgi.com/index-by-alpha.html">
+																																								SGI Freeware
+																																								</a>
+																																							</td>
+																																						</tr>
+																																					<tr>
+																																						<td
+																																							valign="top">
+																																							Slackware Linux:
+																																							<br>
+																																								Slackware Linux
+																																								</td>
+																																							<td
+																																								valign="top">
+																																								<a
+																																									href="http://www.linuxpackages.net/search_view.php?by=name&name=ethereal&ver=">
+																																									Linux Packages
+																																									</a>
+																																								</td>
+																																							</tr>
+																																						<tr
+																																							class="even">
+																																							<td
+																																								valign="top">
+																																								Sun Microsystems:
+																																								<br>
+																																									Solaris/Intel
+																																									</td>
+																																								<td
+																																									valign="top">
+																																									<a
+																																										href="http://www.sun.com/solaris/freeware.html">
+																																										Solaris 01/01 update
+																																										</a>
+																																									(unsupported)\n
+																																									</td>
+																																								</tr>
+																																							<tr>
+																																								<td
+																																									valign="top">
+																																									Sun Microsystems:
+																																									<br>
+																																										Solaris/SPARC
+																																										</td>
+																																									<td
+																																										valign="top">
+																																										<a
+																																											href="http://www.ethereal.com/distribution/solaris/">
+																																											local archive (8, 9)
+																																											</a>
+																																										<br>
+																																											<a
+																																												href="ftp://ftp.thewrittenword.com/packages/by-name/ethereal-0.9.16/">
+																																												The Written Word (2.5.1 - 9)
+																																												</a>
+																																											<super>
+																																												<small>
+																																													1
+																																													</small>
+																																												</super>
+																																											<br>
+																																												<a
+																																													href="http://www.sunfreeware.com/">
+																																													Sunfreeware.com (7, 8)
+																																													</a>
+																																												<br>
+																																													<a
+																																														href="http://www.sun.com/solaris/freeware/index.html">
+																																														Solaris 8 and 9 Companion Software CDs
+																																														</a>
+																																													(unsupported)\n
+																																													</td>
+																																												</tr>
+																																											<tr
+																																												class="even">
+																																												<td
+																																													valign="top">
+																																													SuSE:
+																																													<br>
+																																														SuSE Linux
+																																														</td>
+																																													<td
+																																														valign="top">
+																																														<a
+																																															href="ftp://ftp.suse.com/pub/suse/">
+																																															SuSE FTP site
+																																															</a>
+																																														.\n    
+																																														<a
+																																															href="http://www.suse.com/us/private/download/ftp/int_mirrors.html">
+																																															Mirrors
+																																															</a>
+																																														are also available.\n
+																																														</td>
+																																													</tr>
+																																												</table>
+																																											<p>
+																																												If you know of any binary distribution not listed here, please send mail\n  to\n  
+																																												<a
+																																													href="mailto:ethereal-web[AT]ethereal.com">
+																																													ethereal-web[AT]ethereal.com
+																																													</a>
+																																												.\n
+																																												</p>
+																																											<p
+																																												class="footnote">
+																																												[1] Each Ethereal package produced by\n  
+																																												<a
+																																													href="http://www.thewrittenword.com">
+																																													The Written Word
+																																													</a>
+																																												depends on the\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/by-name/zlib-1.1.4/">
+																																													zlib
+																																													</a>
+																																												,\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/by-name/glib-1.2.10/">
+																																													Glib
+																																													</a>
+																																												,\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/by-name/gtk+-1.2.10/">
+																																													GTK+
+																																													</a>
+																																												,\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/by-name/perl-5.6.1/">
+																																													Perl
+																																													</a>
+																																												, and\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/by-name/net-snmp-5.0.9/">
+																																													Net-SNMP
+																																													</a>
+																																												packages.\n  Please refer to The Written Word's\n  
+																																												<a
+																																													href="ftp://ftp.thewrittenword.com/packages/INSTALL.pdf">
+																																													documentation
+																																													</a>
+																																												for installation instructions.\n  Please do not call The Written Word for support. Email\n  
+																																												<a
+																																													href="mailto:free-support[AT]thewrittenword.com">
+																																													free-support[AT]thewrittenword.com
+																																													</a>
+																																												with questions.\n
+																																												</p>
+																																											</div>
+																																										<div
+																																											class="block">
+																																											<h2
+																																												class="headerline"
+																																												id="otherdown">
+																																												Other Downloads
+																																												</h2>
+																																											<h4>
+																																												Sample Captures
+																																												</h4>
+																																											<p>
+																																												A menagerie of capture files is available on our\n  
+																																												<a
+																																													href="../sample/">
+																																													sample captures
+																																													</a>
+																																												page.\n
+																																												</p>
+																																											<h4>
+																																												Documentation
+																																												</h4>
+																																											<p>
+																																												A PDF version of the Ethereal User's Guide is available in the\n  
+																																												<a
+																																													href="../docs/#resources">
+																																													documentation
+																																													</a>
+																																												page.\n
+																																												</div>
+																																											<div
+																																												class="block">
+																																												<h2
+																																													class="headerline"
+																																													id="legal">
+																																													Legal Notices
+																																													</h2>
+																																												<p>
+																																													[…] AIX is a registered trademark of International Business Machines, Inc.\nTru64 is a registered trademark of Compaq Computer Corporation.\nDebian is a registered trademark of Software In The Public Interest, Inc.\nFreeBSD is a register
+																																													</p>
+																																												</div>
+																																											<div
+																																												class="footer">
+																																												Please send support questions about Ethereal to the\n  
+																																												<a
+																																													href="mailto:ethereal-users[AT]ethereal.com">
+																																													ethereal-users[AT]ethereal.com
+																																													</a>
+																																												mailing list.
+																																												<br>
+																																													For corrections/additions/suggestions for this web page (and 
+																																													<b>
+																																														not
+																																														</b>
+																																													Ethereal\n  support questions), please send email to\n  
+																																													<a
+																																														href="mailto:ethereal-web[AT]ethereal.com">
+																																														ethereal-web[AT]ethereal.com
+																																														</a>
+																																													.
+																																													<br>
+																																														Last modified: Tue, April 20 2004.\n
+																																														</div>
+																																													</body>
+																																												</html>
