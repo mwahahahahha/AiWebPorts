@@ -3,7 +3,8 @@ name: Build JADX web JAR
 # The patched JADX fat JAR is ~66 MB, so it is produced by this workflow instead of
 # being committed by hand. The workflow checks out upstream JADX, applies the port
 # patch, builds the shadow JAR, applies the ModernDocking fix, strips desktop native
-# libraries, and commits the result to web/jadx-gui-all.jar on the Jadx branch.
+# libraries, copies the original JADX logos and sample APK, and commits the result to
+# web/ on the Jadx branch.
 
 on:
   workflow_dispatch:
@@ -59,25 +60,30 @@ jobs:
 
       - name: Patch and trim JAR
         working-directory: port
-        run: |
-          mkdir -p web
-          bash scripts/patch-jar.sh "$GITHUB_WORKSPACE/upstream/jadx-gui/build/libs/jadx-gui-dev-all.jar" web/jadx-gui-all.jar "${JAVA_HOME}"
+        run: bash scripts/patch-jar.sh "$GITHUB_WORKSPACE/upstream/jadx-gui/build/libs/jadx-gui-dev-all.jar" web/jadx-gui-all.jar "${JAVA_HOME}"
 
-      - name: Commit JAR to Jadx branch
+      - name: Stage original logos and sample APK
+        working-directory: port
+        run: |
+          set -euo pipefail
+          mkdir -p web/assets web/sample
+          cp "$GITHUB_WORKSPACE/upstream/jadx-gui/src/main/resources/logos/jadx-logo.png" web/assets/jadx-logo.png
+          cp "$GITHUB_WORKSPACE/upstream/jadx-gui/src/main/resources/logos/jadx-logo-48px.png" web/assets/jadx-logo-48.png
+          cp "$GITHUB_WORKSPACE/upstream/jadx-cli/src/test/resources/samples/small.apk" web/sample/small.apk
+          sha256sum web/assets/jadx-logo.png web/assets/jadx-logo-48.png web/sample/small.apk
+
+      - name: Commit JAR and original assets to Jadx branch
         working-directory: port
         run: |
           set -euo pipefail
           ls -lh web/jadx-gui-all.jar
           sha256sum web/jadx-gui-all.jar
-          cp "$GITHUB_WORKSPACE/upstream/LICENSE" LICENSE
-          cp "$GITHUB_WORKSPACE/upstream/NOTICE" NOTICE
-          git update-index --chmod=+x scripts/patch-jar.sh scripts/build-local.sh scripts/serve.mjs || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/jadx-gui-all.jar LICENSE NOTICE
+          git add web/jadx-gui-all.jar web/assets/jadx-logo.png web/assets/jadx-logo-48.png web/sample/small.apk
           if git diff --cached --quiet; then
-            echo "JAR is unchanged; nothing to commit."
+            echo "JAR and assets are unchanged; nothing to commit."
           else
-            git commit -m "Build JADX web JAR [skip ci]"
+            git commit -m "Build JADX web JAR and stage original assets [skip ci]"
             git push origin HEAD:Jadx
           fi
