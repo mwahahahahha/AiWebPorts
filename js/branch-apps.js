@@ -54,6 +54,12 @@ export const FALLBACK_BRANCH_APPS = [
     description: 'Wireshark 5.0.0 network protocol analyzer running in the browser on the real Wireshark engine compiled to WebAssembly. Open or capture packet files, apply display filters, inspect dissections, follow streams, export objects and graph traffic with 3,154 protocols.',
     license: 'GPL-2.0-or-later', sizeHint: '~22 MB',
   },
+  {
+    id: 'jadx', name: 'JADX', branch: 'Jadx', repoPath: 'web', entry: 'index.html', source: 'github',
+    branchUrl: `https://github.com/${REPO}/tree/Jadx`,
+    description: 'JADX — Dex to Java decompiler. Original JADX Swing GUI on CheerpJ 5.0 (browser JVM): open APK, DEX, JAR, AAB, XAPK and Smali files, browse decompiled code and export sources as ZIP.',
+    license: 'Apache-2.0', sizeHint: '~66 MB + CheerpJ 5.0 runtime',
+  },
 ];
 
 let catalog = FALLBACK_BRANCH_APPS.map(a => ({ ...a }));

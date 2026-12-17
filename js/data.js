@@ -157,6 +157,10 @@ export const APPS = {
     name: 'Wireshark', icon: 'assets/icons/app-wireshark.png', w: 1180, h: 740, minW: 780, minH: 520,
     category: 'GitHub Apps', desc: 'Network protocol analyzer', keywords: 'wireshark network packet capture pcap analyzer protocol sniffer dissector display filter github branch',
   },
+  jadx: {
+    name: 'JADX', icon: 'assets/icons/app-jadx.png', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Dex to Java decompiler in the browser', keywords: 'jadx dex apk java decompiler android reverse engineering smali github branch cheerpj',
+  },
 };
 
 export const PINNED_START = ['edge', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'store', 'explorer', 'settings', 'photos', 'xbox', 'solitaire', 'paint', 'clock', 'calculator', 'notepad'];
@@ -168,7 +172,7 @@ export const START_CATEGORIES = [
   { name: 'Creativity', apps: ['photos', 'paint'] },
   { name: 'Entertainment', apps: ['solitaire', 'xbox'] },
   { name: 'Other', apps: ['edge', 'store', 'copilot', 'linkedin', 'getstarted'] },
-  { name: 'GitHub Apps', apps: ['wireshark', 'frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry', 'binwalk'] },
+  { name: 'GitHub Apps', apps: ['wireshark', 'frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry', 'binwalk', 'jadx'] },
 ];
 
 export const ALL_APPS = Object.entries(APPS).filter(([, a]) => !a.hidden).map(([id, a]) => ({ id, ...a })).sort((a, b) => a.name.localeCompare(b.name));
