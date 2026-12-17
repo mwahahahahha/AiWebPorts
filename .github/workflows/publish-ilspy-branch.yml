@@ -1,0 +1,62 @@
+name: Publish ILSpy branch
+on:
+  workflow_dispatch:
+    inputs:
+      payload_url:
+        description: Temporary payload archive page URL
+        required: true
+      payload_sha256:
+        description: Expected archive SHA-256
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download payload
+        env:
+          PAYLOAD_URL: ${{ inputs.payload_url }}
+          EXPECTED_SHA256: ${{ inputs.payload_sha256 }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 120 "$PAYLOAD_URL" -o /tmp/tmpfiles-page.html
+          dl=$(grep -oE 'https://tmpfiles\.org/dl/[^"[:space:]]+' /tmp/tmpfiles-page.html | head -n1 | sed 's/&amp;/\&/g')
+          test -n "$dl"
+          curl -fsSL --max-time 300 "$dl" -o /tmp/ilspy-payload.tar.gz
+          echo "$EXPECTED_SHA256  /tmp/ilspy-payload.tar.gz" | sha256sum -c -
+          rm -rf /tmp/ilspy-payload && mkdir -p /tmp/ilspy-payload
+          tar -xzf /tmp/ilspy-payload.tar.gz -C /tmp/ilspy-payload
+      - name: Force update ILSpy branch
+        run: |
+          set -euo pipefail
+          cd /tmp/ilspy-payload
+          git init -q -b ILSpy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish complete ILSpy web port (source, static site, docs, tests)"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin ILSpy
+      - name: Remove temporary workflow from main
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/repo-main
+            git clone --depth 1 --branch main "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/repo-main
+            cd /tmp/repo-main
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            rm -f .github/workflows/publish-ilspy-branch.yml
+            if [ -n "$(git status --porcelain)" ]; then
+              git add -A
+              git commit -q -m "Remove temporary ILSpy publish workflow"
+              if git push origin main; then exit 0; fi
+            else
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
