@@ -89,10 +89,16 @@ steps without that class loader:
 - Java `File.isDirectory()` is true only when the final URL ends with `/`. Static hosts
   redirect `/dir` to `/dir/` only when `index.html` exists, so every directory gets an
   empty `index.html` marker. `server.mjs` also answers `301` to `/dir`.
-- Startup scans all module `data/` directories and processor language files with many small
-  requests. Closing unused modules/processors cut the tree from 201 JARs / 1000+ directories
-  to 96 JARs / 200 directories and startup from "never finished" to about 5-8 minutes in
-  the preview browser (first load, cold HTTP connection; observed range across runs).
+- Ghidra's `GModule.accumulateDataFilesByExtension()` walks every module `data/` directory
+  and calls `isDirectory()` on every entry, which is one HTTP request per file under
+  CheerpJ. The first build therefore paused for minutes after `Using log file` while
+  looking for `.theme.properties` files, and again for `.serial.filter` after the User
+  Agreement. `scripts/generate_data_index.py` now writes `web/Ghidra/web-data-index.txt`
+  (46 modules, 557 files) and the drop-in `launcher/src/ghidra/framework/GModule.java`
+  reads it once per JVM (see "Performance technique: data-file index" below). Closing
+  unused modules/processors cut the tree from 201 JARs / 1000+ directories to 96 JARs /
+  200 directories and startup from "never finished" to about 5-8 minutes in the preview
+  browser (first load, cold HTTP connection; measured before the data-file index).
 
 ### Browser compatibility shims
 
@@ -125,6 +131,20 @@ Without the fix, `ClassSearcher.search()` opened `/app/ghidra-web.jar` with
 `java.util.jar.JarFile`, which under CheerpJ downloaded the complete 76 MB JAR again and
 stalled. Single-JAR mode reads generated `EXTENSION_POINT_CLASSES` and `classModuleTree`
 files instead (class search completed in ~17.5 s in the test).
+
+### Performance technique: data-file index
+
+Ghidra's `GModule.accumulateDataFilesByExtension()` finds files by extension by walking
+every module's `data/` directory and checking `isDirectory()` on every entry. Under CheerpJ
+that is one HTTP request per file, so the first startup spent minutes after `Using log
+file` looking for 25 `.theme.properties` files, and
+`GhidraObjectInputFilter.configureClientSerialFilter()` did the same walk again for one
+`.serial.filter` file. `scripts/generate_data_index.py` writes
+`web/Ghidra/web-data-index.txt` at build time and the drop-in
+`launcher/src/ghidra/framework/GModule.java` reads that index once. Without the index file
+the drop-in runs the original directory walk. On a local JVM, the indexed lookup returned
+the same files as the walk for `.theme.properties`, `.ldefs`, `.serial.filter`, `.gdt`,
+`.opinion` and `.pdburl` (53 files in total).
 
 ## 5. Native components
 
