@@ -1,0 +1,4031 @@
+diff -ruN a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock	2026-12-17 13:49:13.592128502 +0000
++++ b/Cargo.lock	2026-12-17 13:56:48.022960854 +0000
+@@ -94,48 +94,6 @@
+ ]
+ 
+ [[package]]
+-name = "askama"
+-version = "0.14.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f75363874b771be265f4ffe307ca705ef6f3baa19011c149da8674a87f1b75c4"
+-dependencies = [
+- "askama_derive",
+- "itoa",
+- "percent-encoding",
+- "serde",
+- "serde_json",
+-]
+-
+-[[package]]
+-name = "askama_derive"
+-version = "0.14.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "129397200fe83088e8a68407a8e2b1f826cf0086b21ccdb866a722c8bcd3a94f"
+-dependencies = [
+- "askama_parser",
+- "basic-toml",
+- "memchr",
+- "proc-macro2",
+- "quote",
+- "rustc-hash",
+- "serde",
+- "serde_derive",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "askama_parser"
+-version = "0.14.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d6ab5630b3d5eaf232620167977f95eb51f3432fc76852328774afbd242d4358"
+-dependencies = [
+- "memchr",
+- "serde",
+- "serde_derive",
+- "winnow",
+-]
+-
+-[[package]]
+ name = "async-trait"
+ version = "0.1.92"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -159,15 +117,6 @@
+ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+ 
+ [[package]]
+-name = "basic-toml"
+-version = "0.1.10"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ba62675e8242a4c4e806d12f11d136e626e6c8361d6b829310732241652a178a"
+-dependencies = [
+- "serde",
+-]
+-
+-[[package]]
+ name = "binwalk"
+ version = "3.1.1"
+ dependencies = [
+@@ -189,7 +138,6 @@
+  "log",
+  "md5 0.8.1",
+  "miniz_oxide",
+- "plotly",
+  "serde",
+  "serde_json",
+  "termsize",
+@@ -224,15 +172,6 @@
+ ]
+ 
+ [[package]]
+-name = "bs58"
+-version = "0.5.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4"
+-dependencies = [
+- "tinyvec",
+-]
+-
+-[[package]]
+ name = "bumpalo"
+ version = "3.20.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -288,7 +227,7 @@
+ dependencies = [
+  "cfg-if",
+  "cpufeatures 0.3.0",
+- "rand_core 0.10.1",
++ "rand_core",
+ ]
+ 
+ [[package]]
+@@ -300,7 +239,6 @@
+  "iana-time-zone",
+  "js-sys",
+  "num-traits",
+- "serde",
+  "wasm-bindgen",
+  "windows-link",
+ ]
+@@ -371,12 +309,6 @@
+ ]
+ 
+ [[package]]
+-name = "constant_time_eq"
+-version = "0.3.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7c74b8349d32d297c9134b8c88677813a227df8f779daa29bfc29c183fe3dca6"
+-
+-[[package]]
+ name = "core-foundation-sys"
+ version = "0.8.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -435,81 +367,6 @@
+ ]
+ 
+ [[package]]
+-name = "darling"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9cdf337090841a411e2a7f3deb9187445851f91b309c0c0a29e05f74a00a48c0"
+-dependencies = [
+- "darling_core 0.21.3",
+- "darling_macro 0.21.3",
+-]
+-
+-[[package]]
+-name = "darling"
+-version = "0.23.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "25ae13da2f202d56bd7f91c25fba009e7717a1e4a1cc98a76d844b65ae912e9d"
+-dependencies = [
+- "darling_core 0.23.0",
+- "darling_macro 0.23.0",
+-]
+-
+-[[package]]
+-name = "darling_core"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1247195ecd7e3c85f83c8d2a366e4210d588e802133e1e355180a9870b517ea4"
+-dependencies = [
+- "fnv",
+- "ident_case",
+- "proc-macro2",
+- "quote",
+- "strsim",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "darling_core"
+-version = "0.23.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9865a50f7c335f53564bb694ef660825eb8610e0a53d3e11bf1b0d3df31e03b0"
+-dependencies = [
+- "ident_case",
+- "proc-macro2",
+- "quote",
+- "strsim",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "darling_macro"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d38308df82d1080de0afee5d069fa14b0326a88c14f15c5ccda35b4a6c414c81"
+-dependencies = [
+- "darling_core 0.21.3",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "darling_macro"
+-version = "0.23.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ac3984ec7bd6cfa798e62b4a642426a5be0e68f9401cfc2a01e3fa9ea2fcdb8d"
+-dependencies = [
+- "darling_core 0.23.0",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "deflate64"
+-version = "0.1.12"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ac6b926516df9c60bfa16e107b21086399f8285a44ca9711344b9e553c5146e2"
+-
+-[[package]]
+ name = "defmt"
+ version = "1.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -543,7 +400,6 @@
+ [[package]]
+ name = "delink"
+ version = "0.1.0"
+-source = "git+https://github.com/devttys0/delink#4735669afd70338d953452f6e3c97252c8cae052"
+ dependencies = [
+  "aes",
+  "cbc",
+@@ -558,15 +414,6 @@
+ ]
+ 
+ [[package]]
+-name = "deranged"
+-version = "0.5.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c"
+-dependencies = [
+- "serde_core",
+-]
+-
+-[[package]]
+ name = "digest"
+ version = "0.10.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -578,39 +425,6 @@
+ ]
+ 
+ [[package]]
+-name = "directories"
+-version = "6.0.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "16f5094c54661b38d03bd7e50df373292118db60b585c08a411c6d840017fe7d"
+-dependencies = [
+- "dirs-sys",
+-]
+-
+-[[package]]
+-name = "dirs-sys"
+-version = "0.5.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e01a3366d27ee9890022452ee61b2b63a67e6f13f58900b651ff5665f0bb1fab"
+-dependencies = [
+- "libc",
+- "option-ext",
+- "redox_users",
+- "windows-sys",
+-]
+-
+-[[package]]
+-name = "dunce"
+-version = "1.0.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+-
+-[[package]]
+-name = "dyn-clone"
+-version = "1.0.20"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+-
+-[[package]]
+ name = "entropy"
+ version = "0.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -640,23 +454,6 @@
+ ]
+ 
+ [[package]]
+-name = "equivalent"
+-version = "1.0.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
+-
+-[[package]]
+-name = "erased-serde"
+-version = "0.4.10"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d2add8a07dd6a8d93ff627029c51de145e12686fbc36ecb298ac22e74cf02dec"
+-dependencies = [
+- "serde",
+- "serde_core",
+- "typeid",
+-]
+-
+-[[package]]
+ name = "find-msvc-tools"
+ version = "0.1.10"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -670,16 +467,9 @@
+ dependencies = [
+  "crc32fast",
+  "miniz_oxide",
+- "zlib-rs",
+ ]
+ 
+ [[package]]
+-name = "fnv"
+-version = "1.0.7"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
+-
+-[[package]]
+ name = "futures-core"
+ version = "0.3.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -715,54 +505,17 @@
+ 
+ [[package]]
+ name = "getrandom"
+-version = "0.2.17"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
+-dependencies = [
+- "cfg-if",
+- "libc",
+- "wasi",
+-]
+-
+-[[package]]
+-name = "getrandom"
+-version = "0.3.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
+-dependencies = [
+- "cfg-if",
+- "js-sys",
+- "libc",
+- "r-efi 5.3.0",
+- "wasip2",
+- "wasm-bindgen",
+-]
+-
+-[[package]]
+-name = "getrandom"
+ version = "0.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+ dependencies = [
+  "cfg-if",
+  "libc",
+- "r-efi 6.0.0",
+- "rand_core 0.10.1",
++ "r-efi",
++ "rand_core",
+ ]
+ 
+ [[package]]
+-name = "hashbrown"
+-version = "0.12.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8a9ee70c43aaf417c914396645a0fa852624801b24ebb7ae78fe8272889ac888"
+-
+-[[package]]
+-name = "hashbrown"
+-version = "0.17.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+-
+-[[package]]
+ name = "heck"
+ version = "0.5.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -814,35 +567,6 @@
+ ]
+ 
+ [[package]]
+-name = "ident_case"
+-version = "1.0.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
+-
+-[[package]]
+-name = "indexmap"
+-version = "1.9.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bd070e393353796e801d209ad339e89596eb4c8d430d18ede6a1cced8fafbd99"
+-dependencies = [
+- "autocfg",
+- "hashbrown 0.12.3",
+- "serde",
+-]
+-
+-[[package]]
+-name = "indexmap"
+-version = "2.14.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9"
+-dependencies = [
+- "equivalent",
+- "hashbrown 0.17.1",
+- "serde",
+- "serde_core",
+-]
+-
+-[[package]]
+ name = "inout"
+ version = "0.1.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -873,12 +597,10 @@
+  "defmt",
+  "jiff-core",
+  "jiff-static",
+- "jiff-tzdb-platform",
+  "log",
+  "portable-atomic",
+  "portable-atomic-util",
+  "serde_core",
+- "windows-link",
+ ]
+ 
+ [[package]]
+@@ -903,27 +625,12 @@
+ ]
+ 
+ [[package]]
+-name = "jiff-tzdb"
+-version = "0.1.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "142bd39932ad231f10513df9ab62661fead8719872150b7ad02a2df79f4e141e"
+-
+-[[package]]
+-name = "jiff-tzdb-platform"
+-version = "0.1.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "875a5a69ac2bab1a891711cf5eccbec1ce0341ea805560dcd90b7a2e925132e8"
+-dependencies = [
+- "jiff-tzdb",
+-]
+-
+-[[package]]
+ name = "jobserver"
+ version = "0.1.35"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+ dependencies = [
+- "getrandom 0.4.3",
++ "getrandom",
+  "libc",
+ ]
+ 
+@@ -971,30 +678,12 @@
+ ]
+ 
+ [[package]]
+-name = "libredox"
+-version = "0.1.19"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2026a5056764a10b2bf5d56488cba40da507f5493a6a429340e2004d9ed085fa"
+-dependencies = [
+- "libc",
+-]
+-
+-[[package]]
+ name = "log"
+ version = "0.4.33"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
+ 
+ [[package]]
+-name = "lzma-rust2"
+-version = "0.15.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e20f57f9918e5bd7bc58c22cdd70a6afc7375d4dd9683af5f2b34bd3d2bba619"
+-dependencies = [
+- "sha2",
+-]
+-
+-[[package]]
+ name = "md5"
+ version = "0.7.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1023,12 +712,6 @@
+ ]
+ 
+ [[package]]
+-name = "num-conv"
+-version = "0.2.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441"
+-
+-[[package]]
+ name = "num-traits"
+ version = "0.2.19"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1060,28 +743,6 @@
+ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+ 
+ [[package]]
+-name = "option-ext"
+-version = "0.2.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
+-
+-[[package]]
+-name = "pbkdf2"
+-version = "0.12.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f8ed6a7761f76e3b9f92dfb0a60a6a6477c61024b775147ff0973a02653abaf2"
+-dependencies = [
+- "digest",
+- "hmac",
+-]
+-
+-[[package]]
+-name = "percent-encoding"
+-version = "2.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+-
+-[[package]]
+ name = "pin-project-lite"
+ version = "0.2.17"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1094,55 +755,6 @@
+ checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
+ 
+ [[package]]
+-name = "plotly"
+-version = "0.13.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "05411c8f90fef914076e5a1a879ba8dbd40fa088f83924f1c1a6d8c5df5b98fb"
+-dependencies = [
+- "askama",
+- "dyn-clone",
+- "erased-serde",
+- "once_cell",
+- "plotly_derive",
+- "plotly_kaleido",
+- "rand 0.9.5",
+- "serde",
+- "serde-wasm-bindgen",
+- "serde_json",
+- "serde_repr",
+- "serde_with",
+- "wasm-bindgen",
+- "wasm-bindgen-futures",
+- "web-sys",
+-]
+-
+-[[package]]
+-name = "plotly_derive"
+-version = "0.13.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "35f11c16698ff961f06499508442ddc83fd29aa8661fe5558334b7f9676e7c80"
+-dependencies = [
+- "darling 0.21.3",
+- "proc-macro2",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "plotly_kaleido"
+-version = "0.13.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "217959d69c1ea5089428b7614e96a8ab5e5aaf0b473ad65f56afb1cc79d0d152"
+-dependencies = [
+- "base64",
+- "directories",
+- "dunce",
+- "serde",
+- "serde_json",
+- "zip",
+-]
+-
+-[[package]]
+ name = "portable-atomic"
+ version = "1.15.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1158,18 +770,6 @@
+ ]
+ 
+ [[package]]
+-name = "powerfmt"
+-version = "0.2.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "439ee305def115ba05938db6eb1644ff94165c5ab5e9420d1c1bcedbba909391"
+-
+-[[package]]
+-name = "ppmd-rust"
+-version = "1.4.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "efca4c95a19a79d1c98f791f10aebd5c1363b473244630bb7dbde1dc98455a24"
+-
+-[[package]]
+ name = "proc-macro2"
+ version = "1.0.107"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1189,80 +789,28 @@
+ 
+ [[package]]
+ name = "r-efi"
+-version = "5.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
+-
+-[[package]]
+-name = "r-efi"
+ version = "6.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+ 
+ [[package]]
+ name = "rand"
+-version = "0.9.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41"
+-dependencies = [
+- "rand_core 0.9.5",
+-]
+-
+-[[package]]
+-name = "rand"
+ version = "0.10.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
+ dependencies = [
+  "chacha20",
+- "getrandom 0.4.3",
+- "rand_core 0.10.1",
++ "getrandom",
++ "rand_core",
+ ]
+ 
+ [[package]]
+ name = "rand_core"
+-version = "0.9.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
+-
+-[[package]]
+-name = "rand_core"
+ version = "0.10.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
+ 
+ [[package]]
+-name = "redox_users"
+-version = "0.5.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a4e608c6638b9c18977b00b475ac1f28d14e84b27d8d42f70e0bf1e3dec127ac"
+-dependencies = [
+- "getrandom 0.2.17",
+- "libredox",
+- "thiserror",
+-]
+-
+-[[package]]
+-name = "ref-cast"
+-version = "1.0.26"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "216e8f773d7923bcba9ceb86a86c93cabb3903a11872fc3f138c49630e50b96d"
+-dependencies = [
+- "ref-cast-impl",
+-]
+-
+-[[package]]
+-name = "ref-cast-impl"
+-version = "1.0.26"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2c9283685feec7d69af75fb0e858d5e7378f33fe4fc699383b2916ab9273e03c"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "syn 3.0.3",
+-]
+-
+-[[package]]
+ name = "regex"
+ version = "1.13.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1292,12 +840,6 @@
+ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+ 
+ [[package]]
+-name = "rustc-hash"
+-version = "2.1.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
+-
+-[[package]]
+ name = "rustc_version"
+ version = "0.4.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1322,30 +864,6 @@
+ ]
+ 
+ [[package]]
+-name = "schemars"
+-version = "0.9.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4cd191f9397d57d581cddd31014772520aa448f65ef991055d7f61582c65165f"
+-dependencies = [
+- "dyn-clone",
+- "ref-cast",
+- "serde",
+- "serde_json",
+-]
+-
+-[[package]]
+-name = "schemars"
+-version = "1.2.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "687274d293b6cdc6e73e0fee520bf2049650090d7164f87672d212a3c530cf4a"
+-dependencies = [
+- "dyn-clone",
+- "ref-cast",
+- "serde",
+- "serde_json",
+-]
+-
+-[[package]]
+ name = "semver"
+ version = "1.0.28"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1362,17 +880,6 @@
+ ]
+ 
+ [[package]]
+-name = "serde-wasm-bindgen"
+-version = "0.6.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8302e169f0eddcc139c70f139d19d6467353af16f9fce27e8c30158036a1e16b"
+-dependencies = [
+- "js-sys",
+- "serde",
+- "wasm-bindgen",
+-]
+-
+-[[package]]
+ name = "serde_core"
+ version = "1.0.229"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1406,50 +913,6 @@
+ ]
+ 
+ [[package]]
+-name = "serde_repr"
+-version = "0.1.21"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8d3b1629de253c70a0508c3899572da79ca359fdab27c7920ff00406df418906"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "syn 3.0.3",
+-]
+-
+-[[package]]
+-name = "serde_with"
+-version = "3.22.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ee78f1fbe43ac4a0e47aadb3dbd357b69eb0d3793e948624cd03dd2750ab1c0a"
+-dependencies = [
+- "base64",
+- "bs58",
+- "chrono",
+- "hex",
+- "indexmap 1.9.3",
+- "indexmap 2.14.0",
+- "jiff",
+- "schemars 0.9.0",
+- "schemars 1.2.2",
+- "serde_core",
+- "serde_json",
+- "serde_with_macros",
+- "time",
+-]
+-
+-[[package]]
+-name = "serde_with_macros"
+-version = "3.22.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8705578779c2b6bd90d84d66eb2e206b708b1a4d7b9f17641b293545bf1c7e46"
+-dependencies = [
+- "darling 0.23.0",
+- "proc-macro2",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+ name = "sha1"
+ version = "0.10.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1481,7 +944,6 @@
+  "bytes",
+  "hex",
+  "sha2",
+- "tokio",
+ ]
+ 
+ [[package]]
+@@ -1576,74 +1038,6 @@
+ ]
+ 
+ [[package]]
+-name = "time"
+-version = "0.3.55"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
+-dependencies = [
+- "deranged",
+- "js-sys",
+- "num-conv",
+- "powerfmt",
+- "serde_core",
+- "time-core",
+- "time-macros",
+-]
+-
+-[[package]]
+-name = "time-core"
+-version = "0.1.9"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109"
+-
+-[[package]]
+-name = "time-macros"
+-version = "0.2.32"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
+-dependencies = [
+- "num-conv",
+- "time-core",
+-]
+-
+-[[package]]
+-name = "tinyvec"
+-version = "1.12.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bb4ebadaa0af04fab11ae01eb5f9fdb5f9c5b875506e210e71c07873528baa7f"
+-dependencies = [
+- "tinyvec_macros",
+-]
+-
+-[[package]]
+-name = "tinyvec_macros"
+-version = "0.1.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
+-
+-[[package]]
+-name = "tokio"
+-version = "1.53.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed"
+-dependencies = [
+- "bytes",
+- "pin-project-lite",
+-]
+-
+-[[package]]
+-name = "typed-path"
+-version = "0.12.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8e28f89b80c87b8fb0cf04ab448d5dd0dd0ade2f8891bae878de66a75a28600e"
+-
+-[[package]]
+-name = "typeid"
+-version = "1.0.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bc7d623258602320d5c55d1bc22793b57daff0ec7efc270ea7d55ce1d5f5471c"
+-
+-[[package]]
+ name = "typenum"
+ version = "1.20.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1667,9 +1061,9 @@
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "bf3923a6f5c4c6382e0b653c4117f48d631ea17f38ed86e2a828e6f7412f5239"
+ dependencies = [
+- "getrandom 0.4.3",
++ "getrandom",
+  "js-sys",
+- "rand 0.10.2",
++ "rand",
+  "wasm-bindgen",
+ ]
+ 
+@@ -1690,21 +1084,6 @@
+ ]
+ 
+ [[package]]
+-name = "wasi"
+-version = "0.11.1+wasi-snapshot-preview1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
+-
+-[[package]]
+-name = "wasip2"
+-version = "1.0.4+wasi-0.2.12"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
+-dependencies = [
+- "wit-bindgen",
+-]
+-
+-[[package]]
+ name = "wasm-bindgen"
+ version = "0.2.127"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1718,16 +1097,6 @@
+ ]
+ 
+ [[package]]
+-name = "wasm-bindgen-futures"
+-version = "0.4.77"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6b7777d5cc23d0e91404e53ce2d5e8ec7acae3026b16233dba62cd3246457950"
+-dependencies = [
+- "js-sys",
+- "wasm-bindgen",
+-]
+-
+-[[package]]
+ name = "wasm-bindgen-macro"
+ version = "0.2.127"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1760,16 +1129,6 @@
+ ]
+ 
+ [[package]]
+-name = "web-sys"
+-version = "0.3.104"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c435338968042f4f59a557f690a253676d47ce13ceb55d70100e7facf6620a30"
+-dependencies = [
+- "js-sys",
+- "wasm-bindgen",
+-]
+-
+-[[package]]
+ name = "winapi"
+ version = "0.3.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1869,122 +1228,13 @@
+ ]
+ 
+ [[package]]
+-name = "winnow"
+-version = "0.7.15"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
+-dependencies = [
+- "memchr",
+-]
+-
+-[[package]]
+-name = "wit-bindgen"
+-version = "0.57.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+-
+-[[package]]
+ name = "xxhash-rust"
+ version = "0.8.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "aee1b19627c7c60102ab80d3a9cbe18de90bfe03bfa6c3715447681f0e8c8af6"
+ 
+ [[package]]
+-name = "zeroize"
+-version = "1.9.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e13c156562582aa81c60cb29407084cdb54c4164760106ab78e6c5b0858cf64e"
+-dependencies = [
+- "zeroize_derive",
+-]
+-
+-[[package]]
+-name = "zeroize_derive"
+-version = "1.5.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+-[[package]]
+-name = "zip"
+-version = "7.2.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c42e33efc22a0650c311c2ef19115ce232583abbe80850bc8b66509ebef02de0"
+-dependencies = [
+- "aes",
+- "bzip2",
+- "constant_time_eq",
+- "crc32fast",
+- "deflate64",
+- "flate2",
+- "generic-array",
+- "getrandom 0.3.4",
+- "hmac",
+- "indexmap 2.14.0",
+- "lzma-rust2",
+- "memchr",
+- "pbkdf2",
+- "ppmd-rust",
+- "sha1",
+- "time",
+- "typed-path",
+- "zeroize",
+- "zopfli",
+- "zstd",
+-]
+-
+-[[package]]
+-name = "zlib-rs"
+-version = "0.6.7"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "34b31d188d9d685a4f9c7b46d6e36631b07058d2cfe190267adce54dc230bf12"
+-
+-[[package]]
+ name = "zmij"
+ version = "1.0.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+-
+-[[package]]
+-name = "zopfli"
+-version = "0.8.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f05cd8797d63865425ff89b5c4a48804f35ba0ce8d125800027ad6017d2b5249"
+-dependencies = [
+- "bumpalo",
+- "crc32fast",
+- "log",
+- "simd-adler32",
+-]
+-
+-[[package]]
+-name = "zstd"
+-version = "0.13.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e91ee311a569c327171651566e07972200e76fcfe2242a4fa446149a3881c08a"
+-dependencies = [
+- "zstd-safe",
+-]
+-
+-[[package]]
+-name = "zstd-safe"
+-version = "7.2.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8f49c4d5f0abb602a93fb8736af2a4f4dd9512e36f7f570d66e65ff867ed3b9d"
+-dependencies = [
+- "zstd-sys",
+-]
+-
+-[[package]]
+-name = "zstd-sys"
+-version = "2.0.16+zstd.1.5.7"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "91e19ebc2adc8f83e43039e79776e3fda8ca919132d68a1fed6a5faca2683748"
+-dependencies = [
+- "cc",
+- "pkg-config",
+-]
+diff -ruN a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml	2026-12-17 13:49:13.592128502 +0000
++++ b/Cargo.toml	2026-12-17 13:56:48.002358577 +0000
+@@ -33,8 +33,7 @@
+ clap = { version = "4.5.16", features = ["derive"] }
+ xxhash-rust = { version = "0.8.12", features = ["xxh32"] }
+ hex = "0.4.3"
+-delink = { git = "https://github.com/devttys0/delink" }
+-plotly = { version = "0.13.1", features = ["kaleido", "kaleido_download"] }
++delink = { path = "vendor/delink" }
+ 
+ [dependencies.uuid]
+ version = "1.17.0"
+diff -ruN a/src/binwalk.rs b/src/binwalk.rs
+--- a/src/binwalk.rs	2026-12-17 13:49:13.594965187 +0000
++++ b/src/binwalk.rs	2026-12-17 13:58:03.046259913 +0000
+@@ -877,6 +877,24 @@
+             }
+         }
+     }
++    // WASI targets have neither symlink nor hardlink support. Emulate the link
++    // by copying the target file into the extraction directory (same approach
++    // as the WASIX binwalk build).
++    #[cfg(not(any(unix, windows)))]
++    {
++        match std::fs::copy(target_path, link_path) {
++            Ok(_) => Ok(link_target_path_str),
++            Err(e) => {
++                error!(
++                    "Failed to copy target file {} -> {}: {}",
++                    link_path.display(),
++                    target_path.display(),
++                    e
++                );
++                Err(e)
++            }
++        }
++    }
+ }
+ 
+ /// Returns true if the signature should be included for file analysis, else returns false.
+diff -ruN a/src/entropy.rs b/src/entropy.rs
+--- a/src/entropy.rs	2026-12-17 13:49:13.595915301 +0000
++++ b/src/entropy.rs	2026-12-17 14:09:44.511927465 +0000
+@@ -1,7 +1,14 @@
++//! File entropy analysis and self-contained entropy graph rendering.
++//!
++//! Upstream renders the entropy graph with Plotly + Kaleido, which launches a
++//! native helper binary. A Wasm module cannot spawn that helper, so this port
++//! computes the same block entropy data (identical JSON shape) and draws the
++//! graph onto an RGB pixel buffer, then encodes the PNG itself using
++//! miniz_oxide (zlib) and crc32-v2. The block data, axes, title and range are
++//! the same as upstream's Plotly layout.
++
+ use crate::common::read_input;
+ use entropy::shannon_entropy;
+-use plotly::layout::{Axis, Layout};
+-use plotly::{ImageFormat, Plot, Scatter};
+ use serde::{Deserialize, Serialize};
+ 
+ #[derive(Debug, Clone)]
+@@ -61,8 +68,6 @@
+     stdin: bool,
+     out_file: Option<String>,
+ ) -> Result<FileEntropy, EntropyError> {
+-    let mut x: Vec<usize> = Vec::new();
+-    let mut y: Vec<f32> = Vec::new();
+     let target_file: String = file_path.into();
+     let mut file_entropy = FileEntropy {
+         file: target_file.clone(),
+@@ -74,29 +79,10 @@
+         // Calculate the entropy of each file block
+         file_entropy.blocks = blocks(&file_data);
+ 
+-        for block in &file_entropy.blocks {
+-            x.push(block.start);
+-            x.push(block.end);
+-            y.push(block.entropy);
+-            y.push(block.entropy);
+-        }
+-
+-        let mut plot = Plot::new();
+-        let trace = Scatter::new(x, y);
+-        let layout = Layout::new()
+-            .title("Entropy Graph")
+-            .x_axis(Axis::new().title("File Offset"))
+-            .y_axis(Axis::new().title("Entropy").range(vec![0, 8]));
+-
+-        plot.add_trace(trace);
+-        plot.set_layout(layout);
+-
+-        match out_file {
+-            None => plot.show(),
+-            Some(out_file_name) => {
+-                // TODO: Switch to plotly_static, which is the recommended way to do this
+-                #[allow(deprecated)]
+-                plot.write_image(&out_file_name, ImageFormat::PNG, 2048, 1024, 1.0);
++        if let Some(out_file_name) = out_file {
++            let png = render_entropy_png(&file_entropy, file_data.len());
++            if std::fs::write(&out_file_name, png).is_err() {
++                return Err(EntropyError);
+             }
+         }
+ 
+@@ -105,3 +91,379 @@
+ 
+     Err(EntropyError)
+ }
++
++// ---------------------------------------------------------------------------
++// Graph rendering (replaces Plotly + Kaleido)
++// ---------------------------------------------------------------------------
++
++const WIDTH: usize = 1024;
++const HEIGHT: usize = 512;
++
++const MARGIN_LEFT: usize = 78;
++const MARGIN_RIGHT: usize = 28;
++const MARGIN_TOP: usize = 58;
++const MARGIN_BOTTOM: usize = 56;
++
++const COLOR_BG: [u8; 3] = [255, 255, 255];
++const COLOR_GRID: [u8; 3] = [229, 231, 235];
++const COLOR_AXIS: [u8; 3] = [107, 114, 128];
++const COLOR_TEXT: [u8; 3] = [31, 41, 55];
++const COLOR_LINE: [u8; 3] = [37, 99, 235];
++const COLOR_FILL: [u8; 3] = [219, 234, 254];
++
++struct Canvas {
++    pixels: Vec<u8>,
++}
++
++impl Canvas {
++    fn new(width: usize, height: usize, color: [u8; 3]) -> Self {
++        let mut pixels = vec![0u8; width * height * 3];
++        for chunk in pixels.chunks_exact_mut(3) {
++            chunk.copy_from_slice(&color);
++        }
++        Canvas { pixels }
++    }
++
++    fn set_pixel(&mut self, x: i64, y: i64, color: [u8; 3]) {
++        if x < 0 || y < 0 || x >= WIDTH as i64 || y >= HEIGHT as i64 {
++            return;
++        }
++        let idx = (y as usize * WIDTH + x as usize) * 3;
++        self.pixels[idx] = color[0];
++        self.pixels[idx + 1] = color[1];
++        self.pixels[idx + 2] = color[2];
++    }
++
++    fn blend_pixel(&mut self, x: i64, y: i64, color: [u8; 3], alpha: u8) {
++        if x < 0 || y < 0 || x >= WIDTH as i64 || y >= HEIGHT as i64 {
++            return;
++        }
++        let a = alpha as u32;
++        let inv = 255 - a;
++        let idx = (y as usize * WIDTH + x as usize) * 3;
++        for c in 0..3 {
++            self.pixels[idx + c] =
++                ((self.pixels[idx + c] as u32 * inv + color[c] as u32 * a) / 255) as u8;
++        }
++    }
++
++    fn fill_rect(&mut self, x: i64, y: i64, w: i64, h: i64, color: [u8; 3]) {
++        for yy in y..y + h {
++            for xx in x..x + w {
++                self.set_pixel(xx, yy, color);
++            }
++        }
++    }
++
++    fn blend_rect(&mut self, x: i64, y: i64, w: i64, h: i64, color: [u8; 3], alpha: u8) {
++        for yy in y..y + h {
++            for xx in x..x + w {
++                self.blend_pixel(xx, yy, color, alpha);
++            }
++        }
++    }
++
++    fn line(&mut self, mut x0: i64, mut y0: i64, x1: i64, y1: i64, color: [u8; 3], thickness: i64) {
++        // Bresenham with a square brush for an anti-alias-free but crisp stroke.
++        let dx = (x1 - x0).abs();
++        let sx = if x0 < x1 { 1 } else { -1 };
++        let dy = -(y1 - y0).abs();
++        let sy = if y0 < y1 { 1 } else { -1 };
++        let mut err = dx + dy;
++        let half = thickness / 2;
++        loop {
++            for oy in -half..=half {
++                for ox in -half..=half {
++                    self.set_pixel(x0 + ox, y0 + oy, color);
++                }
++            }
++            if x0 == x1 && y0 == y1 {
++                break;
++            }
++            let e2 = 2 * err;
++            if e2 >= dy {
++                err += dy;
++                x0 += sx;
++            }
++            if e2 <= dx {
++                err += dx;
++                y0 += sy;
++            }
++        }
++    }
++
++    fn text(&mut self, x: i64, y: i64, text: &str, scale: i64, color: [u8; 3], bold: bool) {
++        let mut cursor = x;
++        for ch in text.chars() {
++            let glyph = glyph_for(ch);
++            for (row, bits) in glyph.iter().enumerate() {
++                for col in 0..5 {
++                    if bits & (1 << (4 - col)) != 0 {
++                        self.fill_rect(
++                            cursor + col * scale,
++                            y + row as i64 * scale,
++                            scale,
++                            scale,
++                            color,
++                        );
++                        if bold {
++                            self.fill_rect(
++                                cursor + col * scale + scale,
++                                y + row as i64 * scale,
++                                scale,
++                                scale,
++                                color,
++                            );
++                        }
++                    }
++                }
++            }
++            cursor += 6 * scale;
++        }
++    }
++
++    fn text_width(text: &str, scale: i64, bold: bool) -> i64 {
++        let n = text.chars().count() as i64;
++        if n == 0 {
++            return 0;
++        }
++        (n * 6 - 1 + if bold { 1 } else { 0 }) * scale
++    }
++
++    /// Draw text rotated 90 degrees counter-clockwise (reads bottom to top).
++    fn text_vertical(&mut self, x: i64, center_y: i64, text: &str, scale: i64, color: [u8; 3], bold: bool) {
++        let count = text.chars().count() as i64;
++        if count == 0 {
++            return;
++        }
++        let advance = 6 * scale;
++        let total = count * advance - scale;
++        let mut top = center_y - total / 2;
++        // Glyphs are rotated CCW, so place characters from last to first to make
++        // the label read bottom-to-top ("ENTROPY").
++        for ch in text.chars().rev() {
++            let glyph = glyph_for(ch);
++            for (row, bits) in glyph.iter().enumerate() {
++                for col in 0..5 {
++                    if bits & (1 << (4 - col)) != 0 {
++                        let px = x + row as i64 * scale;
++                        let py = top + (4 - col as i64) * scale;
++                        self.fill_rect(px, py, scale, scale, color);
++                        if bold {
++                            self.fill_rect(px + scale, py, scale, scale, color);
++                        }
++                    }
++                }
++            }
++            top += advance;
++        }
++    }
++
++    fn encode_png(&self) -> Vec<u8> {
++        let row_len = WIDTH * 3;
++        let mut raw = Vec::with_capacity((row_len + 1) * HEIGHT);
++        for y in 0..HEIGHT {
++            raw.push(0u8); // filter type: None
++            raw.extend_from_slice(&self.pixels[y * row_len..(y + 1) * row_len]);
++        }
++        let idat = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
++
++        let mut png = Vec::with_capacity(idat.len() + 128);
++        png.extend_from_slice(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]);
++
++        let mut ihdr = Vec::with_capacity(13);
++        ihdr.extend_from_slice(&(WIDTH as u32).to_be_bytes());
++        ihdr.extend_from_slice(&(HEIGHT as u32).to_be_bytes());
++        ihdr.extend_from_slice(&[8, 2, 0, 0, 0]); // 8-bit RGB, deflate, no filter, no interlace
++        write_png_chunk(&mut png, b"IHDR", &ihdr);
++        write_png_chunk(&mut png, b"IDAT", &idat);
++        write_png_chunk(&mut png, b"IEND", &[]);
++        png
++    }
++}
++
++fn write_png_chunk(out: &mut Vec<u8>, chunk_type: &[u8; 4], data: &[u8]) {
++    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
++    let crc_start = out.len();
++    out.extend_from_slice(chunk_type);
++    out.extend_from_slice(data);
++    let crc = crc32_v2::crc32(0, &out[crc_start..]);
++    out.extend_from_slice(&crc.to_be_bytes());
++}
++
++fn render_entropy_png(entropy: &FileEntropy, file_size: usize) -> Vec<u8> {
++    let mut canvas = Canvas::new(WIDTH, HEIGHT, COLOR_BG);
++
++    let plot_x = MARGIN_LEFT as i64;
++    let plot_y = MARGIN_TOP as i64;
++    let plot_w = (WIDTH - MARGIN_LEFT - MARGIN_RIGHT) as i64;
++    let plot_h = (HEIGHT - MARGIN_TOP - MARGIN_BOTTOM) as i64;
++    let plot_right = plot_x + plot_w;
++    let plot_bottom = plot_y + plot_h;
++
++    // Title
++    let title = "ENTROPY GRAPH";
++    let title_scale = 3;
++    let title_x = (WIDTH as i64 - Canvas::text_width(title, title_scale, true)) / 2;
++    canvas.text(title_x, 16, title, title_scale, COLOR_TEXT, true);
++
++    // Horizontal grid lines and Y axis tick labels (entropy 0..8)
++    for tick in 0..=4 {
++        let value = (8 - tick * 2) as f32;
++        let y = plot_y + (tick as i64 * plot_h) / 4;
++        if tick != 4 {
++            // Dotted light grid line
++            let mut x = plot_x;
++            while x <= plot_right {
++                canvas.fill_rect(x, y, 4, 1, COLOR_GRID);
++                x += 8;
++            }
++        }
++        let label = format!("{}", value as i32);
++        let lw = Canvas::text_width(&label, 2, false);
++        canvas.text(plot_x - lw - 12, y - 7, &label, 2, COLOR_AXIS, false);
++    }
++
++    // Vertical grid lines and X axis tick labels
++    let x_ticks: [usize; 5] = [0, 1, 2, 3, 4];
++    for i in &x_ticks {
++        let x = plot_x + (*i as i64 * plot_w) / 4;
++        if *i != 0 {
++            let mut y = plot_y;
++            while y <= plot_bottom {
++                canvas.fill_rect(x, y, 1, 4, COLOR_GRID);
++                y += 8;
++            }
++        }
++        let offset = if file_size == 0 {
++            0
++        } else {
++            file_size * (*i) / 4
++        };
++        let label = offset.to_string();
++        let width = Canvas::text_width(&label, 2, false);
++        let mut label_x = x - width / 2;
++        if label_x < 2 {
++            label_x = 2;
++        }
++        if label_x + width > WIDTH as i64 - 2 {
++            label_x = WIDTH as i64 - 2 - width;
++        }
++        canvas.text(label_x, plot_bottom + 14, &label, 2, COLOR_AXIS, false);
++    }
++
++    // Axes
++    for t in 0..2 {
++        canvas.line(plot_x, plot_y - t, plot_x, plot_bottom + t, COLOR_AXIS, 1);
++        canvas.line(plot_x - t, plot_bottom, plot_right + t, plot_bottom, COLOR_AXIS, 1);
++    }
++
++    // Axis titles
++    let y_title = "ENTROPY";
++    canvas.text_vertical(26, plot_y + plot_h / 2, y_title, 2, COLOR_TEXT, true);
++
++    let x_title = "FILE OFFSET";
++    let x_title_width = Canvas::text_width(x_title, 2, true);
++    canvas.text(
++        plot_x + (plot_w - x_title_width) / 2,
++        plot_bottom + 36,
++        x_title,
++        2,
++        COLOR_TEXT,
++        true,
++    );
++
++    // Entropy step line + soft area fill (mirrors upstream's (start, h) -> (end, h) trace)
++    if !entropy.blocks.is_empty() {
++        let total = file_size.max(1) as f32;
++        let scale = plot_w as f32 / total;
++        let y_for = |value: f32| -> i64 {
++            let clamped = value.clamp(0.0, 8.0);
++            plot_bottom - (clamped / 8.0 * plot_h as f32).round() as i64
++        };
++        let x_for = |offset: usize| -> i64 { plot_x + (offset as f32 * scale).round() as i64 };
++
++        // Clip the fill/line to the plot area with a small margin-safe clamp.
++        let mut points: Vec<(i64, i64)> = Vec::with_capacity(entropy.blocks.len() * 2);
++        for block in &entropy.blocks {
++            let x1 = x_for(block.start).clamp(plot_x, plot_right);
++            let x2 = x_for(block.end).clamp(plot_x, plot_right);
++            let y = y_for(block.entropy).clamp(plot_y, plot_bottom);
++            points.push((x1, y));
++            points.push((x2, y));
++        }
++
++        // Area fill under each block segment (light blue, 40% alpha).
++        for block in &entropy.blocks {
++            let x1 = x_for(block.start).clamp(plot_x, plot_right);
++            let x2 = x_for(block.end).clamp(plot_x, plot_right);
++            let y = y_for(block.entropy).clamp(plot_y, plot_bottom);
++            if x2 > x1 {
++                for x in x1..x2 {
++                    for yy in y..plot_bottom {
++                        canvas.blend_pixel(x, yy, COLOR_FILL, 96);
++                    }
++                }
++            }
++        }
++
++        // Line trace connecting the step points.
++        for pair in points.windows(2) {
++            canvas.line(pair[0].0, pair[0].1, pair[1].0, pair[1].1, COLOR_LINE, 3);
++        }
++    }
++
++    canvas.encode_png()
++}
++
++/// 5x7 bitmap font, rows top to bottom, bit 4 = leftmost pixel. Only uppercase
++/// characters, digits and a few punctuation marks are needed for graph labels.
++fn glyph_for(ch: char) -> [u8; 7] {
++    match ch {
++        'A' => [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
++        'B' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
++        'C' => [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
++        'D' => [0b11110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11110],
++        'E' => [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
++        'F' => [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b10000],
++        'G' => [0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01110],
++        'H' => [0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
++        'I' => [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b11111],
++        'J' => [0b00111, 0b00010, 0b00010, 0b00010, 0b00010, 0b10010, 0b01100],
++        'K' => [0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001],
++        'L' => [0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111],
++        'M' => [0b10001, 0b11011, 0b10101, 0b10101, 0b10001, 0b10001, 0b10001],
++        'N' => [0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001],
++        'O' => [0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
++        'P' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000],
++        'Q' => [0b01110, 0b10001, 0b10001, 0b10001, 0b10101, 0b10010, 0b01101],
++        'R' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
++        'S' => [0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110],
++        'T' => [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
++        'U' => [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
++        'V' => [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01010, 0b00100],
++        'W' => [0b10001, 0b10001, 0b10001, 0b10101, 0b10101, 0b11011, 0b10001],
++        'X' => [0b10001, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b10001],
++        'Y' => [0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b00100],
++        'Z' => [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111],
++        '0' => [0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110],
++        '1' => [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
++        '2' => [0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b11111],
++        '3' => [0b11111, 0b00010, 0b00100, 0b00010, 0b00001, 0b10001, 0b01110],
++        '4' => [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
++        '5' => [0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110],
++        '6' => [0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110],
++        '7' => [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
++        '8' => [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
++        '9' => [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100],
++        ',' => [0, 0, 0, 0, 0, 0b00100, 0b01000],
++        '.' => [0, 0, 0, 0, 0, 0, 0b00100],
++        '-' => [0, 0, 0, 0b11111, 0, 0, 0],
++        ':' => [0, 0b00100, 0, 0, 0b00100, 0, 0],
++        '(' => [0b00010, 0b00100, 0b01000, 0b01000, 0b01000, 0b00100, 0b00010],
++        ')' => [0b01000, 0b00100, 0b00010, 0b00010, 0b00010, 0b00100, 0b01000],
++        '/' => [0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0, 0],
++        '%' => [0b11001, 0b11010, 0b00100, 0b01000, 0b10110, 0b00110, 0],
++        _ => [0; 7],
++    }
++}
+diff -ruN a/src/extractors/androidsparse.rs b/src/extractors/androidsparse.rs
+--- a/src/extractors/androidsparse.rs	2026-12-17 13:49:13.595915301 +0000
++++ b/src/extractors/androidsparse.rs	2026-12-17 13:58:11.802628760 +0000
+@@ -42,7 +42,12 @@
+     // Refuse to produce an unsparsed image larger than this. Real-world Android
+     // partitions are well under this cap; anything beyond is almost certainly a
+     // crafted header trying to exhaust disk space.
++    #[cfg(target_pointer_width = "64")]
+     const MAX_UNSPARSED_SIZE: usize = 16 * 1024 * 1024 * 1024; // 16 GiB
++    // A 32-bit usize cannot express 16 GiB. Keep the same sanity check at the
++    // largest practical size for a single Wasm memory (same cap as the WASIX build).
++    #[cfg(not(target_pointer_width = "64"))]
++    const MAX_UNSPARSED_SIZE: usize = 16 * 1024 * 1024; // 16 MiB
+ 
+     let mut result = ExtractionResult {
+         ..Default::default()
+diff -ruN a/src/extractors/common.rs b/src/extractors/common.rs
+--- a/src/extractors/common.rs	2026-12-17 13:49:13.596116691 +0000
++++ b/src/extractors/common.rs	2026-12-17 13:58:07.483576768 +0000
+@@ -712,6 +712,11 @@
+                 {
+                     return true;
+                 }
++                // No chmod in WASI; report success without changing permissions.
++                #[cfg(not(any(unix, windows)))]
++                {
++                    return true;
++                }
+             }
+         }
+ 
+@@ -852,6 +857,34 @@
+                 }
+             }
+         }
++        // WASI has no symlink API. Emulate the symlink by copying the target
++        // file (or directory) to the symlink path.
++        #[cfg(not(any(unix, windows)))]
++        {
++            let _ = safe_target_path;
++            if path::Path::new(&safe_target).is_dir() {
++                match fs::create_dir_all(safe_symlink_path) {
++                    Ok(_) => return true,
++                    Err(e) => {
++                        error!(
++                            "Failed to emulate directory symlink {} -> {}: {}",
++                            symlink, target, e
++                        );
++                        return false;
++                    }
++                }
++            }
++            match fs::copy(&safe_target, safe_symlink_path) {
++                Ok(_) => true,
++                Err(e) => {
++                    error!(
++                        "Failed to emulate symlink {} -> {} by copy: {}",
++                        symlink, target, e
++                    );
++                    false
++                }
++            }
++        }
+     }
+ 
+     /// Returns true if the file path is a symlink.
+diff -ruN a/src/main.rs b/src/main.rs
+--- a/src/main.rs	2026-12-17 13:49:13.596116691 +0000
++++ b/src/main.rs	2026-12-17 13:58:16.195041722 +0000
+@@ -7,8 +7,34 @@
+ use std::sync::mpsc;
+ use std::thread;
+ use std::time;
++#[cfg(not(target_family = "wasm"))]
+ use threadpool::ThreadPool;
+ 
++/// WASI modules run single-threaded in the browser. Provide a ThreadPool-compatible
++/// executor that runs each job synchronously on the calling thread. Binwalk's main
++/// loop still drives the queue and receives results over the same channel.
++#[cfg(target_family = "wasm")]
++struct ThreadPool;
++
++#[cfg(target_family = "wasm")]
++impl ThreadPool {
++    fn new(_num_threads: usize) -> Self {
++        ThreadPool
++    }
++
++    fn execute<F: FnOnce() + Send + 'static>(&self, job: F) {
++        job();
++    }
++
++    fn active_count(&self) -> usize {
++        0
++    }
++
++    fn max_count(&self) -> usize {
++        1
++    }
++}
++
+ mod binwalk;
+ mod cliparser;
+ mod common;
+diff -ruN a/src/signatures/rsa.rs b/src/signatures/rsa.rs
+--- a/src/signatures/rsa.rs	2026-12-17 13:49:13.597965187 +0000
++++ b/src/signatures/rsa.rs	2026-12-17 13:59:50.439303342 +0000
+@@ -227,7 +227,7 @@
+                 "big",
+             ) {
+                 // Report the key ID
+-                result.key_id = key_id["id"];
++                result.key_id = (key_id["id"]) as usize;
+ 
+                 // Determine if this key can be used to sign or encrypt
+                 result.can_encrypt = key_data[key_definition.usage_offset] == ENCRYPT_ONLY;
+diff -ruN a/src/structures/android_bootimg.rs b/src/structures/android_bootimg.rs
+--- a/src/structures/android_bootimg.rs	2026-12-17 13:49:13.597965187 +0000
++++ b/src/structures/android_bootimg.rs	2026-12-17 13:59:50.439408304 +0000
+@@ -24,10 +24,10 @@
+     // Parse the header
+     if let Ok(bootimg_header) = common::parse(bootimg_data, &bootimg_structure, "little") {
+         return Ok(AndroidBootImageHeader {
+-            kernel_size: bootimg_header["kernel_size"],
+-            kernel_load_address: bootimg_header["kernel_load_addr"],
+-            ramdisk_size: bootimg_header["ramdisk_size"],
+-            ramdisk_load_address: bootimg_header["ramdisk_load_addr"],
++            kernel_size: (bootimg_header["kernel_size"]) as usize,
++            kernel_load_address: (bootimg_header["kernel_load_addr"]) as usize,
++            ramdisk_size: (bootimg_header["ramdisk_size"]) as usize,
++            ramdisk_load_address: (bootimg_header["ramdisk_load_addr"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/androidsparse.rs b/src/structures/androidsparse.rs
+--- a/src/structures/androidsparse.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/androidsparse.rs	2026-12-17 13:59:50.439480869 +0000
+@@ -44,19 +44,19 @@
+     // Parse the header
+     if let Ok(header) = common::parse(sparse_data, &android_sparse_structure, "little") {
+         // Sanity check header values
+-        if header["major_version"] == MAJOR_VERSION
+-            && header["minor_version"] == MINOR_VERSION
+-            && header["header_size"] == expected_header_size
+-            && header["chunk_header_size"] == CHUNK_HEADER_SIZE
+-            && (header["block_size"] % BLOCK_ALIGNMENT) == 0
++        if header["major_version"] == (MAJOR_VERSION) as u64
++            && header["minor_version"] == (MINOR_VERSION) as u64
++            && header["header_size"] == (expected_header_size) as u64
++            && header["chunk_header_size"] == (CHUNK_HEADER_SIZE) as u64
++            && (header["block_size"] % (BLOCK_ALIGNMENT) as u64) == 0
+         {
+             return Ok(AndroidSparseHeader {
+-                major_version: header["major_version"],
+-                minor_version: header["minor_version"],
+-                header_size: header["header_size"],
+-                block_size: header["block_size"],
+-                block_count: header["block_count"],
+-                chunk_count: header["total_chunks"],
++                major_version: (header["major_version"]) as usize,
++                minor_version: (header["minor_version"]) as usize,
++                header_size: (header["header_size"]) as usize,
++                block_size: (header["block_size"]) as usize,
++                block_count: (header["block_count"]) as usize,
++                chunk_count: (header["total_chunks"]) as usize,
+             });
+         }
+     }
+@@ -118,17 +118,17 @@
+         // total_size must be at least the size of the chunk header itself; a
+         // smaller value would underflow when computing data_size, and is
+         // structurally invalid.
+-        let data_size = match chunk_header["total_size"].checked_sub(chonker.header_size) {
++        let data_size = match chunk_header["total_size"].checked_sub((chonker.header_size) as u64) {
+             Some(s) => s,
+             None => return Err(StructureError),
+         };
+ 
+-        chonker.block_count = chunk_header["output_block_count"];
+-        chonker.data_size = data_size;
+-        chonker.is_crc = chunk_header["chunk_type"] == CHUNK_TYPE_CRC;
+-        chonker.is_raw = chunk_header["chunk_type"] == CHUNK_TYPE_RAW;
+-        chonker.is_fill = chunk_header["chunk_type"] == CHUNK_TYPE_FILL;
+-        chonker.is_dont_care = chunk_header["chunk_type"] == CHUNK_TYPE_DONT_CARE;
++        chonker.block_count = (chunk_header["output_block_count"]) as usize;
++        chonker.data_size = (data_size) as usize;
++        chonker.is_crc = chunk_header["chunk_type"] == (CHUNK_TYPE_CRC) as u64;
++        chonker.is_raw = chunk_header["chunk_type"] == (CHUNK_TYPE_RAW) as u64;
++        chonker.is_fill = chunk_header["chunk_type"] == (CHUNK_TYPE_FILL) as u64;
++        chonker.is_dont_care = chunk_header["chunk_type"] == (CHUNK_TYPE_DONT_CARE) as u64;
+ 
+         // The chunk type must be one of the known chunk types
+         if !(chonker.is_crc || chonker.is_raw || chonker.is_fill || chonker.is_dont_care) {
+@@ -138,13 +138,13 @@
+         // Reject chunks whose declared payload doesn't match the spec for their
+         // type. In particular, a FILL chunk with data_size == 0 would cause the
+         // extractor to loop forever trying to fill a block with no data.
+-        if chonker.is_fill && data_size != FILL_DATA_SIZE {
++        if chonker.is_fill && data_size != (FILL_DATA_SIZE) as u64 {
+             return Err(StructureError);
+         }
+-        if chonker.is_dont_care && data_size != DONT_CARE_DATA_SIZE {
++        if chonker.is_dont_care && data_size != (DONT_CARE_DATA_SIZE) as u64 {
+             return Err(StructureError);
+         }
+-        if chonker.is_crc && data_size != CRC_DATA_SIZE {
++        if chonker.is_crc && data_size != (CRC_DATA_SIZE) as u64 {
+             return Err(StructureError);
+         }
+ 
+diff -ruN a/src/structures/apfs.rs b/src/structures/apfs.rs
+--- a/src/structures/apfs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/apfs.rs	2026-12-17 14:00:58.571958464 +0000
+@@ -46,9 +46,9 @@
+     ];
+ 
+     // Expected values of superblock flag fields
+-    let allowed_feature_flags: Vec<usize> = vec![0, 1, 2, 3];
+-    let allowed_incompat_flags: Vec<usize> = vec![0, 1, 2, 3, 0x100, 0x101, 0x102, 0x103];
+-    let allowed_ro_compat_flags: Vec<usize> = vec![0];
++    let allowed_feature_flags: Vec<u64> = vec![0, 1, 2, 3];
++    let allowed_incompat_flags: Vec<u64> = vec![0, 1, 2, 3, 0x100, 0x101, 0x102, 0x103];
++    let allowed_ro_compat_flags: Vec<u64> = vec![0];
+ 
+     let apfs_struct_start = MAGIC_OFFSET;
+     let apfs_struct_end = apfs_struct_start + common::size(&apfs_structure);
+@@ -74,8 +74,8 @@
+                     // Sanity check the file system count
+                     if fs_count > 0 && fs_count <= MAX_FS_COUNT {
+                         return Ok(APFSHeader {
+-                            block_size: apfs_header["block_size"],
+-                            block_count: apfs_header["block_count"],
++                            block_size: (apfs_header["block_size"]) as usize,
++                            block_count: (apfs_header["block_count"]) as usize,
+                         });
+                     }
+                 }
+diff -ruN a/src/structures/arj.rs b/src/structures/arj.rs
+--- a/src/structures/arj.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/arj.rs	2026-12-17 14:00:58.574578112 +0000
+@@ -97,14 +97,14 @@
+         }
+ 
+         let header_size = arj_header["extra_header_size"];
+-        let original_name = if let Some(data) = arj_data.get(header_size + 4..) {
++        let original_name = if let Some(data) = arj_data.get((header_size as usize) + 4..) {
+             get_cstring(data)
+         } else {
+             "".to_string()
+         };
+ 
+         return Ok(ARJHeader {
+-            header_size,
++            header_size: header_size as usize,
+             version: arj_header["archiver_version"] as u8,
+             min_version: arj_header["min_version"] as u8,
+             flags,
+diff -ruN a/src/structures/autel.rs b/src/structures/autel.rs
+--- a/src/structures/autel.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/autel.rs	2026-12-17 13:59:50.439618565 +0000
+@@ -24,7 +24,7 @@
+     // Parse the header
+     if let Ok(autel_header) = common::parse(autel_data, &autel_ecc_structure, "little") {
+         // Sanity check the reported header size
+-        if autel_header["header_size"] == EXPECTED_HEADER_SIZE {
++        if autel_header["header_size"] == (EXPECTED_HEADER_SIZE) as u64 {
+             let copyright_start = common::size(&autel_ecc_structure);
+             let copyright_end = copyright_start + COPYRIGHT_SIZE;
+ 
+@@ -35,8 +35,8 @@
+                 // Sanity check the copyright string value
+                 if copyright_string == EXPECTED_COPYRIGHT_STRING {
+                     return Ok(AutelECCHeader {
+-                        data_size: autel_header["data_size"],
+-                        header_size: autel_header["header_size"],
++                        data_size: (autel_header["data_size"]) as usize,
++                        header_size: (autel_header["header_size"]) as usize,
+                     });
+                 }
+             }
+diff -ruN a/src/structures/binhdr.rs b/src/structures/binhdr.rs
+--- a/src/structures/binhdr.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/binhdr.rs	2026-12-17 14:00:58.573671826 +0000
+@@ -26,7 +26,7 @@
+         ("reserved3", "u64"),
+     ];
+ 
+-    let known_hardware_ids: HashMap<usize, &str> =
++    let known_hardware_ids: HashMap<u64, &str> =
+         HashMap::from([(0, "4702"), (1, "4712"), (2, "4712L"), (3, "4704")]);
+ 
+     // Parse the header
+@@ -47,8 +47,8 @@
+                             board_id,
+                             hardware_revision: known_hardware_ids[&header["hardware_id"]]
+                                 .to_string(),
+-                            firmware_version_major: header["firmware_version_major"],
+-                            firmware_version_minor: header["firmware_version_minor"],
++                            firmware_version_major: (header["firmware_version_major"]) as usize,
++                            firmware_version_minor: (header["firmware_version_minor"]) as usize,
+                         });
+                     }
+                 }
+diff -ruN a/src/structures/bmp.rs b/src/structures/bmp.rs
+--- a/src/structures/bmp.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/bmp.rs	2026-12-17 13:59:50.439700258 +0000
+@@ -20,7 +20,7 @@
+         let bmp_data_size = bmp_data.len();
+ 
+         // The BMP file size cannot be bigger than bmp_data
+-        if bmp_data_size < bmp_header["bfSize"] {
++        if bmp_data_size < (bmp_header["bfSize"]) as usize {
+             return Err(StructureError);
+         }
+ 
+@@ -35,14 +35,14 @@
+         }
+ 
+         // The offset cannot be bigger than the file
+-        if bmp_header["bfOffBits"] > bmp_data_size {
++        if bmp_header["bfOffBits"] > (bmp_data_size) as u64 {
+             return Err(StructureError);
+         }
+ 
+         // If everything is Ok so far, return a BMPFileHeader
+         return Ok(BMPFileHeader {
+-            size: bmp_header["bfSize"],
+-            bitmap_bits_offset: bmp_header["bfOffBits"],
++            size: (bmp_header["bfSize"]) as usize,
++            bitmap_bits_offset: (bmp_header["bfOffBits"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/btrfs.rs b/src/structures/btrfs.rs
+--- a/src/structures/btrfs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/btrfs.rs	2026-12-17 13:59:50.439745512 +0000
+@@ -51,14 +51,14 @@
+         && let Ok(btrfs_header) = common::parse(btrfs_header_data, &btrfs_structure, "little")
+     {
+         // Validate the superblock CRC
+-        if btrfs_header["header_checksum"] == (crc32c(&btrfs_header_data[CRC_START..]) as usize) {
++        if btrfs_header["header_checksum"] == ((crc32c(&btrfs_header_data[CRC_START..]) as usize)) as u64 {
+             return Ok(BTRFSHeader {
+-                sector_size: btrfs_header["sector_size"],
+-                node_size: btrfs_header["node_size"],
+-                leaf_size: btrfs_header["leaf_size"],
+-                stripe_size: btrfs_header["stripe_size"],
+-                bytes_used: btrfs_header["bytes_used"],
+-                total_size: btrfs_header["total_bytes"],
++                sector_size: (btrfs_header["sector_size"]) as usize,
++                node_size: (btrfs_header["node_size"]) as usize,
++                leaf_size: (btrfs_header["leaf_size"]) as usize,
++                stripe_size: (btrfs_header["stripe_size"]) as usize,
++                bytes_used: (btrfs_header["bytes_used"]) as usize,
++                total_size: (btrfs_header["total_bytes"]) as usize,
+             });
+         }
+     }
+diff -ruN a/src/structures/cab.rs b/src/structures/cab.rs
+--- a/src/structures/cab.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/cab.rs	2026-12-17 13:59:50.439806728 +0000
+@@ -59,20 +59,20 @@
+             && cab_header["reserved3"] == 0
+         {
+             // Version must be 1.3
+-            if cab_header["major_version"] == MAJOR_VERSION
+-                && cab_header["minor_version"] == MINOR_VERSION
++            if cab_header["major_version"] == (MAJOR_VERSION) as u64
++                && cab_header["minor_version"] == (MINOR_VERSION) as u64
+             {
+                 // Update the CabinetHeader fields
+-                header_info.total_size = cab_header["size"];
+-                header_info.file_count = cab_header["file_count"];
+-                header_info.folder_count = cab_header["folder_count"];
++                header_info.total_size = (cab_header["size"]) as usize;
++                header_info.file_count = (cab_header["file_count"]) as usize;
++                header_info.folder_count = (cab_header["folder_count"]) as usize;
+ 
+                 // Assume everything is *not* ok, until proven otherwise
+                 let mut everything_ok: bool = false;
+ 
+                 // If the extra data flag was set, we need to parse the extra data header to get the size of the extra data
+-                if (cab_header["flags"] & FLAG_EXTRA_DATA_PRESENT) != 0
+-                    && cab_header["extra_header_size"] == CAB_EXTRA_STRUCT_SIZE
++                if (cab_header["flags"] & (FLAG_EXTRA_DATA_PRESENT) as u64) != 0
++                    && cab_header["extra_header_size"] == (CAB_EXTRA_STRUCT_SIZE) as u64
+                 {
+                     // Calclate the start and end of the extra header
+                     let extra_header_start: usize = CAB_STRUCT_SIZE;
+@@ -89,7 +89,7 @@
+                             // The extra data is expected to come immediately after the data specified in the main CAB header
+                             if extra_header["data_offset"] == cab_header["size"] {
+                                 // Update the CAB file size to include the extra data
+-                                header_info.total_size += extra_header["data_size"];
++                                header_info.total_size += (extra_header["data_size"]) as usize;
+                                 everything_ok = true;
+                             }
+                         }
+diff -ruN a/src/structures/chk.rs b/src/structures/chk.rs
+--- a/src/structures/chk.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/chk.rs	2026-12-17 13:59:50.439860321 +0000
+@@ -34,12 +34,12 @@
+     // Parse the CHK header
+     if let Ok(chk_header) = common::parse(header_data, &chk_header_structure, "big") {
+         // Validate the reported header size
+-        if chk_header["header_size"] > struct_size
+-            && chk_header["header_size"] <= MAX_EXPECTED_HEADER_SIZE
++        if chk_header["header_size"] > (struct_size) as u64
++            && chk_header["header_size"] <= (MAX_EXPECTED_HEADER_SIZE) as u64
+         {
+             // Read in the board ID string which immediately follows the fixed size structure and extends to the end of the header
+             let board_id_start: usize = struct_size;
+-            let board_id_end: usize = chk_header["header_size"];
++            let board_id_end: usize = (chk_header["header_size"]) as usize;
+ 
+             if let Some(board_id_raw_bytes) = header_data.get(board_id_start..board_id_end) {
+                 let board_id_string = get_cstring(board_id_raw_bytes);
+@@ -48,9 +48,9 @@
+                 if !board_id_string.is_empty() {
+                     return Ok(CHKHeader {
+                         board_id: board_id_string.clone(),
+-                        header_size: chk_header["header_size"],
+-                        kernel_size: chk_header["kernel_size"],
+-                        rootfs_size: chk_header["rootfs_size"],
++                        header_size: (chk_header["header_size"]) as usize,
++                        kernel_size: (chk_header["kernel_size"]) as usize,
++                        rootfs_size: (chk_header["rootfs_size"]) as usize,
+                     });
+                 }
+             }
+diff -ruN a/src/structures/common.rs b/src/structures/common.rs
+--- a/src/structures/common.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/common.rs	2026-12-17 13:58:45.988504188 +0000
+@@ -2,12 +2,10 @@
+ use std::collections::HashMap;
+ 
+ /*
+- * Note that all values returned by the parse() function are of type usize; this is a concious decision.
+- * Returning usize types makes the calling code much cleaner, but that means that u64 fields won't fit into the return value on 32-bit systems.
+- * Thus, only 64-bit systems are supported. This requirement is enforced here.
++ * All values returned by the parse() function are u64 so that 64-bit structure
++ * fields keep their full value on 32-bit targets (wasm32). Callers cast to
++ * usize when the value is used as an offset or size in memory.
+  */
+-#[cfg(not(target_pointer_width = "64"))]
+-compile_error!("compilation is only allowed for 64-bit targets");
+ 
+ /// Error return value of structure parsers
+ #[derive(Debug, Clone)]
+@@ -56,10 +54,10 @@
+     data: &[u8],
+     structure: &Vec<(&str, &str)>,
+     endianness: &str,
+-) -> Result<HashMap<String, usize>, StructureError> {
++) -> Result<HashMap<String, u64>, StructureError> {
+     const U24_SIZE: usize = 3;
+ 
+-    let mut value: usize;
++    let mut value: u64;
+     let mut offset: usize = 0;
+     let mut parsed_structure = HashMap::new();
+ 
+@@ -77,48 +75,48 @@
+                         // u8, endianness doesn't matter
+                         value =
+                             u8::from_be_bytes(raw_data[offset..offset + csize].try_into().unwrap())
+-                                as usize;
++                                as u64;
+                     } else if csize == std::mem::size_of::<u16>() {
+                         if endianness == "big" {
+                             value = u16::from_be_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            ) as u64;
+                         } else {
+                             value = u16::from_le_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            ) as u64;
+                         }
+ 
+                     // Yes Virginia, u24's are real
+                     } else if csize == U24_SIZE {
+                         if endianness == "big" {
+-                            value = ((raw_data[offset] as usize) << 16)
+-                                + ((raw_data[offset + 1] as usize) << 8)
+-                                + (raw_data[offset + 2] as usize);
++                            value = ((raw_data[offset] as u64) << 16)
++                                + ((raw_data[offset + 1] as u64) << 8)
++                                + (raw_data[offset + 2] as u64);
+                         } else {
+-                            value = ((raw_data[offset + 2] as usize) << 16)
+-                                + ((raw_data[offset + 1] as usize) << 8)
+-                                + (raw_data[offset] as usize);
++                            value = ((raw_data[offset + 2] as u64) << 16)
++                                + ((raw_data[offset + 1] as u64) << 8)
++                                + (raw_data[offset] as u64);
+                         }
+                     } else if csize == std::mem::size_of::<u32>() {
+                         if endianness == "big" {
+                             value = u32::from_be_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            ) as u64;
+                         } else {
+                             value = u32::from_le_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            ) as u64;
+                         }
+                     } else if csize == std::mem::size_of::<u64>() {
+                         if endianness == "big" {
+                             value = u64::from_be_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            );
+                         } else {
+                             value = u64::from_le_bytes(
+                                 raw_data[offset..offset + csize].try_into().unwrap(),
+-                            ) as usize;
++                            );
+                         }
+                     } else {
+                         error!(
+diff -ruN a/src/structures/cramfs.rs b/src/structures/cramfs.rs
+--- a/src/structures/cramfs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/cramfs.rs	2026-12-17 14:01:25.662958206 +0000
+@@ -12,10 +12,10 @@
+ /// Parses a CramFS header
+ pub fn parse_cramfs_header(cramfs_data: &[u8]) -> Result<CramFSHeader, StructureError> {
+     // Endian specific magic bytes
+-    const BIG_ENDIAN_MAGIC: usize = 0x453DCD28;
+-    const LITTLE_ENDIAN_MAGIC: usize = 0x28CD3D45;
++    const BIG_ENDIAN_MAGIC: u64 = 0x453DCD28;
++    const LITTLE_ENDIAN_MAGIC: u64 = 0x28CD3D45;
+ 
+-    let allowed_magics: Vec<usize> = vec![BIG_ENDIAN_MAGIC, LITTLE_ENDIAN_MAGIC];
++    let allowed_magics: Vec<u64> = vec![BIG_ENDIAN_MAGIC, LITTLE_ENDIAN_MAGIC];
+ 
+     let cramfs_header_structure = vec![
+         ("magic", "u32"),
+@@ -48,7 +48,7 @@
+         // Do the magic bytes match?
+         if allowed_magics.contains(&cramfs_header["magic"]) {
+             // If the magic bytes endianness don't match what's expected for little endian, switch to big endian
+-            if cramfs_header["magic"] == BIG_ENDIAN_MAGIC {
++            if cramfs_header["magic"] == (BIG_ENDIAN_MAGIC) as u64 {
+                 cramfs_info.endianness = "big".to_string();
+ 
+                 // Parse the header again, this time as big endian
+@@ -67,11 +67,11 @@
+             }
+ 
+             // Reported image size must be larger than the header structure
+-            if cramfs_header["size"] > cramfs_structure_size {
++            if cramfs_header["size"] > (cramfs_structure_size) as u64 {
+                 // Populate info about the CramFS image
+-                cramfs_info.size = cramfs_header["size"];
++                cramfs_info.size = (cramfs_header["size"]) as usize;
+                 cramfs_info.checksum = cramfs_header["checksum"] as u32;
+-                cramfs_info.file_count = cramfs_header["file_count"];
++                cramfs_info.file_count = (cramfs_header["file_count"]) as usize;
+ 
+                 return Ok(cramfs_info);
+             }
+diff -ruN a/src/structures/csman.rs b/src/structures/csman.rs
+--- a/src/structures/csman.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/csman.rs	2026-12-17 13:59:50.439962464 +0000
+@@ -29,7 +29,7 @@
+     // Parse the header
+     if let Ok(mut csman_header) = common::parse(csman_data, &csman_header_structure, "big") {
+         // Detect the endianness
+-        if csman_header["magic"] == LITTLE_ENDIAN_MAGIC {
++        if csman_header["magic"] == (LITTLE_ENDIAN_MAGIC) as u64 {
+             // If this is a little endian header, re-parse the data as little endian
+             if let Ok(csman_header_le) =
+                 common::parse(csman_data, &csman_header_structure, "little")
+@@ -43,7 +43,7 @@
+ 
+         // Should have been able to determine the endianness
+         if !result.endianness.is_empty() {
+-            result.data_size = csman_header["compressed_size"];
++            result.data_size = (csman_header["compressed_size"]) as usize;
+             result.header_size = common::size(&csman_header_structure);
+             result.compressed =
+                 csman_header["compressed_size"] != csman_header["decompressed_size"];
+@@ -96,17 +96,17 @@
+ 
+     if let Ok(entry_header) = common::parse(entry_data, &csman_entry_structure, endianness) {
+         let value_start: usize = common::size(&csman_entry_structure);
+-        let value_end: usize = value_start + entry_header["size"];
++        let value_end: usize = value_start + (entry_header["size"]) as usize;
+ 
+         if let Some(entry_value) = entry_data.get(value_start..value_end) {
+-            entry.key = entry_header["key"];
++            entry.key = (entry_header["key"]) as usize;
+             entry.value = entry_value.to_vec();
+             entry.size = common::size(&csman_entry_structure) + entry_value.len();
+             return Ok(entry);
+         }
+     } else if let Ok(entry_header) =
+         common::parse(entry_data, &csman_last_entry_structure, endianness)
+-        && entry_header["eof"] == EOF_TAG
++        && entry_header["eof"] == (EOF_TAG) as u64
+     {
+         entry.eof = true;
+         entry.size = common::size(&csman_last_entry_structure);
+diff -ruN a/src/structures/dkbs.rs b/src/structures/dkbs.rs
+--- a/src/structures/dkbs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dkbs.rs	2026-12-17 13:59:50.440003317 +0000
+@@ -50,12 +50,12 @@
+             // Parse the payload size field
+             if let Ok(data_size) = common::parse(data_size_bytes, &data_size_field, "big") {
+                 if data_size["size"] & 0xFF000000 == 0 {
+-                    header.data_size = data_size["size"];
++                    header.data_size = (data_size["size"]) as usize;
+                     header.endianness = "big".to_string();
+                 } else if let Ok(data_size) =
+                     common::parse(data_size_bytes, &data_size_field, "little")
+                 {
+-                    header.data_size = data_size["size"];
++                    header.data_size = (data_size["size"]) as usize;
+                     header.endianness = "little".to_string();
+                 }
+             }
+diff -ruN a/src/structures/dlink_tlv.rs b/src/structures/dlink_tlv.rs
+--- a/src/structures/dlink_tlv.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dlink_tlv.rs	2026-12-17 13:59:50.440044107 +0000
+@@ -50,8 +50,8 @@
+                 common::parse(&header_data[DATA_TLV_OFFSET..], &tlv_structure, "little")
+             {
+                 // Sanity check the reported type (should be 1)
+-                if data_tlv["type"] == EXPECTED_DATA_TYPE {
+-                    header.data_size = data_tlv["length"];
++                if data_tlv["type"] == (EXPECTED_DATA_TYPE) as u64 {
++                    header.data_size = (data_tlv["length"]) as usize;
+                     header.header_size = HEADER_SIZE;
+                     return Ok(header);
+                 }
+diff -ruN a/src/structures/dlob.rs b/src/structures/dlob.rs
+--- a/src/structures/dlob.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dlob.rs	2026-12-17 13:59:50.440087361 +0000
+@@ -27,7 +27,7 @@
+     if let Ok(dlob_header_p1) = common::parse(dlob_data, &dlob_structure_p1, "big") {
+         // Calculate the offset to the second part of the header
+         let dlob_header_p2_offset: usize =
+-            common::size(&dlob_structure_p1) + dlob_header_p1["metadata_size"];
++            common::size(&dlob_structure_p1) + (dlob_header_p1["metadata_size"]) as usize;
+ 
+         // It is expected that the first header is metadata only
+         if dlob_header_p1["data_size"] == 0 {
+@@ -40,13 +40,13 @@
+                     // Calculate total header size
+                     let header_total_size: usize = dlob_header_p2_offset
+                         + common::size(&dlob_structure_p2)
+-                        + dlob_header_p2["metadata_size"];
++                        + (dlob_header_p2["metadata_size"]) as usize;
+ 
+                     // Basic sanity check on the reported data size vs header size
+-                    if header_total_size < dlob_header_p2["data_size"] {
++                    if header_total_size < (dlob_header_p2["data_size"]) as usize {
+                         return Ok(DlobHeader {
+                             header_size: header_total_size,
+-                            data_size: dlob_header_p2["data_size"],
++                            data_size: (dlob_header_p2["data_size"]) as usize,
+                         });
+                     }
+                 }
+diff -ruN a/src/structures/dmg.rs b/src/structures/dmg.rs
+--- a/src/structures/dmg.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dmg.rs	2026-12-17 13:59:50.440127861 +0000
+@@ -122,10 +122,10 @@
+     // Parse the DMG footer
+     if let Ok(dmg_footer) = common::parse(dmg_data, &dmg_footer_structure, "big") {
+         // Sanity check, make sure the reported header size is the size of this structure
+-        if dmg_footer["header_size"] == structure_size {
++        if dmg_footer["header_size"] == (structure_size) as u64 {
+             return Ok(DMGFooter {
+-                data_length: dmg_footer["data_fork_length"],
+-                xml_length: dmg_footer["xml_length"],
++                data_length: (dmg_footer["data_fork_length"]) as usize,
++                xml_length: (dmg_footer["xml_length"]) as usize,
+                 footer_size: structure_size,
+             });
+         }
+diff -ruN a/src/structures/dms.rs b/src/structures/dms.rs
+--- a/src/structures/dms.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dms.rs	2026-12-17 13:59:50.440174115 +0000
+@@ -21,11 +21,11 @@
+ 
+     // Parse the first half of the header
+     if let Ok(dms_header) = common::parse(dms_data, &dms_structure, "big")
+-        && dms_header["magic_p1"] == MAGIC_P1
+-        && dms_header["magic_p2"] == MAGIC_P2
++        && dms_header["magic_p1"] == (MAGIC_P1) as u64
++        && dms_header["magic_p2"] == (MAGIC_P2) as u64
+     {
+         return Ok(DMSHeader {
+-            image_size: dms_header["image_size"],
++            image_size: (dms_header["image_size"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/dpapi.rs b/src/structures/dpapi.rs
+--- a/src/structures/dpapi.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dpapi.rs	2026-12-17 14:00:58.574685183 +0000
+@@ -75,15 +75,15 @@
+     }
+ 
+     let utf16_vec =
+-        utf8_to_utf16(&dpapi_blob_data[offset..=offset + description_len]).ok_or(StructureError)?;
++        utf8_to_utf16(&dpapi_blob_data[offset..=offset + (description_len) as usize]).ok_or(StructureError)?;
+     let desc = String::from_utf16(&utf16_vec).map_err(|_| StructureError)?;
+ 
+     // NULL character becomes size 1 from size 2
+-    if description_len != desc.len() - 1 {
++    if description_len != (desc.len() - 1) as u64 {
+         return Err(StructureError);
+     }
+ 
+-    offset += description_len;
++    offset += (description_len) as usize;
+ 
+     let next_dpapi_structure = vec![
+         ("crypto_algorithm", "u32"),
+@@ -96,7 +96,7 @@
+         "little",
+     )?);
+     let salt_len = dpapi_header["salt_len"];
+-    offset += (32 + 32 + 32) / 8 + salt_len;
++    offset += ((32 + 32 + 32) / 8 + salt_len) as usize;
+ 
+     let next_dpapi_structure = vec![("hmac_key_len", "u32")];
+     dpapi_header.extend(common::parse(
+@@ -105,7 +105,7 @@
+         "little",
+     )?);
+     let hmac_key_len = dpapi_header["hmac_key_len"];
+-    offset += 32 / 8 + hmac_key_len;
++    offset += (32 / 8 + hmac_key_len) as usize;
+ 
+     let next_dpapi_structure = vec![
+         ("hash_algorithm", "u32"),
+@@ -118,7 +118,7 @@
+         "little",
+     )?);
+     let hmac2_key_len = dpapi_header["hmac2_key_len"];
+-    offset += (32 + 32 + 32) / 8 + hmac2_key_len;
++    offset += ((32 + 32 + 32) / 8 + hmac2_key_len) as usize;
+ 
+     let next_dpapi_structure = vec![("data_len", "u32")];
+     dpapi_header.extend(common::parse(
+@@ -127,7 +127,7 @@
+         "little",
+     )?);
+     let data_len = dpapi_header["data_len"];
+-    offset += 32 / 8 + data_len;
++    offset += (32 / 8 + data_len) as usize;
+ 
+     let next_dpapi_structure = vec![("sign_len", "u32")];
+     dpapi_header.extend(common::parse(
+@@ -136,26 +136,26 @@
+         "little",
+     )?);
+     let sign_len = dpapi_header["sign_len"];
+-    offset += 32 / 8 + sign_len;
++    offset += (32 / 8 + sign_len) as usize;
+ 
+     Ok(DPAPIBlobHeader {
+         header_size: (32 * 13 + 128 * 2) / 8,
+         blob_size: offset,
+-        version: dpapi_header["version"],
+-        provider_id: dpapi_header["provider_id"],
+-        master_key_version: dpapi_header["master_key_version"],
+-        master_key_id: dpapi_header["master_key_id"],
+-        flags: dpapi_header["flags"],
+-        description_len,
+-        crypto_algorithm: dpapi_header["crypto_algorithm"],
+-        crypti_alg_len: dpapi_header["crypti_alg_len"],
+-        salt_len,
+-        hmac_key_len,
+-        hash_algorithm: dpapi_header["hash_algorithm"],
+-        hash_alg_len: dpapi_header["hash_alg_len"],
+-        hmac2_key_len,
+-        data_len,
+-        sign_len,
++        version: (dpapi_header["version"]) as usize,
++        provider_id: (dpapi_header["provider_id"]) as usize,
++        master_key_version: (dpapi_header["master_key_version"]) as usize,
++        master_key_id: (dpapi_header["master_key_id"]) as usize,
++        flags: (dpapi_header["flags"]) as usize,
++        description_len: description_len as usize,
++        crypto_algorithm: (dpapi_header["crypto_algorithm"]) as usize,
++        crypti_alg_len: (dpapi_header["crypti_alg_len"]) as usize,
++        salt_len: salt_len as usize,
++        hmac_key_len: hmac_key_len as usize,
++        hash_algorithm: (dpapi_header["hash_algorithm"]) as usize,
++        hash_alg_len: (dpapi_header["hash_alg_len"]) as usize,
++        hmac2_key_len: hmac2_key_len as usize,
++        data_len: data_len as usize,
++        sign_len: sign_len as usize,
+     })
+ }
+ 
+diff -ruN a/src/structures/dtb.rs b/src/structures/dtb.rs
+--- a/src/structures/dtb.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dtb.rs	2026-12-17 13:59:50.440307831 +0000
+@@ -40,26 +40,26 @@
+     // Parse the header
+     if let Ok(dtb_header) = common::parse(dtb_data, &dtb_structure, "big") {
+         // Check the reported versioning
+-        if dtb_header["version"] == EXPECTED_VERSION
+-            && dtb_header["min_compatible_version"] == EXPECTED_COMPAT_VERSION
++        if dtb_header["version"] == (EXPECTED_VERSION) as u64
++            && dtb_header["min_compatible_version"] == (EXPECTED_COMPAT_VERSION) as u64
+         {
+             // Check required byte alignments for the specified offsets
+-            if (dtb_header["dt_struct_offset"] & STRUCT_ALIGNMENT) == 0
+-                && (dtb_header["mem_reservation_block_offset"] % MEM_RESERVATION_ALIGNMENT) == 0
++            if (dtb_header["dt_struct_offset"] & (STRUCT_ALIGNMENT) as u64) == 0
++                && (dtb_header["mem_reservation_block_offset"] % (MEM_RESERVATION_ALIGNMENT) as u64) == 0
+             {
+                 // All offsets must start after the header structure
+-                if dtb_header["dt_struct_offset"] >= dtb_structure_size
+-                    && dtb_header["dt_strings_offset"] >= dtb_structure_size
+-                    && dtb_header["mem_reservation_block_offset"] >= dtb_structure_size
++                if dtb_header["dt_struct_offset"] >= (dtb_structure_size) as u64
++                    && dtb_header["dt_strings_offset"] >= (dtb_structure_size) as u64
++                    && dtb_header["mem_reservation_block_offset"] >= (dtb_structure_size) as u64
+                 {
+                     return Ok(DTBHeader {
+-                        total_size: dtb_header["total_size"],
+-                        version: dtb_header["version"],
+-                        cpu_id: dtb_header["cpu_id"],
+-                        struct_offset: dtb_header["dt_struct_offset"],
+-                        strings_offset: dtb_header["dt_strings_offset"],
+-                        struct_size: dtb_header["dt_struct_size"],
+-                        strings_size: dtb_header["dt_strings_size"],
++                        total_size: (dtb_header["total_size"]) as usize,
++                        version: (dtb_header["version"]) as usize,
++                        cpu_id: (dtb_header["cpu_id"]) as usize,
++                        struct_offset: (dtb_header["dt_struct_offset"]) as usize,
++                        strings_offset: (dtb_header["dt_strings_offset"]) as usize,
++                        struct_size: (dtb_header["dt_struct_size"]) as usize,
++                        strings_size: (dtb_header["dt_strings_size"]) as usize,
+                     });
+                 }
+             }
+@@ -103,20 +103,20 @@
+         // Set total node size to the size of the token entry
+         node.total_size = common::size(&node_token);
+ 
+-        if token["id"] == FDT_END_NODE {
++        if token["id"] == (FDT_END_NODE) as u64 {
+             node.end = true;
+-        } else if token["id"] == FDT_NOP {
++        } else if token["id"] == (FDT_NOP) as u64 {
+             node.nop = true;
+-        } else if token["id"] == FDT_END {
++        } else if token["id"] == (FDT_END) as u64 {
+             node.eof = true;
+         // All other node types must include additional data, so the available data must be greater than just the token entry size
+         } else if node_data.len() > node.total_size {
+-            if token["id"] == FDT_BEGIN_NODE {
++            if token["id"] == (FDT_BEGIN_NODE) as u64 {
+                 // Begin nodes are immediately followed by a NULL-terminated name, padded to a 4-byte boundary if necessary
+                 node.begin = true;
+                 node.name = get_cstring(&node_data[node.total_size..]);
+                 node.total_size += dtb_aligned(node.name.len() + 1);
+-            } else if token["id"] == FDT_PROP {
++            } else if token["id"] == (FDT_PROP) as u64 {
+                 // Property tokens are followed by a property structure
+                 if let Ok(property) =
+                     common::parse(&node_data[node.total_size..], &node_property, "big")
+@@ -126,14 +126,14 @@
+ 
+                     // The property's data will immediately follow the property structure; property data may be NULL-padded for alignment
+                     if let Some(property_data) =
+-                        node_data.get(node.total_size..node.total_size + property["data_len"])
++                        node_data.get(node.total_size..node.total_size + (property["data_len"]) as usize)
+                     {
+                         node.data = property_data.to_vec();
+                         node.total_size += dtb_aligned(node.data.len());
+ 
+                         // Get the property name from the DTB strings table
+                         if let Some(property_name_data) =
+-                            dtb_data.get(dtb_header.strings_offset + property["name_offset"]..)
++                            dtb_data.get(dtb_header.strings_offset + (property["name_offset"]) as usize..)
+                         {
+                             node.name = get_cstring(property_name_data);
+                             if !node.name.is_empty() {
+diff -ruN a/src/structures/dxbc.rs b/src/structures/dxbc.rs
+--- a/src/structures/dxbc.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/dxbc.rs	2026-12-17 13:59:50.440354341 +0000
+@@ -34,7 +34,7 @@
+         let mut chunk_ids = vec![];
+         for i in 0..header["chunk_count"] {
+             let offset_data = data
+-                .get((header_end + i * 4)..(header_end + i * 4) + 4)
++                .get((header_end + (i * 4) as usize)..(header_end + (i * 4) as usize) + 4)
+                 .ok_or(StructureError)?;
+             let offset = u32::from_le_bytes(offset_data.try_into().unwrap()) as usize;
+ 
+@@ -47,7 +47,7 @@
+         }
+ 
+         return Ok(DXBCHeader {
+-            size: header["total_size"],
++            size: (header["total_size"]) as usize,
+             chunk_ids,
+         });
+     }
+diff -ruN a/src/structures/efigpt.rs b/src/structures/efigpt.rs
+--- a/src/structures/efigpt.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/efigpt.rs	2026-12-17 13:59:50.440399076 +0000
+@@ -43,13 +43,13 @@
+             // Make sure the reserved field is NULL
+             if gpt_header["reserved"] == 0 {
+                 // Make sure the revision field is the expected valid
+-                if gpt_header["revision"] == EXPTECTED_REVISION {
++                if gpt_header["revision"] == (EXPTECTED_REVISION) as u64 {
+                     // Calculate the start and end offsets of the partition entries
+                     let partition_entries_start: usize =
+-                        lba_to_offset(gpt_header["partition_entry_lba"]);
++                        lba_to_offset((gpt_header["partition_entry_lba"]) as usize);
+                     let partition_entries_end: usize = partition_entries_start
+-                        + (gpt_header["partition_entry_count"]
+-                            * gpt_header["partition_entry_size"]);
++                        + ((gpt_header["partition_entry_count"]
++                            * gpt_header["partition_entry_size"])) as usize;
+ 
+                     // Get the partition entires
+                     if let Some(partition_entries_data) =
+@@ -81,7 +81,7 @@
+                                 }
+ 
+                                 previous_partition_offset = Some(next_partition_offset);
+-                                next_partition_offset += gpt_header["partition_entry_size"];
++                                next_partition_offset += (gpt_header["partition_entry_size"]) as usize;
+                             }
+ 
+                             if result.total_size > 0 {
+@@ -122,8 +122,8 @@
+     if let Ok(entry_header) = common::parse(entry_data, &entry_structure, "little") {
+         // GUID types of NULL can be ignored
+         if entry_header["type_guid_p1"] != 0 && entry_header["type_guid_p2"] != 0 {
+-            result.start_offset = lba_to_offset(entry_header["starting_lba"]);
+-            result.end_offset = lba_to_offset(entry_header["ending_lba"]);
++            result.start_offset = lba_to_offset((entry_header["starting_lba"]) as usize);
++            result.end_offset = lba_to_offset((entry_header["ending_lba"]) as usize);
+             return Some(result);
+         }
+     }
+diff -ruN a/src/structures/elf.rs b/src/structures/elf.rs
+--- a/src/structures/elf.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/elf.rs	2026-12-17 13:59:50.440446034 +0000
+@@ -275,7 +275,7 @@
+         // Sanity check the e_ident fields
+         if e_ident["padding_1"] == 0
+             && e_ident["padding_2"] == 0
+-            && e_ident["version"] == EXPECTED_VERSION
++            && e_ident["version"] == (EXPECTED_VERSION) as u64
+             && elf_classes.contains_key(&e_ident["class"])
+             && elf_osabi.contains_key(&e_ident["osabi"])
+             && elf_endianness.contains_key(&e_ident["endianness"])
+@@ -297,7 +297,7 @@
+                     elf_endianness[&e_ident["endianness"]],
+                 ) {
+                     // Sanity check the remaining ELF header fields
+-                    if elf_info["version"] == EXPECTED_VERSION
++                    if elf_info["version"] == (EXPECTED_VERSION) as u64
+                         && elf_types.contains_key(&elf_info["type"])
+                     {
+                         // Set the ELF info fields
+diff -ruN a/src/structures/ext.rs b/src/structures/ext.rs
+--- a/src/structures/ext.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/ext.rs	2026-12-17 14:01:25.664162209 +0000
+@@ -53,10 +53,10 @@
+         ("resgid", "u16"),
+     ];
+ 
+-    let allowed_rev_levels: Vec<usize> = vec![0, 1];
+-    let allowed_first_data_blocks: Vec<usize> = vec![0, 1];
++    let allowed_rev_levels: Vec<u64> = vec![0, 1];
++    let allowed_first_data_blocks: Vec<u64> = vec![0, 1];
+ 
+-    let supported_os: HashMap<usize, &str> = HashMap::from([
++    let supported_os: HashMap<u64, &str> = HashMap::from([
+         (0, "Linux"),
+         (1, "GNU HURD"),
+         (2, "MASIX"),
+@@ -83,17 +83,17 @@
+                     // Sanity check the first_data_block field, which must be either 0 or 1
+                     if allowed_first_data_blocks.contains(&ext_superblock["first_data_block"]) {
+                         // Santiy check the log_block_size
+-                        if ext_superblock["log_block_size"] <= MAX_BLOCK_LOG {
++                        if ext_superblock["log_block_size"] <= (MAX_BLOCK_LOG) as u64 {
+                             // Update the reported image info
+-                            ext_header.blocks_count = ext_superblock["blocks_count"];
+-                            ext_header.inodes_count = ext_superblock["inodes_count"];
++                            ext_header.blocks_count = (ext_superblock["blocks_count"]) as usize;
++                            ext_header.inodes_count = (ext_superblock["inodes_count"]) as usize;
+                             ext_header.block_size = 1024 << ext_superblock["log_block_size"];
+-                            ext_header.free_blocks_count = ext_superblock["free_blocks_count"];
++                            ext_header.free_blocks_count = (ext_superblock["free_blocks_count"]) as usize;
+                             ext_header.os = supported_os[&ext_superblock["creator_os"]].to_string();
+                             ext_header.reserved_blocks_count =
+-                                ext_superblock["reserved_blocks_count"];
++                                (ext_superblock["reserved_blocks_count"]) as usize;
+                             ext_header.image_size =
+-                                ext_header.block_size * ext_superblock["blocks_count"];
++                                ext_header.block_size * (ext_superblock["blocks_count"]) as usize;
+ 
+                             return Ok(ext_header);
+                         }
+diff -ruN a/src/structures/fat.rs b/src/structures/fat.rs
+--- a/src/structures/fat.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/fat.rs	2026-12-17 14:00:58.573036763 +0000
+@@ -33,16 +33,16 @@
+     ];
+ 
+     // First opcode should be jump instruction, either EB or E9
+-    let valid_opcode1: Vec<usize> = vec![0xEB, 0xE9];
++    let valid_opcode1: Vec<u64> = vec![0xEB, 0xE9];
+ 
+     // bytes_per_sector must be one of these values
+-    let valid_sector_sizes: Vec<usize> = vec![512, 1024, 2048, 4096];
++    let valid_sector_sizes: Vec<u64> = vec![512, 1024, 2048, 4096];
+ 
+     // sectors_per_cluster must be one of these values
+-    let valid_sectors_per_cluster: Vec<usize> = vec![1, 2, 4, 8, 16, 32, 64, 128];
++    let valid_sectors_per_cluster: Vec<u64> = vec![1, 2, 4, 8, 16, 32, 64, 128];
+ 
+     // media_type must be one of these values
+-    let valid_media_types: Vec<usize> = vec![0xF0, 0xF8, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE];
++    let valid_media_types: Vec<u64> = vec![0xF0, 0xF8, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE];
+ 
+     // Return value
+     let mut result = FATHeader {
+@@ -60,7 +60,7 @@
+                     // Reserved sectors must be at least 1
+                     if bs_header["reserved_sectors"] > 0 {
+                         // Sanity check the reported number of FATs
+-                        if bs_header["fat_count"] == EXPECTED_FAT_COUNT {
++                        if bs_header["fat_count"] == (EXPECTED_FAT_COUNT) as u64 {
+                             // Sanity check the reported media type
+                             if valid_media_types.contains(&bs_header["media_type"]) {
+                                 // This field is set to 0 for FAT32, but populated by FAT12/16
+@@ -68,12 +68,12 @@
+ 
+                                 // total_sectors_16 is used for FAT12/16 that have less than 0x10000 sectors
+                                 if bs_header["total_sectors_16"] != 0 {
+-                                    result.total_size = bs_header["total_sectors_16"]
+-                                        * bs_header["bytes_per_sector"];
++                                    result.total_size = (bs_header["total_sectors_16"]
++                                        * bs_header["bytes_per_sector"]) as usize;
+                                 // Else, total_sectors_32 is used to define the number of sectors
+                                 } else {
+-                                    result.total_size = bs_header["total_sectors_32"]
+-                                        * bs_header["bytes_per_sector"];
++                                    result.total_size = (bs_header["total_sectors_32"]
++                                        * bs_header["bytes_per_sector"]) as usize;
+                                 }
+ 
+                                 // If both total_sectors_32 and total_sectors_16 is 0, this is not a valid FAT
+diff -ruN a/src/structures/gif.rs b/src/structures/gif.rs
+--- a/src/structures/gif.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/gif.rs	2026-12-17 13:59:50.440588033 +0000
+@@ -24,12 +24,12 @@
+     // Parse the header
+     if let Ok(gif_header) = common::parse(gif_data, &gif_header_structure, "little") {
+         // Parse the flags to determine if a global color table is included in the header
+-        let flags = parse_gif_flags(gif_header["flags"]);
++        let flags = parse_gif_flags((gif_header["flags"]) as usize);
+ 
+         return Ok(GIFHeader {
+             size: common::size(&gif_header_structure) + flags.color_table_size,
+-            image_width: gif_header["image_width"],
+-            image_height: gif_header["image_height"],
++            image_width: (gif_header["image_width"]) as usize,
++            image_height: (gif_header["image_height"]) as usize,
+         });
+     }
+ 
+@@ -76,7 +76,7 @@
+     // Parse the image descriptor header
+     if let Ok(desc_header) = common::parse(gif_data, &img_desc_structure, "little") {
+         // Parse the flags field to determine if a local color table follows the header
+-        let flags = parse_gif_flags(desc_header["flags"]);
++        let flags = parse_gif_flags((desc_header["flags"]) as usize);
+         let mut total_size: usize = common::size(&img_desc_structure) + flags.color_table_size;
+ 
+         // After the header and optional color table will be a single-byte value representing the minimum LZW code size.
+@@ -142,8 +142,8 @@
+         let mut sub_blocks_offset: usize = HEADER_SIZE;
+ 
+         // These extensions have some extra data before the sub-blocks; all other extensions are just a 2-byte header followed by sub-blocks
+-        if ext_type == APPLICATION || ext_type == PLAIN_TEXT {
+-            sub_blocks_offset += extension_header["sub_block_offset"] + 1;
++        if ext_type == (APPLICATION) as u64 || ext_type == (PLAIN_TEXT) as u64 {
++            sub_blocks_offset += (extension_header["sub_block_offset"] + 1) as usize;
+         }
+ 
+         // Parse all sub-block data to determine the total size of this extension block
+diff -ruN a/src/structures/gzip.rs b/src/structures/gzip.rs
+--- a/src/structures/gzip.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/gzip.rs	2026-12-17 14:00:58.573845936 +0000
+@@ -36,7 +36,7 @@
+ 
+     let gzip_extra_header_structure = vec![("id", "u16"), ("extra_data_len", "u16")];
+ 
+-    let known_os_ids: HashMap<usize, &str> = HashMap::from([
++    let known_os_ids: HashMap<u64, &str> = HashMap::from([
+         (0, "FAT filesystem (MS-DOS, OS/2, NT/Win32"),
+         (1, "Amiga"),
+         (2, "VMS (or OpenVMS)"),
+@@ -67,15 +67,15 @@
+         header_info.timestamp = gzip_header["timestamp"] as u32;
+ 
+         // Sanity check; compression type should be deflate, reserved flag bits should not be set, OS ID should be a known value
+-        if (gzip_header["flags"] & FLAG_RESERVED) == 0
+-            && gzip_header["compression_method"] == DEFLATE_COMPRESSION
++        if (gzip_header["flags"] & (FLAG_RESERVED) as u64) == 0
++            && gzip_header["compression_method"] == (DEFLATE_COMPRESSION) as u64
+             && known_os_ids.contains_key(&gzip_header["osid"])
+         {
+             // Set the operating system string
+             header_info.os = known_os_ids[&gzip_header["osid"]].to_string();
+ 
+             // Check if the optional "extra" data follows the standard Gzip header
+-            if (gzip_header["flags"] & FLAG_EXTRA) != 0 {
++            if (gzip_header["flags"] & (FLAG_EXTRA) as u64) != 0 {
+                 // File offsets and sizes for parsing the extra header
+                 let extra_header_size = common::size(&gzip_extra_header_structure);
+                 let extra_header_start: usize = header_info.size;
+@@ -97,7 +97,7 @@
+                             }
+                             Ok(extra_header) => {
+                                 header_info.size +=
+-                                    extra_header_size + extra_header["extra_data_len"];
++                                    extra_header_size + (extra_header["extra_data_len"]) as usize;
+                             }
+                         }
+                     }
+@@ -105,7 +105,7 @@
+             }
+ 
+             // If the NULL-terminated original file name is included, it will be next
+-            if (gzip_header["flags"] & FLAG_NAME) != 0 {
++            if (gzip_header["flags"] & (FLAG_NAME) as u64) != 0 {
+                 match header_data.get(header_info.size..) {
+                     None => {
+                         return Err(StructureError);
+@@ -119,7 +119,7 @@
+             }
+ 
+             // If a NULL-terminated comment is included, it will be next
+-            if (gzip_header["flags"] & FLAG_COMMENT) != 0 {
++            if (gzip_header["flags"] & (FLAG_COMMENT) as u64) != 0 {
+                 match header_data.get(header_info.size..) {
+                     None => {
+                         return Err(StructureError);
+@@ -133,7 +133,7 @@
+             }
+ 
+             // Finally, a checksum field may be included
+-            if (gzip_header["flags"] & FLAG_CRC) != 0 {
++            if (gzip_header["flags"] & (FLAG_CRC) as u64) != 0 {
+                 header_info.size += CRC_SIZE;
+             }
+ 
+diff -ruN a/src/structures/iso9660.rs b/src/structures/iso9660.rs
+--- a/src/structures/iso9660.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/iso9660.rs	2026-12-17 13:59:50.440688087 +0000
+@@ -49,18 +49,18 @@
+                  * NOTE: The to_be() conversions probably won't work on big-endian hosts.
+                  */
+                 if iso_header["set_size_lsb"]
+-                    == (iso_header["set_size_msb"] as u16).to_be() as usize
++                    == ((iso_header["set_size_msb"] as u16).to_be() as usize) as u64
+                     && iso_header["block_size_lsb"]
+-                        == (iso_header["block_size_msb"] as u16).to_be() as usize
++                        == ((iso_header["block_size_msb"] as u16).to_be() as usize) as u64
+                     && iso_header["volume_size_lsb"]
+-                        == (iso_header["volume_size_msb"] as u32).to_be() as usize
++                        == ((iso_header["volume_size_msb"] as u32).to_be() as usize) as u64
+                     && iso_header["sequence_number_lsb"]
+-                        == (iso_header["sequence_number_msb"] as u16).to_be() as usize
++                        == ((iso_header["sequence_number_msb"] as u16).to_be() as usize) as u64
+                     && iso_header["path_table_size_lsb"]
+-                        == (iso_header["path_table_size_msb"] as u32).to_be() as usize
++                        == ((iso_header["path_table_size_msb"] as u32).to_be() as usize) as u64
+                 {
+                     iso_info.image_size =
+-                        iso_header["volume_size_lsb"] * iso_header["block_size_lsb"];
++                        (iso_header["volume_size_lsb"] * iso_header["block_size_lsb"]) as usize;
+                     return Ok(iso_info);
+                 }
+             }
+diff -ruN a/src/structures/jboot.rs b/src/structures/jboot.rs
+--- a/src/structures/jboot.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/jboot.rs	2026-12-17 14:00:58.575267185 +0000
+@@ -67,18 +67,18 @@
+                 && arm_header["reserved8"] == 0
+             {
+                 // Sanity check expected header values
+-                if arm_header["lpvs"] == LPVS_VALUE
+-                    && arm_header["mbz"] == MBZ_VALUE
+-                    && arm_header["header_id"] == HEADER_ID_VALUE
+-                    && arm_header["header_version"] <= HEADER_MAX_VERSION_VALUE
++                if arm_header["lpvs"] == (LPVS_VALUE) as u64
++                    && arm_header["mbz"] == (MBZ_VALUE) as u64
++                    && arm_header["header_id"] == (HEADER_ID_VALUE) as u64
++                    && arm_header["header_version"] <= (HEADER_MAX_VERSION_VALUE) as u64
+                 {
+                     return Ok(JBOOTArmHeader {
+                         header_size,
+                         rom_id: get_cstring(&jboot_data[0..STRUCTURE_OFFSET]),
+-                        data_size: arm_header["data_size"],
+-                        data_offset: arm_header["data_start"],
+-                        erase_offset: arm_header["erase_start"],
+-                        erase_size: arm_header["erase_size"],
++                        data_size: (arm_header["data_size"]) as usize,
++                        data_offset: (arm_header["data_start"]) as usize,
++                        erase_offset: (arm_header["erase_start"]) as usize,
++                        erase_size: (arm_header["erase_size"]) as usize,
+                     });
+                 }
+             }
+@@ -119,10 +119,10 @@
+     // Parse the header structure
+     if let Ok(stag_header) = common::parse(jboot_data, &stag_structure, "little") {
+         result.header_size = common::size(&stag_structure);
+-        result.image_size = stag_header["image_size"];
++        result.image_size = (stag_header["image_size"]) as usize;
+ 
+         if result.image_size > result.header_size {
+-            result.is_factory_image = stag_header["cmark"] == FACTORY_IMAGE_TYPE;
++            result.is_factory_image = stag_header["cmark"] == (FACTORY_IMAGE_TYPE) as u64;
+             result.is_sysupgrade_image = stag_header["cmark"] == stag_header["id"];
+ 
+             if result.is_factory_image || result.is_sysupgrade_image {
+@@ -163,7 +163,7 @@
+         ("cmd_line_size", "u16"),
+     ];
+ 
+-    let compression_types: HashMap<usize, &str> =
++    let compression_types: HashMap<u64, &str> =
+         HashMap::from([(0, "none"), (1, "jz"), (2, "gzip"), (3, "lzma")]);
+ 
+     let mut result = JBOOTSchHeader {
+@@ -173,19 +173,19 @@
+ 
+     if let Ok(sch2_header) = common::parse(jboot_data, &sch2_structure, "little") {
+         // Sanity check some header fields
+-        if sch2_header["version"] == VERSION_VALUE
+-            && sch2_header["header_size"] == result.header_size
++        if sch2_header["version"] == (VERSION_VALUE) as u64
++            && sch2_header["header_size"] == (result.header_size) as u64
+             && compression_types.contains_key(&sch2_header["compression_type"])
+         {
+             // Validate the header checksum
+-            if let Some(header_bytes) = jboot_data.get(0..sch2_header["header_size"])
+-                && sch2_header_crc(header_bytes) == sch2_header["header_crc"]
++            if let Some(header_bytes) = jboot_data.get(0..(sch2_header["header_size"] as usize))
++                && sch2_header_crc(header_bytes) == (sch2_header["header_crc"]) as usize
+             {
+                 result.compression =
+                     compression_types[&sch2_header["compression_type"]].to_string();
+-                result.kernel_checksum = sch2_header["kernel_image_crc"];
+-                result.kernel_size = sch2_header["kernel_image_size"];
+-                result.kernel_entry_point = sch2_header["ram_entry_address"];
++                result.kernel_checksum = (sch2_header["kernel_image_crc"]) as usize;
++                result.kernel_size = (sch2_header["kernel_image_size"]) as usize;
++                result.kernel_entry_point = (sch2_header["ram_entry_address"]) as usize;
+                 return Ok(result);
+             }
+         }
+diff -ruN a/src/structures/jffs2.rs b/src/structures/jffs2.rs
+--- a/src/structures/jffs2.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/jffs2.rs	2026-12-17 13:59:50.440804056 +0000
+@@ -37,7 +37,7 @@
+     // Parse the node header
+     if let Ok(mut node_header) = common::parse(node_data, &jffs2_node_structure, &node.endianness) {
+         // If the node header magic isn't correct, try parsing the header as big endian
+-        if node_header["magic"] != JFFS2_CORRECT_MAGIC {
++        if node_header["magic"] != (JFFS2_CORRECT_MAGIC) as u64 {
+             node.endianness = "big".to_string();
+             match common::parse(node_data, &jffs2_node_structure, &node.endianness) {
+                 Err(_) => {
+@@ -50,13 +50,13 @@
+         }
+ 
+         // Node magic must be correct at this point, else this node is invalid
+-        if node_header["magic"] == JFFS2_CORRECT_MAGIC {
++        if node_header["magic"] == (JFFS2_CORRECT_MAGIC) as u64 {
+             // Calculate the node header CRC
+             let node_calculated_crc = jffs2_node_crc(&node_data[0..JFFS2_HEADER_CRC_SIZE]);
+ 
+             // Validate the node header CRC
+-            if node_calculated_crc == node_header["crc"] {
+-                node.size = node_header["size"];
++            if node_calculated_crc == (node_header["crc"]) as usize {
++                node.size = (node_header["size"]) as usize;
+                 node.node_type = node_header["type"] as u16;
+                 return Ok(node);
+             }
+diff -ruN a/src/structures/linux.rs b/src/structures/linux.rs
+--- a/src/structures/linux.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/linux.rs	2026-12-17 14:01:44.055291612 +0000
+@@ -18,8 +18,8 @@
+ pub fn parse_linux_arm_zimage_header(
+     zimage_data: &[u8],
+ ) -> Result<LinuxARMzImageHeader, StructureError> {
+-    const NOP_LE: usize = 0xE1A00000;
+-    const NOP_BE: usize = 0x0000A0E1;
++    const NOP_LE: u64 = 0xE1A00000;
++    const NOP_BE: u64 = 0x0000A0E1;
+ 
+     let zimage_structure = vec![
+         ("nop1", "u32"),
+@@ -62,10 +62,10 @@
+     img_data: &[u8],
+ ) -> Result<LinuxARM64BootHeader, StructureError> {
+     const PE: &[u8] = b"PE";
+-    const FLAGS_RESERVED_MASK: usize =
++    const FLAGS_RESERVED_MASK: u64 =
+         0b11111111_11111111_11111111_11111111_11111111_11111111_11111111_11110000;
+-    const FLAGS_ENDIAN_MASK: usize = 1;
+-    const BIG_ENDIAN: usize = 1;
++    const FLAGS_ENDIAN_MASK: u64 = 1;
++    const BIG_ENDIAN: u64 = 1;
+ 
+     // https://www.kernel.org/doc/Documentation/arm64/booting.txt
+     let boot_img_structure = vec![
+@@ -93,7 +93,7 @@
+             && img_header["reserved3"] == 0
+         {
+             // Start and end of PE signature
+-            let pe_start = img_header["pe_offset"];
++            let pe_start = img_header["pe_offset"] as usize;
+             let pe_end = pe_start + PE.len();
+ 
+             // Get the data pointed to by the pe_offset header field
+@@ -110,7 +110,7 @@
+                         }
+ 
+                         // Report the kernel image and header sizes
+-                        result.image_size = img_header["image_size"];
++                        result.image_size = (img_header["image_size"]) as usize;
+                         result.header_size = common::size(&boot_img_structure);
+ 
+                         return Ok(result);
+diff -ruN a/src/structures/logfs.rs b/src/structures/logfs.rs
+--- a/src/structures/logfs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/logfs.rs	2026-12-17 13:59:50.440896278 +0000
+@@ -42,7 +42,7 @@
+         && super_block["pad1"] == 0
+     {
+         return Ok(LogFSSuperBlock {
+-            total_size: super_block["filesystem_size"],
++            total_size: (super_block["filesystem_size"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/luks.rs b/src/structures/luks.rs
+--- a/src/structures/luks.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/luks.rs	2026-12-17 13:59:50.440945105 +0000
+@@ -42,7 +42,7 @@
+     };
+ 
+     if let Ok(luks_base) = common::parse(luks_data, &luks_base_structure, "big") {
+-        luks_hdr_info.version = luks_base["version"];
++        luks_hdr_info.version = (luks_base["version"]) as usize;
+ 
+         // Both v1 and v2 include the hash function string at the same offset
+         if let Some(hashfn_bytes) = luks_data.get(HASHFN_START..HASHFN_END) {
+@@ -74,7 +74,7 @@
+                     }
+                 } else if luks_hdr_info.version == 2 {
+                     // v2 doesn't have the same string entries, but does include a header size
+-                    luks_hdr_info.header_size = luks_base["header_size"];
++                    luks_hdr_info.header_size = (luks_base["header_size"]) as usize;
+ 
+                     // Sanity check the header size
+                     if luks_hdr_info.header_size > LUKS2_MIN_HEADER_SIZE
+diff -ruN a/src/structures/lz4.rs b/src/structures/lz4.rs
+--- a/src/structures/lz4.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/lz4.rs	2026-12-17 13:59:50.440991471 +0000
+@@ -36,8 +36,8 @@
+     // Parse the header
+     if let Ok(lz4_header) = common::parse(lz4_data, &lz4_structure, "little") {
+         // Make sure the reserved bits aren't set
+-        if (lz4_header["flags"] & FLAGS_RESERVED_MASK) == 0
+-            && (lz4_header["bd"] & BD_RESERVED_MASK) == 0
++        if (lz4_header["flags"] & (FLAGS_RESERVED_MASK) as u64) == 0
++            && (lz4_header["bd"] & (BD_RESERVED_MASK) as u64) == 0
+         {
+             /*
+              * Calculate the start and end of data used to calculate the header CRC.
+@@ -48,12 +48,12 @@
+             let mut crc_data_end: usize = crc_data_start + (LZ4_STRUCT_SIZE - MAGIC_SIZE);
+ 
+             // If the optional content size field is present, the CRC field is pushed back after the content size field
+-            if (lz4_header["flags"] & FLAG_CONTENT_SIZE_PRESENT) != 0 {
++            if (lz4_header["flags"] & (FLAG_CONTENT_SIZE_PRESENT) as u64) != 0 {
+                 crc_data_end += CONTENT_SIZE_LEN;
+             }
+ 
+             // If the optional dictionary ID field is present, the CRC field is pushed back after the dictionary ID field
+-            if (lz4_header["flags"] & FLAG_DICTIONARY_PRESENT) != 0 {
++            if (lz4_header["flags"] & (FLAG_DICTIONARY_PRESENT) as u64) != 0 {
+                 crc_data_end += DICTIONARY_LEN;
+             }
+ 
+@@ -70,9 +70,9 @@
+                         // Data blocks start immediately after the header checksum byte
+                         lz4_hdr_info.header_size = crc_data_end + 1;
+                         lz4_hdr_info.block_checksum_present =
+-                            (lz4_header["flags"] & FLAG_BLOCK_CHECKSUM_PRESENT) != 0;
++                            (lz4_header["flags"] & (FLAG_BLOCK_CHECKSUM_PRESENT) as u64) != 0;
+                         lz4_hdr_info.content_checksum_present =
+-                            (lz4_header["flags"] & FLAG_CONTENT_CHECKSUM_PRESENT) != 0;
++                            (lz4_header["flags"] & (FLAG_CONTENT_CHECKSUM_PRESENT) as u64) != 0;
+ 
+                         return Ok(lz4_hdr_info);
+                     }
+@@ -117,7 +117,7 @@
+         lz4_block.header_size = BLOCK_STRUCT_SIZE;
+ 
+         // If file size is 0, this is the end of the LZ4 data
+-        lz4_block.last_block = block_header["block_size"] == END_MARKER;
++        lz4_block.last_block = block_header["block_size"] == (END_MARKER) as u64;
+ 
+         // If a checksum is present, it will be an extra 4 bytes at the end of the block
+         if checksum_present {
+diff -ruN a/src/structures/lzfse.rs b/src/structures/lzfse.rs
+--- a/src/structures/lzfse.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/lzfse.rs	2026-12-17 13:59:50.441048933 +0000
+@@ -25,15 +25,15 @@
+         let block_type = block_type_header["block_type"];
+ 
+         // Block headers are different for different block types; process this block header accordingly
+-        if block_type == ENDOFSTREAM {
++        if block_type == (ENDOFSTREAM) as u64 {
+             return parse_endofstream_block_header(lzfse_data);
+-        } else if block_type == UNCOMPRESSED {
++        } else if block_type == (UNCOMPRESSED) as u64 {
+             return parse_uncompressed_block_header(lzfse_data);
+-        } else if block_type == COMPRESSEDV1 {
++        } else if block_type == (COMPRESSEDV1) as u64 {
+             return parse_compressedv1_block_header(lzfse_data);
+-        } else if block_type == COMPRESSEDV2 {
++        } else if block_type == (COMPRESSEDV2) as u64 {
+             return parse_compressedv2_block_header(lzfse_data);
+-        } else if block_type == COMPRESSEDLZVN {
++        } else if block_type == (COMPRESSEDLZVN) as u64 {
+             return parse_compressedlzvn_block_header(lzfse_data);
+         }
+     }
+@@ -60,7 +60,7 @@
+     if let Ok(header) = parse(lzfse_data, &block_structure, "little") {
+         return Ok(LZFSEBlock {
+             eof: false,
+-            data_size: header["n_raw_bytes"],
++            data_size: (header["n_raw_bytes"]) as usize,
+             header_size: HEADER_SIZE,
+         });
+     }
+@@ -92,7 +92,7 @@
+     if let Ok(header) = parse(lzfse_data, &block_structure, "little") {
+         return Ok(LZFSEBlock {
+             eof: false,
+-            data_size: header["n_literal_payload_bytes"] + header["n_lmd_payload_bytes"],
++            data_size: (header["n_literal_payload_bytes"] + header["n_lmd_payload_bytes"]) as usize,
+             header_size: HEADER_SIZE,
+         });
+     }
+@@ -118,14 +118,14 @@
+ 
+     if let Ok(block_header) = parse(lzfse_data, &block_structure, "little") {
+         let n_lmd_payload_bytes =
+-            (block_header["packed_field_2"] >> LMD_PAYLOAD_SHIFT) & PAYLOAD_MASK;
++            (block_header["packed_field_2"] >> LMD_PAYLOAD_SHIFT) & (PAYLOAD_MASK) as u64;
+         let n_literal_payload_bytes =
+-            (block_header["packed_field_1"] >> N_PAYLOAD_SHIFT) & PAYLOAD_MASK;
++            (block_header["packed_field_1"] >> N_PAYLOAD_SHIFT) & (PAYLOAD_MASK) as u64;
+ 
+         return Ok(LZFSEBlock {
+             eof: false,
+-            data_size: n_lmd_payload_bytes + n_literal_payload_bytes,
+-            header_size: block_header["header_size"],
++            data_size: (n_lmd_payload_bytes + n_literal_payload_bytes) as usize,
++            header_size: (block_header["header_size"]) as usize,
+         });
+     }
+ 
+@@ -145,7 +145,7 @@
+     if let Ok(header) = parse(lzfse_data, &block_structure, "little") {
+         return Ok(LZFSEBlock {
+             eof: false,
+-            data_size: header["n_payload_bytes"],
++            data_size: (header["n_payload_bytes"]) as usize,
+             header_size: HEADER_SIZE,
+         });
+     }
+diff -ruN a/src/structures/lzma.rs b/src/structures/lzma.rs
+--- a/src/structures/lzma.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/lzma.rs	2026-12-17 14:01:44.055427648 +0000
+@@ -11,11 +11,11 @@
+ /// Parse an LZMA header
+ pub fn parse_lzma_header(lzma_data: &[u8]) -> Result<LZMAHeader, StructureError> {
+     // Streamed data has a reported size of -1
+-    const LZMA_STREAM_SIZE: usize = 0xFFFFFFFFFFFFFFFF;
++    const LZMA_STREAM_SIZE: u64 = 0xFFFFFFFFFFFFFFFF;
+ 
+     // Some sane min and max values on the reported decompressed data size
+-    const MIN_SUPPORTED_DECOMPRESSED_SIZE: usize = 256;
+-    const MAX_SUPPORTED_DECOMPRESSED_SIZE: usize = 0xFFFFFFFF;
++    const MIN_SUPPORTED_DECOMPRESSED_SIZE: u64 = 256;
++    const MAX_SUPPORTED_DECOMPRESSED_SIZE: u64 = 0xFFFFFFFF;
+ 
+     let lzma_structure = vec![
+         ("properties", "u8"),
+@@ -37,9 +37,9 @@
+                 && (lzma_header["decompressed_size"] == LZMA_STREAM_SIZE
+                     || lzma_header["decompressed_size"] <= MAX_SUPPORTED_DECOMPRESSED_SIZE)
+             {
+-                lzma_hdr_info.properties = lzma_header["properties"];
+-                lzma_hdr_info.dictionary_size = lzma_header["dictionary_size"];
+-                lzma_hdr_info.decompressed_size = lzma_header["decompressed_size"];
++                lzma_hdr_info.properties = (lzma_header["properties"]) as usize;
++                lzma_hdr_info.dictionary_size = (lzma_header["dictionary_size"]) as usize;
++                lzma_hdr_info.decompressed_size = (lzma_header["decompressed_size"]) as usize;
+ 
+                 return Ok(lzma_hdr_info);
+             }
+diff -ruN a/src/structures/lzop.rs b/src/structures/lzop.rs
+--- a/src/structures/lzop.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/lzop.rs	2026-12-17 14:00:58.573118117 +0000
+@@ -44,7 +44,7 @@
+         ("file_name_length", "u8"),
+     ];
+ 
+-    let allowed_methods: Vec<usize> = vec![1, 2, 3];
++    let allowed_methods: Vec<u64> = vec![1, 2, 3];
+ 
+     let mut lzop_info = LZOPFileHeader {
+         ..Default::default()
+@@ -55,14 +55,14 @@
+         // Sanity check the methods field
+         if allowed_methods.contains(&lzo_header_p1["method"]) {
+             // Sanity check the header version numbers
+-            if lzo_header_p1["version"] <= LZO_MAX_VERSION
++            if lzo_header_p1["version"] <= (LZO_MAX_VERSION) as u64
+                 && lzo_header_p1["version"] >= lzo_header_p1["version_needed"]
+             {
+                 // Unless the optional filter field is included, start of the second part of the header is at the end of the first
+                 let mut header_p2_start: usize = LZO_HEADER_SIZE_P1;
+ 
+                 // Next part of the header may or may not have an optional filter field
+-                if (lzo_header_p1["flags"] & FLAG_FILTER) != 0 {
++                if (lzo_header_p1["flags"] & (FLAG_FILTER) as u64) != 0 {
+                     header_p2_start += FILTER_SIZE;
+                 }
+ 
+@@ -76,11 +76,11 @@
+                     {
+                         // Calculate the total header size; compressed data blocks will immediately follow
+                         lzop_info.header_size =
+-                            header_p2_end + lzo_header_p2["file_name_length"] + LZO_CHECKSUM_SIZE;
++                            header_p2_end + (lzo_header_p2["file_name_length"]) as usize + LZO_CHECKSUM_SIZE;
+ 
+                         // Check if block headers include an optional compressed data checksum field
+                         lzop_info.block_checksum_present =
+-                            (lzo_header_p1["flags"] & FLAG_ADLER32_C & FLAG_CRC32_C) != 0;
++                            (lzo_header_p1["flags"] & (FLAG_ADLER32_C) as u64 & (FLAG_CRC32_C) as u64) != 0;
+ 
+                         // Sanity check on the calculated header size
+                         if lzop_info.header_size <= lzop_data.len() {
+@@ -125,15 +125,15 @@
+         if block_header["compressed_size"] != 0
+             && block_header["uncompressed_size"] != 0
+             && block_header["uncompressed_checksum"] != 0
+-            && block_header["uncompressed_size"] <= MAX_UNCOMPRESSED_BLOCK_SIZE
++            && block_header["uncompressed_size"] <= (MAX_UNCOMPRESSED_BLOCK_SIZE) as u64
+         {
+             let mut block_hdr_info = LZOPBlockHeader {
+                 ..Default::default()
+             };
+ 
+             block_hdr_info.header_size = BLOCK_HEADER_SIZE;
+-            block_hdr_info.compressed_size = block_header["compressed_size"];
+-            block_hdr_info.uncompressed_size = block_header["uncompressed_size"];
++            block_hdr_info.compressed_size = (block_header["compressed_size"]) as usize;
++            block_hdr_info.uncompressed_size = (block_header["uncompressed_size"]) as usize;
+ 
+             // Checksum field is optional
+             if compressed_checksum_present {
+@@ -160,7 +160,7 @@
+      */
+     if let Ok(eof_marker) = common::parse(eof_data, &eof_structure, "big") {
+         // Sanity check the EOF marker
+-        if eof_marker["marker"] == EOF_MARKER {
++        if eof_marker["marker"] == (EOF_MARKER) as u64 {
+             // Return the size of the EOF marker
+             return Ok(EOF_MARKER_SIZE);
+         }
+diff -ruN a/src/structures/matter_ota.rs b/src/structures/matter_ota.rs
+--- a/src/structures/matter_ota.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/matter_ota.rs	2026-12-17 13:59:50.441195000 +0000
+@@ -40,8 +40,8 @@
+     ];
+ 
+     if let Ok(ota_header) = common::parse(ota_data, &ota_structure, "little") {
+-        let total_size: usize = ota_header["total_size"];
+-        let header_size: usize = ota_header["header_size"];
++        let total_size: usize = (ota_header["total_size"]) as usize;
++        let header_size: usize = (ota_header["header_size"]) as usize;
+ 
+         // Header starts after the magic, total size and header size fields
+         let header_start = common::size(&ota_structure);
+@@ -139,7 +139,7 @@
+             Ok((
+                 Element {
+                     tag,
+-                    value: Value::Unsigned(result["field"]),
++                    value: Value::Unsigned((result["field"]) as usize),
+                 },
+                 field_offset + common::size(structure),
+             ))
+diff -ruN a/src/structures/mbr.rs b/src/structures/mbr.rs
+--- a/src/structures/mbr.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/mbr.rs	2026-12-17 14:00:58.574788269 +0000
+@@ -51,7 +51,7 @@
+         (0xEF, "EFI System Partition"),
+     ]);
+ 
+-    let allowed_status_values: Vec<usize> = vec![0, 0x80];
++    let allowed_status_values: Vec<u64> = vec![0, 0x80];
+     let partition_structure_size = common::size(&partition_entry_structure);
+ 
+     let partition_table_start: usize = PARTITION_TABLE_OFFSET;
+@@ -93,8 +93,8 @@
+ 
+                             // Create an MBRPartition structure for this entry
+                             let this_partition = MBRPartition {
+-                                start: partition_entry["lba_start"] * BLOCK_SIZE,
+-                                size: partition_entry["lba_size"] * BLOCK_SIZE,
++                                start: (partition_entry["lba_start"] * (BLOCK_SIZE) as u64) as usize,
++                                size: (partition_entry["lba_size"] * (BLOCK_SIZE) as u64) as usize,
+                                 name: this_partition_name.to_string(),
+                             };
+ 
+diff -ruN a/src/structures/mh01.rs b/src/structures/mh01.rs
+--- a/src/structures/mh01.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/mh01.rs	2026-12-17 13:59:50.441297111 +0000
+@@ -43,16 +43,16 @@
+         // Make sure the expected magic bytes match
+         if header["magic1"] == header["magic2"] {
+             // IV size is specified in the header and immediately follows the header
+-            result.iv_size = header["iv_size"];
++            result.iv_size = (header["iv_size"]) as usize;
+             result.iv_offset = common::size(&mh01_structure);
+ 
+             // The encrypted firmware image immediately follows the IV
+-            result.encrypted_data_size = header["encrypted_data_size"];
++            result.encrypted_data_size = (header["encrypted_data_size"]) as usize;
+             result.encrypted_data_offset = result.iv_offset + result.iv_size;
+ 
+             // The signature should immediately follow the encrypted firmware image
+-            result.signature_size = header["signature_size"];
+-            result.signature_offset = HEADER_SIZE + header["signature_offset"];
++            result.signature_size = (header["signature_size"]) as usize;
++            result.signature_offset = HEADER_SIZE + (header["signature_offset"]) as usize;
+ 
+             // Calculate the start and end bytes of the IV (ASCII hex)
+             let iv_bytes_start = result.iv_offset;
+diff -ruN a/src/structures/ntfs.rs b/src/structures/ntfs.rs
+--- a/src/structures/ntfs.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/ntfs.rs	2026-12-17 13:59:50.441337790 +0000
+@@ -38,8 +38,8 @@
+             && ntfs_header["unused5"] == 0
+         {
+             return Ok(NTFSPartition {
+-                sector_count: ntfs_header["sector_count"],
+-                sector_size: ntfs_header["bytes_per_sector"],
++                sector_count: (ntfs_header["sector_count"]) as usize,
++                sector_size: (ntfs_header["bytes_per_sector"]) as usize,
+             });
+         }
+     }
+diff -ruN a/src/structures/openssl.rs b/src/structures/openssl.rs
+--- a/src/structures/openssl.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/openssl.rs	2026-12-17 13:59:50.441375926 +0000
+@@ -13,7 +13,7 @@
+         && ssl_header["salt"] != 0
+     {
+         return Ok(OpenSSLCryptHeader {
+-            salt: ssl_header["salt"],
++            salt: (ssl_header["salt"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/packimg.rs b/src/structures/packimg.rs
+--- a/src/structures/packimg.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/packimg.rs	2026-12-17 13:59:50.441413477 +0000
+@@ -23,7 +23,7 @@
+     if let Ok(packimg_header) = common::parse(packimg_data, &packimg_structure, "little") {
+         return Ok(PackIMGHeader {
+             header_size: PACKIMG_HEADER_SIZE,
+-            data_size: packimg_header["data_size"],
++            data_size: (packimg_header["data_size"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/pcap.rs b/src/structures/pcap.rs
+--- a/src/structures/pcap.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/pcap.rs	2026-12-17 14:00:58.574009380 +0000
+@@ -29,8 +29,8 @@
+     // Parse the block header
+     if let Ok(block_header) = common::parse(block_data, &block_header_structure, endianness) {
+         // Populate the block type and size values
+-        result.block_type = block_header["block_type"];
+-        result.block_size = block_header["block_size"];
++        result.block_type = (block_header["block_type"]) as usize;
++        result.block_size = (block_header["block_size"]) as usize;
+ 
+         // Make sure the reserved bit of the block type is not set
+         if (result.block_type & BLOCK_TYPE_RESERVED_MASK) == 0 {
+@@ -42,7 +42,7 @@
+             if let Some(block_footer_data) = block_data.get(block_footer_start..block_footer_end)
+                 && let Ok(block_footer) =
+                     common::parse(block_footer_data, &block_footer_structure, endianness)
+-                && block_footer["block_size"] == result.block_size
++                && block_footer["block_size"] == (result.block_size) as u64
+             {
+                 return Ok(result);
+             }
+@@ -72,7 +72,7 @@
+         ("section_length", "u32"),
+     ];
+ 
+-    let endian_magics: HashMap<usize, &str> =
++    let endian_magics: HashMap<u64, &str> =
+         HashMap::from([(0x1A2B3C4D, "little"), (0x4D3C2B1A, "big")]);
+ 
+     let mut result = PcapSectionBlock {
+diff -ruN a/src/structures/pchrom.rs b/src/structures/pchrom.rs
+--- a/src/structures/pchrom.rs	2026-12-17 13:49:13.599678796 +0000
++++ b/src/structures/pchrom.rs	2026-12-17 14:00:58.573283792 +0000
+@@ -17,7 +17,7 @@
+     const EXPECTED_FCBA: usize = 3;
+     const EXPECTED_FRBA: usize = 4;
+ 
+-    let expected_nc_values: Vec<usize> = vec![0, 1];
++    let expected_nc_values: Vec<u64> = vec![0, 1];
+ 
+     let pch_rom_header_structure = vec![
+         ("flmagic", "u32"),
+@@ -36,13 +36,13 @@
+             common::parse(pch_structure_data, &pch_rom_header_structure, "little")
+         {
+             // Sanity check the expected header values
+-            if pch_header["flmap0_fcba"] == EXPECTED_FCBA
+-                && pch_header["flmap0_frba_nr"] == EXPECTED_FRBA
++            if pch_header["flmap0_fcba"] == (EXPECTED_FCBA) as u64
++                && pch_header["flmap0_frba_nr"] == (EXPECTED_FRBA) as u64
+                 && expected_nc_values.contains(&pch_header["flmap0_nc"])
+             {
+                 // Parse the flash rom region entries to determine the total image size
+                 if let Ok(pch_regions_size) =
+-                    get_pch_regions_size(pch_data, 0, pch_header["flmap0_fcba"])
++                    get_pch_regions_size(pch_data, 0, (pch_header["flmap0_fcba"]) as usize)
+                 {
+                     return Ok(PCHRomHeader {
+                         header_size: HEADER_STRUCTURE_OFFSET,
+@@ -102,8 +102,8 @@
+                     let region_size = region_limit - region_base;
+ 
+                     // If size is 0, this region is not used in this image
+-                    if region_size > 0 && region_limit > image_size {
+-                        image_size = region_limit;
++                    if region_size > 0 && region_limit > (image_size) as u64 {
++                        image_size = (region_limit) as usize;
+                     }
+                 }
+             }
+diff -ruN a/src/structures/pe.rs b/src/structures/pe.rs
+--- a/src/structures/pe.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/pe.rs	2026-12-17 14:00:58.574084301 +0000
+@@ -55,7 +55,7 @@
+         ("characteristics", "u16"),
+     ];
+ 
+-    let known_machine_types: HashMap<usize, &str> = HashMap::from([
++    let known_machine_types: HashMap<u64, &str> = HashMap::from([
+         (0, "Unknown"),
+         (0x184, "Alpha32"),
+         (0x284, "Alpha64"),
+@@ -108,7 +108,7 @@
+             && dos_header["e_res_14"] == 0
+         {
+             // Start and end offsets of the PE header
+-            let pe_header_start: usize = dos_header["e_lfanew"];
++            let pe_header_start: usize = (dos_header["e_lfanew"]) as usize;
+             let pe_header_end: usize = pe_header_start + pe_header_size;
+ 
+             // Sanity check the PE header offsets
+@@ -116,7 +116,7 @@
+                 // Parse the PE header
+                 if let Ok(pe_header) = common::parse(pe_header_data, &pe_structure, "little") {
+                     // Check the PE magic bytes
+-                    if pe_header["magic"] == PE_MAGIC {
++                    if pe_header["magic"] == (PE_MAGIC) as u64 {
+                         // Check the reported machine type
+                         if known_machine_types.contains_key(&pe_header["machine"]) {
+                             return Ok(PEHeader {
+diff -ruN a/src/structures/png.rs b/src/structures/png.rs
+--- a/src/structures/png.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/png.rs	2026-12-17 13:59:50.441587000 +0000
+@@ -21,8 +21,8 @@
+     // Parse the chunk header
+     if let Ok(chunk_header) = common::parse(chunk_data, &png_chunk_structure, "big") {
+         return Ok(PNGChunkHeader {
+-            is_last_chunk: chunk_header["type"] == IEND_CHUNK_TYPE,
+-            total_size: chunk_structure_size + chunk_header["length"] + CRC_SIZE,
++            is_last_chunk: chunk_header["type"] == (IEND_CHUNK_TYPE) as u64,
++            total_size: chunk_structure_size + (chunk_header["length"]) as usize + CRC_SIZE,
+         });
+     }
+ 
+diff -ruN a/src/structures/qnx.rs b/src/structures/qnx.rs
+--- a/src/structures/qnx.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/qnx.rs	2026-12-17 13:59:50.441626296 +0000
+@@ -42,7 +42,7 @@
+                 && ifs_header["zero_3"] == 0
+             {
+                 return Ok(IFSHeader {
+-                    total_size: ifs_header["stored_size"],
++                    total_size: (ifs_header["stored_size"]) as usize,
+                 });
+             }
+         }
+diff -ruN a/src/structures/rar.rs b/src/structures/rar.rs
+--- a/src/structures/rar.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/rar.rs	2026-12-17 14:00:58.574416465 +0000
+@@ -13,7 +13,7 @@
+         vec![("magic_p1", "u32"), ("magic_p2", "u16"), ("version", "u8")];
+ 
+     // Version field of 0 indicates RARv4; version field of 1 indicates RARv5
+-    let version_map: HashMap<usize, usize> = HashMap::from([(0, 4), (1, 5)]);
++    let version_map: HashMap<u64, usize> = HashMap::from([(0, 4), (1, 5)]);
+ 
+     // Parse the header
+     if let Ok(archive_header) = common::parse(rar_data, &archive_header_structure, "little") {
+diff -ruN a/src/structures/riff.rs b/src/structures/riff.rs
+--- a/src/structures/riff.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/riff.rs	2026-12-17 14:00:58.574864655 +0000
+@@ -24,13 +24,13 @@
+     // Parse the riff header
+     if let Ok(riff_header) = common::parse(riff_data, &riff_structure, "little") {
+         // Sanity check expected magic bytes
+-        if riff_header["magic"] == MAGIC {
++        if riff_header["magic"] == (MAGIC) as u64 {
+             // Get the RIFF type string (e.g., "WAVE")
+             if let Ok(type_string) =
+                 String::from_utf8(riff_data[CHUNK_TYPE_START..CHUNK_TYPE_END].to_vec())
+             {
+                 return Ok(RIFFHeader {
+-                    size: riff_header["file_size"] + FILE_SIZE_OFFSET,
++                    size: (riff_header["file_size"] + (FILE_SIZE_OFFSET) as u64) as usize,
+                     chunk_type: type_string.trim().to_string(),
+                 });
+             }
+diff -ruN a/src/structures/romfs.rs b/src/structures/romfs.rs
+--- a/src/structures/romfs.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/romfs.rs	2026-12-17 14:00:58.574948833 +0000
+@@ -22,15 +22,15 @@
+     // Parse the header structure
+     if let Ok(header) = common::parse(romfs_data, &header_structure, "big") {
+         // Sanity check the reported image size
+-        if header["image_size"] > header_size {
++        if header["image_size"] > (header_size) as u64 {
+             // The volume name is a NULL-terminated string that immediately follows the RomFS header
+             if let Some(volume_name_bytes) = romfs_data.get(header_size..) {
+                 let volume_name = get_cstring(volume_name_bytes);
+ 
+                 let mut crc_data_len: usize = MAX_HEADER_CRC_DATA_LEN;
+ 
+-                if header["image_size"] < crc_data_len {
+-                    crc_data_len = header["image_size"];
++                if header["image_size"] < (crc_data_len) as u64 {
++                    crc_data_len = (header["image_size"]) as usize;
+                 }
+ 
+                 // Validate the header CRC
+@@ -38,7 +38,7 @@
+                     && romfs_crc_valid(crc_data)
+                 {
+                     return Ok(RomFSHeader {
+-                        image_size: header["image_size"],
++                        image_size: (header["image_size"]) as usize,
+                         volume_name: volume_name.clone(),
+                         // Volume name has a NULL terminator and is padded to a 16 byte boundary alignment
+                         header_size: header_size + romfs_align(volume_name.len() + 1),
+@@ -113,18 +113,19 @@
+                 };
+ 
+                 // Populate basic info
+-                file_header.size = file_entry_header["size"];
+-                file_header.info = file_entry_header["info"];
+-                file_header.checksum = file_entry_header["checksum"];
++                file_header.size = (file_entry_header["size"]) as usize;
++                file_header.info = (file_entry_header["info"]) as usize;
++                file_header.checksum = (file_entry_header["checksum"]) as usize;
+                 file_header.name = file_name.clone();
+ 
+                 // File data begins immediately after the file header, including the NULL-terminated, 16-byte alignment padded file name
+                 file_header.data_offset = file_header_size + romfs_align(file_name.len() + 1);
+ 
+                 // These values are encoded into the next header offset field
+-                file_header.file_type = file_entry_header["next_header_offset"] & FILE_TYPE_MASK;
++                file_header.file_type =
++                    (file_entry_header["next_header_offset"] & (FILE_TYPE_MASK) as u64) as usize;
+                 file_header.executable =
+-                    (file_entry_header["next_header_offset"] & FILE_EXEC_MASK) != 0;
++                    (file_entry_header["next_header_offset"] & (FILE_EXEC_MASK) as u64) != 0;
+ 
+                 // Set the type of entry that this is
+                 file_header.fifo = file_header.file_type == ROMFS_FIFO;
+@@ -137,7 +138,7 @@
+ 
+                 // The next file header offset is an offset from the beginning of the RomFS image
+                 file_header.next_header_offset =
+-                    file_entry_header["next_header_offset"] & NEXT_OFFSET_MASK;
++                    (file_entry_header["next_header_offset"] & (NEXT_OFFSET_MASK) as u64) as usize;
+ 
+                 return Ok(file_header);
+             }
+diff -ruN a/src/structures/rtk.rs b/src/structures/rtk.rs
+--- a/src/structures/rtk.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/rtk.rs	2026-12-17 14:00:58.575027955 +0000
+@@ -28,8 +28,8 @@
+ 
+     // Parse the header
+     if let Ok(rtk_header) = common::parse(rtk_data, &rtk_structure, "little") {
+-        result.image_size = rtk_header["image_size"];
+-        result.header_size = rtk_header["header_size"] + MAGIC_SIZE;
++        result.image_size = (rtk_header["image_size"]) as usize;
++        result.header_size = (rtk_header["header_size"] + (MAGIC_SIZE) as u64) as usize;
+         return Ok(result);
+     }
+ 
+diff -ruN a/src/structures/seama.rs b/src/structures/seama.rs
+--- a/src/structures/seama.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/seama.rs	2026-12-17 13:59:50.441831998 +0000
+@@ -26,7 +26,7 @@
+     // Parse the header; try little endian first
+     if let Ok(mut seama_header) = common::parse(seama_data, &seama_structure, endianness) {
+         // If the magic bytes don't match, switch to big endian
+-        if seama_header["magic"] != MAGIC {
++        if seama_header["magic"] != (MAGIC) as u64 {
+             endianness = "big";
+             match common::parse(seama_data, &seama_structure, endianness) {
+                 Err(_) => {
+@@ -39,13 +39,13 @@
+         }
+ 
+         // Sanity check on magic bytes
+-        if seama_header["magic"] == MAGIC {
+-            let total_header_size = header_size + seama_header["description_size"];
++        if seama_header["magic"] == (MAGIC) as u64 {
++            let total_header_size = header_size + (seama_header["description_size"]) as usize;
+ 
+             // Sanity check on total header size
+             if total_header_size >= header_size && available_data >= total_header_size {
+                 return Ok(SeamaHeader {
+-                    data_size: seama_header["data_size"],
++                    data_size: (seama_header["data_size"]) as usize,
+                     header_size: total_header_size,
+                 });
+             }
+diff -ruN a/src/structures/sevenzip.rs b/src/structures/sevenzip.rs
+--- a/src/structures/sevenzip.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/sevenzip.rs	2026-12-17 13:59:50.441875867 +0000
+@@ -37,11 +37,11 @@
+         {
+             return Ok(SevenZipHeader {
+                 header_size: SEVENZIP_HEADER_SIZE,
+-                major_version: sevenzip_header["major_version"],
+-                minor_version: sevenzip_header["minor_version"],
+-                next_header_crc: sevenzip_header["next_header_crc"],
+-                next_header_size: sevenzip_header["next_header_size"],
+-                next_header_offset: sevenzip_header["next_header_offset"],
++                major_version: (sevenzip_header["major_version"]) as usize,
++                minor_version: (sevenzip_header["minor_version"]) as usize,
++                next_header_crc: (sevenzip_header["next_header_crc"]) as usize,
++                next_header_size: (sevenzip_header["next_header_size"]) as usize,
++                next_header_offset: (sevenzip_header["next_header_offset"]) as usize,
+             });
+         }
+     }
+diff -ruN a/src/structures/shrs.rs b/src/structures/shrs.rs
+--- a/src/structures/shrs.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/shrs.rs	2026-12-17 13:59:50.441921758 +0000
+@@ -27,7 +27,7 @@
+     {
+         return Ok(SHRSHeader {
+             iv: iv_bytes.to_vec(),
+-            data_size: shrs_header["encrypted_data_size"],
++            data_size: (shrs_header["encrypted_data_size"]) as usize,
+             header_size: HEADER_SIZE,
+         });
+     }
+diff -ruN a/src/structures/squashfs.rs b/src/structures/squashfs.rs
+--- a/src/structures/squashfs.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/squashfs.rs	2026-12-17 14:01:25.664883047 +0000
+@@ -102,7 +102,7 @@
+         // Sanity check the version number
+         if squashfs_version <= MAX_SQUASHFS_VERSION && squashfs_version > 0 {
+             let squashfs_header_size: usize;
+-            let mut squashfs_header: HashMap<String, usize>;
++            let mut squashfs_header: HashMap<String, u64>;
+ 
+             // Parse the SquashFS header, using the appropriate version header.
+             if squashfs_version == 4 {
+@@ -146,27 +146,27 @@
+             }
+ 
+             // Report the total size of this SquashFS image
+-            sqsh_header.image_size = squashfs_header["image_size"];
++            sqsh_header.image_size = squashfs_header["image_size"] as usize;
+ 
+             // Make sure the reported image size is at least bigger than the SquashFS header
+             if sqsh_header.image_size > MIN_SQUASHFS_HEADER_SIZE {
+                 // Make sure the block size and block log fields agree
+                 if squashfs_header["block_size"] > 0
+                     && squashfs_header["block_log"]
+-                        == (squashfs_header["block_size"].ilog2() as usize)
++                        == (squashfs_header["block_size"].ilog2() as u64)
+                 {
+                     // Report relevant squashfs fields
+-                    sqsh_header.timestamp = squashfs_header["modification_time"];
+-                    sqsh_header.block_size = squashfs_header["block_size"];
++                    sqsh_header.timestamp = squashfs_header["modification_time"] as usize;
++                    sqsh_header.block_size = squashfs_header["block_size"] as usize;
+                     sqsh_header.header_size = squashfs_header_size;
+-                    sqsh_header.inode_count = squashfs_header["inode_count"];
+-                    sqsh_header.major_version = squashfs_header["major_version"];
+-                    sqsh_header.minor_version = squashfs_header["minor_version"];
+-                    sqsh_header.uid_table_start = squashfs_header["uid_start"];
++                    sqsh_header.inode_count = squashfs_header["inode_count"] as usize;
++                    sqsh_header.major_version = squashfs_header["major_version"] as usize;
++                    sqsh_header.minor_version = squashfs_header["minor_version"] as usize;
++                    sqsh_header.uid_table_start = squashfs_header["uid_start"] as usize;
+ 
+                     // v3 headers don't have a compression ID
+                     if squashfs_header.contains_key("compression_id") {
+-                        sqsh_header.compression = squashfs_header["compression_id"];
++                        sqsh_header.compression = squashfs_header["compression_id"] as usize;
+                     }
+ 
+                     return Ok(sqsh_header);
+@@ -191,12 +191,12 @@
+     if version == 4 {
+         match common::parse(uid_data, &squashfs_v4_uid_table_structure, endianness) {
+             Err(e) => Err(e),
+-            Ok(uidv4) => Ok(uidv4["uid_block_ptr"]),
++            Ok(uidv4) => Ok((uidv4["uid_block_ptr"]) as usize),
+         }
+     } else {
+         match common::parse(uid_data, &squashfs_v3_uid_table_structure, endianness) {
+             Err(e) => Err(e),
+-            Ok(uidv3) => Ok(uidv3["uid_block_ptr"]),
++            Ok(uidv3) => Ok((uidv3["uid_block_ptr"]) as usize),
+         }
+     }
+ }
+diff -ruN a/src/structures/tplink.rs b/src/structures/tplink.rs
+--- a/src/structures/tplink.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/tplink.rs	2026-12-17 14:00:58.575100632 +0000
+@@ -60,8 +60,8 @@
+                 && tplink_header["reserved4"] == 0
+             {
+                 // Unfortunately, most header fields aren't reliably used; these seem to be, so report them
+-                result.kernel_entry_point = tplink_header["kernel_entry_point"];
+-                result.kernel_load_address = tplink_header["kernel_load_address"];
++                result.kernel_entry_point = (tplink_header["kernel_entry_point"]) as usize;
++                result.kernel_load_address = (tplink_header["kernel_load_address"]) as usize;
+                 return Ok(result);
+             }
+         }
+@@ -100,14 +100,14 @@
+     ];
+ 
+     if let Ok(header) = common::parse(tplink_data, &tplink_rtos_structure, "big")
+-        && header["magic2"] == MAGIC2_VALUE
++        && header["magic2"] == (MAGIC2_VALUE) as u64
+     {
+         return Ok(TPLinkRTOSFirmwareHeader {
+             header_size: HEADER_SIZE,
+-            total_size: header["data_size"] + TOTAL_SIZE_OFFSET,
+-            model_number: header["model_number"],
+-            hardware_rev_major: header["hardware_revision_major"],
+-            hardware_rev_minor: header["hardware_revision_minor"],
++            total_size: (header["data_size"] + (TOTAL_SIZE_OFFSET) as u64) as usize,
++            model_number: (header["model_number"]) as usize,
++            hardware_rev_major: (header["hardware_revision_major"]) as usize,
++            hardware_rev_minor: (header["hardware_revision_minor"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/trx.rs b/src/structures/trx.rs
+--- a/src/structures/trx.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/trx.rs	2026-12-17 14:01:25.665093526 +0000
+@@ -27,7 +27,7 @@
+         ("partition4_offset", "u32"),
+     ];
+ 
+-    let allowed_versions: Vec<usize> = vec![1, 2];
++    let allowed_versions: Vec<u64> = vec![1, 2];
+ 
+     // Size of the fixed-length portion of the header structure
+     let mut struct_size: usize = common::size(&trx_header_structure);
+@@ -40,27 +40,27 @@
+             && trx_header["partition3_offset"] <= trx_header["total_size"]
+         {
+             // Sanity check the reported total size
+-            if trx_header["total_size"] > struct_size {
++            if trx_header["total_size"] > (struct_size) as u64 {
+                 // Sanity check the reported version number
+                 if allowed_versions.contains(&trx_header["version"]) {
+                     let mut partitions: Vec<usize> = vec![];
+ 
+                     if trx_header["partition1_offset"] != 0 {
+-                        partitions.push(trx_header["partition1_offset"]);
++                        partitions.push(trx_header["partition1_offset"] as usize);
+                     }
+ 
+                     if trx_header["partition2_offset"] != 0 {
+-                        partitions.push(trx_header["partition2_offset"]);
++                        partitions.push(trx_header["partition2_offset"] as usize);
+                     }
+ 
+                     if trx_header["partition3_offset"] != 0 {
+-                        partitions.push(trx_header["partition3_offset"]);
++                        partitions.push(trx_header["partition3_offset"] as usize);
+                     }
+ 
+                     // Only TRXv2 has a fourth partition entry
+-                    if trx_header["version"] == TRX_VERSION_2 {
++                    if trx_header["version"] == (TRX_VERSION_2) as u64 {
+                         if trx_header["partition4_offset"] != 0 {
+-                            partitions.push(trx_header["partition4_offset"]);
++                            partitions.push(trx_header["partition4_offset"] as usize);
+                         }
+                     } else {
+                         // For TRXv1, this means the real structure size is 4 bytes shorter
+@@ -68,9 +68,9 @@
+                     }
+ 
+                     return Ok(TRXHeader {
+-                        version: trx_header["version"],
+-                        checksum: trx_header["crc32"],
+-                        total_size: trx_header["total_size"],
++                        version: (trx_header["version"]) as usize,
++                        checksum: (trx_header["crc32"]) as usize,
++                        total_size: (trx_header["total_size"]) as usize,
+                         header_size: struct_size,
+                         partitions: partitions.clone(),
+                     });
+diff -ruN a/src/structures/ubi.rs b/src/structures/ubi.rs
+--- a/src/structures/ubi.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/ubi.rs	2026-12-17 13:59:50.442143786 +0000
+@@ -59,16 +59,16 @@
+         // Make sure the padding fields are NULL
+         if sb_header["padding1"] == 0 && sb_header["padding2"] == 0 {
+             // Make sure the node type is SUPERBLOCK
+-            if sb_header["node_type"] == SUPERBLOCK_NODE_TYPE {
++            if sb_header["node_type"] == (SUPERBLOCK_NODE_TYPE) as u64 {
+                 // Make sure the group type is valid
+-                if sb_header["group_type"] <= MAX_GROUP_TYPE {
++                if sb_header["group_type"] <= (MAX_GROUP_TYPE) as u64 {
+                     // Validate the header CRC, which is calculated over the entire header except for the magic bytes and CRC field
+                     if let Some(crc_data) = ubi_data.get(CRC_START_OFFSET..sb_struct_size)
+-                        && ubi_crc(crc_data) == sb_header["header_crc"]
++                        && ubi_crc(crc_data) == (sb_header["header_crc"]) as usize
+                     {
+                         return Ok(UbiSuperBlockHeader {
+-                            leb_size: sb_header["leb_size"],
+-                            leb_count: sb_header["leb_count"],
++                            leb_size: (sb_header["leb_size"]) as usize,
++                            leb_count: (sb_header["leb_count"]) as usize,
+                         });
+                     }
+                 }
+@@ -110,17 +110,17 @@
+     // Parse the first half of the header
+     if let Ok(ubi_ec_header) = common::parse(ubi_data, &ubi_ec_structure, "big") {
+         // Offsets should be beyond the EC header
+-        if ubi_ec_header["data_offset"] >= ec_header_size
+-            && ubi_ec_header["volume_id_header_offset"] >= ec_header_size
++        if ubi_ec_header["data_offset"] >= (ec_header_size) as u64
++            && ubi_ec_header["volume_id_header_offset"] >= (ec_header_size) as u64
+         {
+             // Validate the header CRC
+             if let Some(crc_data) = ubi_data.get(0..crc_data_size)
+-                && ubi_crc(crc_data) == ubi_ec_header["header_crc"]
++                && ubi_crc(crc_data) == (ubi_ec_header["header_crc"]) as usize
+             {
+                 return Ok(UbiECHeader {
+-                    version: ubi_ec_header["version"],
+-                    data_offset: ubi_ec_header["data_offset"],
+-                    volume_id_offset: ubi_ec_header["volume_id_header_offset"],
++                    version: (ubi_ec_header["version"]) as usize,
++                    data_offset: (ubi_ec_header["data_offset"]) as usize,
++                    volume_id_offset: (ubi_ec_header["volume_id_header_offset"]) as usize,
+                 });
+             }
+         }
+@@ -168,7 +168,7 @@
+         {
+             // Validate the header CRC
+             if let Some(crc_data) = ubi_data.get(0..crc_data_size)
+-                && ubi_crc(crc_data) == ubi_vol_header["header_crc"]
++                && ubi_crc(crc_data) == (ubi_vol_header["header_crc"]) as usize
+             {
+                 return Ok(UbiVolumeHeader);
+             }
+diff -ruN a/src/structures/uefi.rs b/src/structures/uefi.rs
+--- a/src/structures/uefi.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/uefi.rs	2026-12-17 14:00:58.573438203 +0000
+@@ -11,7 +11,7 @@
+ /// Parse a UEFI volume header
+ pub fn parse_uefi_volume_header(uefi_data: &[u8]) -> Result<UEFIVolumeHeader, StructureError> {
+     // The revision field must be 1 or 2
+-    let valid_revisions: Vec<usize> = vec![1, 2];
++    let valid_revisions: Vec<u64> = vec![1, 2];
+ 
+     let uefi_pi_header_structure = vec![
+         ("volume_size", "u64"),
+@@ -34,9 +34,9 @@
+                 if valid_revisions.contains(&uefi_volume_header["revision"]) {
+                     return Ok(UEFIVolumeHeader {
+                         // TODO: Validate UEFI header CRC
+-                        header_crc: uefi_volume_header["header_crc"],
+-                        header_size: uefi_volume_header["header_size"],
+-                        volume_size: uefi_volume_header["volume_size"],
++                        header_crc: (uefi_volume_header["header_crc"]) as usize,
++                        header_size: (uefi_volume_header["header_size"]) as usize,
++                        volume_size: (uefi_volume_header["volume_size"]) as usize,
+                     });
+                 }
+             }
+@@ -68,8 +68,8 @@
+         // Sanity check on header and total size fields
+         if capsule_header["header_size"] < capsule_header["total_size"] {
+             return Ok(UEFICapsuleHeader {
+-                total_size: capsule_header["total_size"],
+-                header_size: capsule_header["header_size"],
++                total_size: (capsule_header["total_size"]) as usize,
++                header_size: (capsule_header["header_size"]) as usize,
+             });
+         }
+     }
+diff -ruN a/src/structures/uimage.rs b/src/structures/uimage.rs
+--- a/src/structures/uimage.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/uimage.rs	2026-12-17 13:59:50.442242196 +0000
+@@ -169,18 +169,18 @@
+                 return Ok(UImageHeader {
+                     header_size: UIMAGE_HEADER_SIZE,
+                     name: get_cstring(&uimage_data[UIMAGE_NAME_OFFSET..]),
+-                    data_size: uimage_header["data_size"],
+-                    data_checksum: uimage_header["data_crc"],
+-                    timestamp: uimage_header["creation_timestamp"],
+-                    load_address: uimage_header["load_address"],
+-                    entry_point_address: uimage_header["entry_point_address"],
++                    data_size: (uimage_header["data_size"]) as usize,
++                    data_checksum: (uimage_header["data_crc"]) as usize,
++                    timestamp: (uimage_header["creation_timestamp"]) as usize,
++                    load_address: (uimage_header["load_address"]) as usize,
++                    entry_point_address: (uimage_header["entry_point_address"]) as usize,
+                     compression_type: valid_compression_types[&uimage_header["compression_type"]]
+                         .to_string(),
+                     cpu_type: valid_cpu_types[&uimage_header["cpu_type"]].to_string(),
+                     os_type: valid_os_types[&uimage_header["os_type"]].to_string(),
+                     image_type: valid_image_types[&uimage_header["image_type"]].to_string(),
+                     header_crc_valid: calculate_uimage_header_checksum(crc_data)
+-                        == uimage_header["header_crc"],
++                        == (uimage_header["header_crc"]) as usize,
+                 });
+             }
+         }
+diff -ruN a/src/structures/vxworks.rs b/src/structures/vxworks.rs
+--- a/src/structures/vxworks.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/vxworks.rs	2026-12-17 14:00:58.574159655 +0000
+@@ -25,7 +25,7 @@
+     ];
+ 
+     // There may be more types; these are the only ones I've found in the wild
+-    let allowed_symbol_types: HashMap<usize, String> = HashMap::from([
++    let allowed_symbol_types: HashMap<u64, String> = HashMap::from([
+         (0x500, "function".to_string()),
+         (0x700, "initialized data".to_string()),
+         (0x900, "uninitialized data".to_string()),
+@@ -42,8 +42,8 @@
+         {
+             return Ok(VxWorksSymbolTableEntry {
+                 size: symtab_structure_size,
+-                name: symbol_entry["name_ptr"],
+-                value: symbol_entry["value_ptr"],
++                name: (symbol_entry["name_ptr"]) as usize,
++                value: (symbol_entry["value_ptr"]) as usize,
+                 symtype: allowed_symbol_types[&symbol_entry["type"]].clone(),
+             });
+         }
+diff -ruN a/src/structures/wince.rs b/src/structures/wince.rs
+--- a/src/structures/wince.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/wince.rs	2026-12-17 13:59:50.442337059 +0000
+@@ -20,8 +20,8 @@
+     // Parse the WinCE header
+     if let Ok(wince_header) = common::parse(wince_data, &wince_header_structure, "little") {
+         return Ok(WinCEHeader {
+-            base_address: wince_header["image_start"],
+-            image_size: wince_header["image_size"],
++            base_address: (wince_header["image_start"]) as usize,
++            image_size: (wince_header["image_size"]) as usize,
+             header_size: common::size(&wince_header_structure),
+         });
+     }
+@@ -43,8 +43,8 @@
+ 
+     if let Ok(block_header) = common::parse(block_data, &wince_block_structure, "little") {
+         return Ok(WinCEBlock {
+-            address: block_header["address"],
+-            data_size: block_header["size"],
++            address: (block_header["address"]) as usize,
++            data_size: (block_header["size"]) as usize,
+             header_size: common::size(&wince_block_structure),
+         });
+     }
+diff -ruN a/src/structures/yaffs.rs b/src/structures/yaffs.rs
+--- a/src/structures/yaffs.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/yaffs.rs	2026-12-17 14:00:58.573512818 +0000
+@@ -23,17 +23,17 @@
+     ];
+ 
+     // Allowed object types
+-    let allowed_types: Vec<usize> = vec![0, 1, 2, 3, 4, 5];
++    let allowed_types: Vec<u64> = vec![0, 1, 2, 3, 4, 5];
+ 
+     // Parse the object header
+     if let Ok(obj_header) = common::parse(header_data, &yaffs_object_structure, endianness) {
+         // Validate that the header looks sane
+         if allowed_types.contains(&obj_header["type"])
+             && (obj_header["parent_id"] > 0)
+-            && (obj_header["name_checksum"] == UNUSED)
++            && (obj_header["name_checksum"] == (UNUSED) as u64)
+         {
+             return Ok(YAFFSObject {
+-                obj_type: obj_header["type"],
++                obj_type: (obj_header["type"]) as usize,
+             });
+         }
+     }
+@@ -66,7 +66,7 @@
+ 
+     if let Ok(file_info) = common::parse(header_data, &yaffs_file_info, endianness) {
+         return Ok(YAFFSFileHeader {
+-            file_size: file_info["file_size"],
++            file_size: (file_info["file_size"]) as usize,
+         });
+     }
+ 
+diff -ruN a/src/structures/zip.rs b/src/structures/zip.rs
+--- a/src/structures/zip.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/zip.rs	2026-12-17 14:01:25.665163064 +0000
+@@ -15,7 +15,7 @@
+     const UNUSED_FLAGS_MASK: usize = 0b11010111_10000000;
+ 
+     // Encrypted compression type
+-    const COMPRESSION_ENCRYPTED: usize = 99;
++    const COMPRESSION_ENCRYPTED: u64 = 99;
+ 
+     let zip_local_file_structure = vec![
+         ("magic", "u32"),
+@@ -31,7 +31,7 @@
+         ("extra_field_len", "u16"),
+     ];
+ 
+-    let allowed_compression_methods: Vec<usize> = vec![
++    let allowed_compression_methods: Vec<u64> = vec![
+         0,
+         1,
+         2,
+@@ -64,18 +64,18 @@
+     if let Ok(zip_local_file_header) = common::parse(zip_data, &zip_local_file_structure, "little")
+     {
+         // Unused/reserved flag bits should be 0
+-        if (zip_local_file_header["flags"] & UNUSED_FLAGS_MASK) == 0 {
++        if (zip_local_file_header["flags"] & (UNUSED_FLAGS_MASK) as u64) == 0 {
+             // Specified compression method should be one of the defined ZIP compression methods
+             if allowed_compression_methods.contains(&zip_local_file_header["compression"]) {
+-                result.version_major = zip_local_file_header["version"] / 10;
+-                result.version_minor = zip_local_file_header["version"] % 10;
++                result.version_major = (zip_local_file_header["version"] / 10) as usize;
++                result.version_minor = (zip_local_file_header["version"] % 10) as usize;
+                 result.header_size = common::size(&zip_local_file_structure)
+-                    + zip_local_file_header["file_name_len"]
+-                    + zip_local_file_header["extra_field_len"];
++                    + (zip_local_file_header["file_name_len"]) as usize
++                    + (zip_local_file_header["extra_field_len"]) as usize;
+                 result.data_size = if zip_local_file_header["compressed_size"] > 0 {
+-                    zip_local_file_header["compressed_size"]
++                    (zip_local_file_header["compressed_size"]) as usize
+                 } else {
+-                    zip_local_file_header["uncompressed_size"]
++                    (zip_local_file_header["uncompressed_size"]) as usize
+                 };
+                 result.total_size = result.header_size + result.data_size;
+                 return Ok(result);
+@@ -115,11 +115,11 @@
+         {
+             // An optional comment may follow the EOCD header; include the comment length in the offset of the ZIP EOF offset
+             let zip_eof: usize =
+-                common::size(&zip_eocd_structure) + zip_eocd_header["comment_length"];
++                common::size(&zip_eocd_structure) + (zip_eocd_header["comment_length"]) as usize;
+ 
+             return Ok(ZipEOCDHeader {
+                 size: zip_eof,
+-                file_count: zip_eocd_header["central_directory_total_entries"],
++                file_count: (zip_eocd_header["central_directory_total_entries"]) as usize,
+             });
+         }
+     }
+diff -ruN a/src/structures/zstd.rs b/src/structures/zstd.rs
+--- a/src/structures/zstd.rs	2026-12-17 13:49:13.599965187 +0000
++++ b/src/structures/zstd.rs	2026-12-17 14:00:58.575186360 +0000
+@@ -30,23 +30,23 @@
+     // Parse the ZSTD header
+     if let Ok(zstd_header) = common::parse(zstd_data, &zstd_header_structure, "little") {
+         // Unused bits should be unused
+-        if (zstd_header["frame_header_descriptor"] & FRAME_UNUSED_BITS_MASK) == 0 {
++        if (zstd_header["frame_header_descriptor"] & (FRAME_UNUSED_BITS_MASK) as u64) == 0 {
+             // Indicates if a dictionary ID field is present, and if so, how big it is
+             zstd_info.dictionary_id_flag =
+-                zstd_header["frame_header_descriptor"] & DICTIONARY_ID_MASK;
++                (zstd_header["frame_header_descriptor"] & (DICTIONARY_ID_MASK) as u64) as usize;
+ 
+             // Indicates if there is a 4-byte checksum present at the end of the compressed block stream
+             zstd_info.content_checksum_present =
+-                (zstd_header["frame_header_descriptor"] & CONTENT_CHECKSUM_MASK) != 0;
++                (zstd_header["frame_header_descriptor"] & (CONTENT_CHECKSUM_MASK) as u64) != 0;
+ 
+             // If this flag is set, then the window descriptor byte is not present
+             zstd_info.single_segment_flag =
+-                (zstd_header["frame_header_descriptor"] & SINGLE_SEGMENT_MASK) != 0;
++                (zstd_header["frame_header_descriptor"] & (SINGLE_SEGMENT_MASK) as u64) != 0;
+ 
+             // Indicates if the frame content field is present, and if so, how big it is
+-            zstd_info.frame_content_flag = (zstd_header["frame_header_descriptor"]
+-                & FRAME_CONTENT_MASK)
+-                >> FRAME_CONTENT_SHIFT;
++            zstd_info.frame_content_flag = ((zstd_header["frame_header_descriptor"]
++                & (FRAME_CONTENT_MASK) as u64)
++                >> FRAME_CONTENT_SHIFT) as usize;
+ 
+             return Ok(zstd_info);
+         }
+@@ -85,11 +85,11 @@
+     // Parse the block header
+     if let Ok(block_header) = common::parse(block_data, &zstd_block_header_structure, "little") {
+         // Interpret the bit fields of the block header, which indicate the type of block, the size of the block, and if this is the last block
+-        block_info.last_block = (block_header["info_bits"] & ZSTD_LAST_BLOCK_MASK) != 0;
++        block_info.last_block = (block_header["info_bits"] & (ZSTD_LAST_BLOCK_MASK) as u64) != 0;
+         block_info.block_type =
+-            (block_header["info_bits"] & ZSTD_BLOCK_TYPE_MASK) >> ZSTD_BLOCK_TYPE_SHIFT;
++            ((block_header["info_bits"] & (ZSTD_BLOCK_TYPE_MASK) as u64) >> ZSTD_BLOCK_TYPE_SHIFT) as usize;
+         block_info.block_size =
+-            (block_header["info_bits"] & ZSTD_BLOCK_SIZE_MASK) >> ZSTD_BLOCK_SIZE_SHIFT;
++            ((block_header["info_bits"] & (ZSTD_BLOCK_SIZE_MASK) as u64) >> ZSTD_BLOCK_SIZE_SHIFT) as usize;
+ 
+         /*
+          * An RLE block consists of a single byte of raw block data, which when decompressed must be repeased block_size times.

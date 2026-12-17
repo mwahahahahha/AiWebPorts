@@ -1,0 +1,41 @@
+7z.bin                           scan=PASS json=PASS extract=PASS
+arcadyan.bin                     scan=PASS json=PASS extract=PASS
+arj.bin                          scan=PASS json=PASS extract=PASS
+bmp.bin                          scan=PASS json=PASS extract=PASS
+bzip2.bin                        scan=PASS json=PASS extract=PASS
+cramfs.bin                       scan=PASS json=PASS extract=PASS
+csman.bin                        scan=PASS json=PASS extract=PASS
+csman_decompression_bomb.bin     scan=PASS json=PASS extract=PASS
+gzip.bin                         scan=PASS json=PASS extract=PASS
+jpeg.bin                         scan=PASS json=PASS extract=PASS
+matter_ota.bin                   scan=PASS json=PASS extract=PASS
+mbr.bin                          scan=PASS json=PASS extract=PASS
+pdf.bin                          scan=PASS json=PASS extract=PASS
+png_malformed.bin                scan=PASS json=PASS extract=PASS
+qcow.bin                         scan=PASS json=PASS extract=PASS
+riff.bin                         scan=PASS json=PASS extract=PASS
+romfs.bin                        scan=PASS json=PASS extract=PASS
+squashfs.bin                     scan=PASS json=PASS extract=PASS
+squashfs_v2.bin                  scan=PASS json=PASS extract=PASS
+yaffs2.bin                       scan=PASS json=PASS extract=PASS
+zip.bin                          scan=PASS json=PASS extract=PASS
+zip_truncated.bin                scan=PASS json=PASS extract=PASS
+
+Part 1 summary: 22 inputs, 22 full pass, 0 partial (external extractors absent), 0 fail
+
+Part 2: feature parity checks
+  PASS  -L signature list matches native — 111 signature rows, exit 0
+  PASS  Entropy JSON matches native (-E -l) — 2048 blocks
+  PASS  Entropy PNG matches native (-E -p) — 6325 B, byte-identical to native
+  PASS  scan -a (search all signatures) — matter/OTA signature found=true
+  PASS  scan -y gzip,romfs (include filter) — gzip=true romfs=true bzip2-excluded=true
+  PASS  scan -x gzip,bzip2 (exclude filter) — romfs=true gzip-excluded=true bzip2-excluded=true
+  PASS  scan -v (verbose)
+  PASS  scan -q (quiet) matches native — stdout native="" wasm="" log-match=true
+  PASS  carve -c -d out matches native — 8 files (7 carved .raw); files identical
+  PASS  recursive extract -e -M on demo-firmware.bin matches native — 4 output files; tree identical; substantive log identical; wasm scanned 4 files vs native 2 (single-thread wasm drains all results)
+  PASS  extract -e -d my-folder (custom folder) matches native — tree identical, quiet stdout empty
+
+Part 2 summary: 11 checks, 11 pass, 0 fail
+
+Overall: PASS

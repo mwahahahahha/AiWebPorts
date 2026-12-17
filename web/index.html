@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binwalk — Firmware Analysis in Your Browser</title>
+  <meta name="description" content="Binwalk v3.1.1 firmware analysis toolkit, compiled from Rust to WebAssembly and running fully in your browser. Find signatures, extract files, carve data and graph entropy locally.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="drag-overlay" class="drag-overlay" hidden>
+    <div class="drag-box">
+      <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>Drop a file to analyze</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="favicon.svg" alt="Binwalk logo">
+        <div class="brand-text">
+          <div class="brand-title">binwalk <span class="badge badge-version">v3.1.1</span> <span class="badge badge-wasm">WebAssembly</span></div>
+          <div class="brand-sub">Firmware analysis toolkit · browser port</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="engine-status" class="status-pill status-loading" title="Wasm engine status">
+          <span class="dot"></span><span id="engine-status-text">Loading engine…</span>
+        </span>
+        <button id="btn-signatures" class="btn btn-ghost" type="button">Signatures</button>
+        <button id="btn-about" class="btn btn-ghost" type="button">About</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Analysis controls">
+        <div class="sidebar-scroll" id="sidebar-scroll">
+        <section class="panel">
+          <div class="panel-head"><h2>Target file</h2></div>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose a file or drop one here">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="dz-main">Drop a file here</div>
+            <div class="dz-sub">or <span class="link">browse your device</span> · max 128 MiB</div>
+          </div>
+          <input id="file-input" type="file" hidden>
+          <div id="file-card" class="file-card" hidden>
+            <div class="file-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="file-meta">
+              <div id="file-name" class="file-name"></div>
+              <div id="file-size" class="file-sub"></div>
+              <div id="file-hash" class="file-hash"></div>
+            </div>
+            <button id="file-remove" class="icon-btn" type="button" title="Remove file" aria-label="Remove file">×</button>
+          </div>
+          <div class="samples-head"><span>Or try a sample</span></div>
+          <div id="sample-list" class="sample-list"></div>
+          <button id="sample-more" class="sample-more" type="button"></button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Mode</h2></div>
+          <div class="segmented" role="tablist" aria-label="Analysis mode">
+            <button type="button" class="seg-btn is-active" data-mode="scan" id="mode-scan" role="tab" aria-selected="true">Signature scan</button>
+            <button type="button" class="seg-btn" data-mode="entropy" id="mode-entropy" role="tab" aria-selected="false">Entropy graph</button>
+          </div>
+          <div id="scan-options" class="options">
+            <label class="option">
+              <input type="checkbox" id="opt-extract" checked>
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Extract files <code>-e</code></span><span class="option-desc">Run built-in extractors on recognised signatures.</span></span>
+            </label>
+            <label class="option option-nested" id="recursive-option">
+              <input type="checkbox" id="opt-recursive" checked>
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Recursive scan <code>-M</code></span><span class="option-desc">Scan extracted files again for nested content.</span></span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="opt-carve">
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Carve data <code>-c</code></span><span class="option-desc">Write signature blocks and unknown ranges to <code>.raw</code> files.</span></span>
+            </label>
+          </div>
+          <div id="entropy-options" class="options" hidden>
+            <p class="hint">Mirrors <code>binwalk -E -p entropy.png</code>: splits the file into roughly 2,048 fixed-size blocks, measures Shannon entropy, draws the graph and writes a 1024×512 PNG. Scan and extraction options do not apply in this mode.</p>
+          </div>
+        </section>
+
+        <details class="panel panel-details" id="filters-panel">
+          <summary><span>Signature filters</span><span id="filter-badge" class="summary-badge" hidden></span></summary>
+          <div class="details-body">
+            <div class="filter-block">
+              <div class="filter-head">
+                <span class="filter-label">Only include <code>-y</code></span>
+                <button id="include-add" class="btn btn-small" type="button">Choose…</button>
+              </div>
+              <div id="include-chips" class="chips"><span class="chips-empty">All signatures are searched.</span></div>
+            </div>
+            <div class="filter-block">
+              <div class="filter-head">
+                <span class="filter-label">Exclude <code>-x</code></span>
+                <button id="exclude-add" class="btn btn-small" type="button">Choose…</button>
+              </div>
+              <div id="exclude-chips" class="chips"><span class="chips-empty">Nothing is excluded.</span></div>
+            </div>
+            <p class="hint">Include and exclude cannot be combined, the same rule as the CLI.</p>
+          </div>
+        </details>
+
+        <details class="panel panel-details" id="advanced-panel">
+          <summary><span>Advanced</span></summary>
+          <div class="details-body">
+            <label class="option">
+              <input type="checkbox" id="opt-search-all">
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Search every offset <code>-a</code></span><span class="option-desc">Do not skip ahead after a match. Slower; finds signatures inside compressed data.</span></span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="opt-verbose">
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Show all recursive results <code>-v</code></span><span class="option-desc">Include files with no findings in the raw output.</span></span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="opt-quiet">
+              <span class="option-box"></span>
+              <span class="option-text"><span class="option-title">Quiet raw output <code>-q</code></span><span class="option-desc">Suppress stdout. Structured results still appear here.</span></span>
+            </label>
+            <label class="field-label" for="opt-outdir">Extraction folder <code>-d</code></label>
+            <input class="text-input" id="opt-outdir" type="text" value="extractions" spellcheck="false" autocomplete="off" maxlength="60">
+          </div>
+        </details>
+        </div>
+
+        <div class="run-area">
+          <div class="cmd-preview" title="Equivalent binwalk command">
+            <span class="cmd-prompt">$</span><code id="cmd-preview">binwalk</code>
+          </div>
+          <div class="run-row">
+            <button id="run-btn" class="btn btn-primary btn-run" type="button" disabled>Run analysis</button>
+            <button id="cancel-btn" class="btn btn-danger" type="button" hidden>Cancel</button>
+          </div>
+          <div id="run-note" class="run-note">Pick a file or sample to start.</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="empty-state" class="empty-state">
+          <div class="hero">
+            <div class="hero-badge"><img src="favicon.svg" alt=""></div>
+            <h1>Firmware analysis, right in your browser</h1>
+            <p class="hero-lead">Binwalk v3.1.1, the real Rust engine compiled to WebAssembly. Find file signatures, unpack archives and filesystems, carve raw data, and graph entropy. Nothing is uploaded.</p>
+            <div class="hero-grid">
+              <div class="hero-card">
+                <div class="hero-card-icon">◆</div>
+                <div class="hero-card-title">111 signatures</div>
+                <div class="hero-card-text">gzip, bzip2, RomFS, SquashFS, ZIP, JPEG, PNG, PDF, MBR, QCOW, Android sparse, device trees and many more.</div>
+              </div>
+              <div class="hero-card">
+                <div class="hero-card-icon">▣</div>
+                <div class="hero-card-title">40 built-in extractors</div>
+                <div class="hero-card-text">40 of the 72 extractable signatures unpack directly in your browser. The rest need external CLI tools and are marked as unavailable.</div>
+              </div>
+              <div class="hero-card">
+                <div class="hero-card-icon">◈</div>
+                <div class="hero-card-title">100% local</div>
+                <div class="hero-card-text">The page is static. Files stay in this browser tab and are never sent to a server.</div>
+              </div>
+            </div>
+            <ol class="hero-steps">
+              <li>Choose a file, or load the <strong>Demo firmware</strong> sample.</li>
+              <li>Press <strong>Run analysis</strong>. Extraction and recursive scan are on by default.</li>
+              <li>Explore signatures, extracted files and raw output. Export everything as a ZIP.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="running-state" class="running-state" hidden>
+          <div class="run-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="run-card-text">
+              <div class="run-title">Analyzing <span id="run-file"></span></div>
+              <div class="run-sub" id="run-mode-label"></div>
+            </div>
+            <div class="run-timer" id="run-timer">0.0 s</div>
+          </div>
+          <p class="run-hint">The engine runs single-threaded in the browser. Large files or deep recursive extraction can take a while.</p>
+        </section>
+
+        <section id="error-state" class="error-state" hidden>
+          <div class="error-card">
+            <div class="error-title">Analysis failed</div>
+            <div class="error-text" id="error-text"></div>
+            <pre class="terminal" id="error-detail" hidden></pre>
+          </div>
+        </section>
+
+        <section id="results" class="results" hidden>
+          <header class="result-header">
+            <div class="result-title">
+              <h1 id="result-file"></h1>
+              <div id="result-meta" class="result-meta"></div>
+            </div>
+            <div class="result-actions">
+              <button id="btn-copy-cmd" class="btn btn-ghost" type="button">Copy command</button>
+              <button id="btn-download-zip" class="btn btn-secondary" type="button">Download bundle (.zip)</button>
+            </div>
+          </header>
+          <div id="result-stats" class="stats"></div>
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <div class="tab-panels" id="tab-panels">
+            <div class="tab-panel" id="panel-signatures" data-panel="signatures" hidden>
+              <div class="panel-toolbar">
+                <input id="sig-filter" class="text-input" type="search" placeholder="Filter results by name, description or offset…" aria-label="Filter signature results">
+                <span id="sig-count-label" class="muted"></span>
+              </div>
+              <div id="sig-table-wrap" class="table-wrap"></div>
+            </div>
+            <div class="tab-panel" id="panel-extracted" data-panel="extracted" hidden>
+              <div class="panel-toolbar">
+                <span id="extract-summary" class="muted"></span>
+                <div class="toolbar-actions">
+                  <button id="btn-extract-zip" class="btn btn-small" type="button">Download .zip</button>
+                </div>
+              </div>
+              <div id="extract-tree" class="extract-tree"></div>
+            </div>
+            <div class="tab-panel" id="panel-entropy" data-panel="entropy" hidden>
+              <div id="entropy-empty" class="tab-empty" hidden></div>
+              <div id="entropy-view" hidden>
+                <div id="entropy-stats" class="stats"></div>
+                <div class="chart-card">
+                  <div class="chart-head">
+                    <div>
+                      <div class="chart-title">Entropy graph</div>
+                      <div class="chart-sub">Shannon entropy, 0–8 bits per byte, by file offset. Hover the graph for details.</div>
+                    </div>
+                    <div class="chart-actions">
+                      <button id="btn-entropy-png" class="btn btn-small" type="button">Download PNG</button>
+                      <button id="btn-entropy-json" class="btn btn-small" type="button">Download JSON</button>
+                    </div>
+                  </div>
+                  <div class="chart-wrap" id="chart-wrap">
+                    <canvas id="entropy-canvas"></canvas>
+                    <div id="entropy-tooltip" class="chart-tooltip" hidden></div>
+                  </div>
+                </div>
+                <details class="png-details">
+                  <summary>PNG written by <code>binwalk -p</code> (Rust renderer, 1024×512)</summary>
+                  <img id="entropy-png-preview" alt="Entropy graph PNG generated by binwalk">
+                </details>
+              </div>
+            </div>
+            <div class="tab-panel" id="panel-raw" data-panel="raw" hidden>
+              <div class="panel-toolbar">
+                <span class="muted" id="raw-meta"></span>
+                <div class="toolbar-actions">
+                  <button id="btn-copy-raw" class="btn btn-small" type="button">Copy output</button>
+                </div>
+              </div>
+              <div id="raw-output" class="terminal"></div>
+            </div>
+            <div class="tab-panel" id="panel-json" data-panel="json" hidden>
+              <div class="panel-toolbar">
+                <span class="muted" id="json-meta"></span>
+                <div class="toolbar-actions">
+                  <button id="btn-copy-json" class="btn btn-small" type="button">Copy JSON</button>
+                  <button id="btn-download-json" class="btn btn-small" type="button">Download JSON</button>
+                </div>
+              </div>
+              <pre id="json-output" class="code-view"></pre>
+            </div>
+          </div>
+        </section>
+
+        <footer class="content-footer">
+          Runs locally in your browser. Files are never uploaded. binwalk v3.1.1 (MIT) · Rust → wasm32-wasip1 · pure-JS WASI runtime.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- Signature browser -->
+  <div id="modal-signatures" class="modal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="sig-modal-title">Supported signatures</h2>
+          <div class="modal-sub" id="sig-modal-sub">Loading…</div>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="modal-signatures" aria-label="Close">×</button>
+      </div>
+      <div class="modal-toolbar">
+        <input id="sig-browser-filter" class="text-input" type="search" placeholder="Search signatures…" aria-label="Search signatures">
+        <span class="muted" id="sig-browser-count"></span>
+      </div>
+      <div class="modal-body">
+        <div id="sig-browser-table" class="table-wrap"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted">From <code>binwalk -L</code>, run live in the browser engine.</span>
+        <button class="btn btn-secondary" type="button" data-close="modal-signatures">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature picker (include / exclude) -->
+  <div id="modal-picker" class="modal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="picker-title">Choose signatures</h2>
+          <div class="modal-sub" id="picker-sub"></div>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="modal-picker" aria-label="Close">×</button>
+      </div>
+      <div class="modal-toolbar">
+        <input id="picker-filter" class="text-input" type="search" placeholder="Search by name or description…" aria-label="Search signatures">
+        <div class="picker-quick">
+          <button id="picker-clear" class="btn btn-small" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="picker-list" class="picker-list"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted" id="picker-count"></span>
+        <div class="modal-foot-actions">
+          <button class="btn btn-ghost" type="button" data-close="modal-picker">Cancel</button>
+          <button id="picker-apply" class="btn btn-primary" type="button">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div id="modal-about" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="about-title">About this port</h2>
+          <div class="modal-sub">binwalk v3.1.1 in WebAssembly</div>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="modal-about" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body about-body">
+        <p><strong>Binwalk</strong> is a fast firmware analysis tool by ReFirmLabs for finding file signatures, extracting embedded archives and filesystems, carving data and graphing entropy. This page runs the original Rust source compiled to <code>wasm32-wasip1</code> inside a pure-JavaScript WASI runtime, directly in your browser.</p>
+        <h3>What is preserved</h3>
+        <ul>
+          <li>All 111 signatures and 251 magic patterns from the original engine.</li>
+          <li>Built-in extractors and recursive (<code>-M</code>) analysis, carving (<code>-c</code>), include/exclude filters (<code>-y</code>/<code>-x</code>), search-all (<code>-a</code>), logging (<code>-l</code>) and entropy analysis with PNG output (<code>-E -p</code>).</li>
+          <li>Exact output text, JSON log format and exit codes, checked against the native build on the upstream test inputs.</li>
+        </ul>
+        <h3>Browser differences</h3>
+        <ul>
+          <li>Single-threaded: the worker pool is limited to one thread. <code>-t</code> is not exposed.</li>
+          <li>40 of the 72 extractable signatures use built-in extractors that work here. The remaining ones need external command-line tools (for example <code>7zz</code> or <code>sasquatch</code>) and are marked as unavailable.</li>
+          <li>Extracted files live in an in-memory filesystem. Files can be downloaded individually or as a ZIP bundle.</li>
+          <li>Symbolic links are stored as copies, and Android sparse images are capped at 16 MiB on 32-bit Wasm.</li>
+          <li>Input files are limited to 128 MiB and everything (input plus extractions) must fit in browser memory.</li>
+        </ul>
+        <h3>Credits and license</h3>
+        <ul>
+          <li>binwalk © 2024 devttys0 / ReFirmLabs, MIT license. <a href="https://github.com/ReFirmLabs/binwalk" target="_blank" rel="noopener">github.com/ReFirmLabs/binwalk</a></li>
+          <li>WASI runtime: <code>@bjorn3/browser_wasi_shim</code> (MIT / Apache-2.0).</li>
+          <li>Port source and documentation live in the <code>binwalk</code> branch of <a href="https://github.com/mwahahahahha/AiWebPorts" target="_blank" rel="noopener">AiWebPorts</a>.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <span class="muted">Compiled from the original Rust source with wasi-sdk.</span>
+        <button class="btn btn-secondary" type="button" data-close="modal-about">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extracted file preview -->
+  <div id="modal-preview" class="modal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="preview-title">Preview</h2>
+          <div class="modal-sub" id="preview-sub"></div>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="modal-preview" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="preview-body"></div>
+      <div class="modal-foot">
+        <span class="muted" id="preview-note"></span>
+        <div class="modal-foot-actions">
+          <button class="btn btn-primary" id="preview-download" type="button">Download file</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
