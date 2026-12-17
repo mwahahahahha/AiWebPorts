@@ -1,0 +1,16 @@
+{
+  "name": "jadx-web-port-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright regression tests for the JADX CheerpJ web port (Jadx branch).",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "ui-actions": "node ui-actions.mjs",
+    "save-project": "node save-project.mjs",
+    "real-apk": "node real-apk.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

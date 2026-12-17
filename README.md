@@ -6,7 +6,7 @@ The port runs the **original JADX Swing GUI** in a modern browser with CheerpJ 5
 
 On the [AiWebPorts](https://github.com/mwahahahahha/AiWebPorts) main site the app appears under **Start → GitHub Apps → JADX**. The main site's service worker proxies `webapps/jadx/*` from this branch (`Jadx/web`) and forwards HTTP Range requests for the JAR.
 
-![JADX web port with a decompiled class](docs/screenshots/sample-decompiled.png)
+![JADX web port with a decompiled class](docs/screenshots/sample-decompiled.webp)
 
 ## Quick start (local)
 
