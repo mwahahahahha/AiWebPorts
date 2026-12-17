@@ -59,7 +59,7 @@ export const APPS = {
   },
   powerpoint: {
     name: 'PowerPoint', icon: ic('applications-powerpoint'), w: 1080, h: 720, minW: 760, minH: 500,
-    category: 'Productivity', desc: 'Slideshow presentations', keywords: 'slides presentation pptx microsoft powerpoint',
+    category: 'Productivity', desc: 'Slideshow presentations', keywords: 'pptx microsoft powerpoint',
   },
   outlook: {
     name: 'Outlook', icon: ic('applications-outlook'), w: 1100, h: 720, minW: 780, minH: 500,
@@ -158,7 +158,7 @@ export const APPS = {
     category: 'GitHub Apps', desc: 'Network protocol analyzer', keywords: 'wireshark network packet capture pcap analyzer protocol sniffer dissector display filter github branch',
   },
   jadx: {
-    name: 'JADX', icon: 'assets/icons/app-jadx.png', w: 1180, h: 740, minW: 780, minH: 520,
+    name: 'JADX', icon: 'assets/icons/app-jadx.webp', w: 1180, h: 740, minW: 780, minH: 520,
     category: 'GitHub Apps', desc: 'Dex to Java decompiler in the browser', keywords: 'jadx dex apk java decompiler android reverse engineering smali github branch cheerpj',
   },
 };
@@ -200,7 +200,7 @@ export const NEWS = [
 export const STORE_APPS = [
   { id: 'whatsapp', name: 'WhatsApp', category: 'Social', rating: 4.4, price: 'Free', bg: 'linear-gradient(135deg,#25d366,#0c8a45)', glyph: 'W', desc: 'Simple, reliable, private messaging' },
   { id: 'spotify', name: 'Spotify', category: 'Music', rating: 4.5, price: 'Free', bg: 'linear-gradient(135deg,#1ed760,#0b6b2f)', glyph: 'S', desc: 'Music for everyone' },
-  { id: 'netflix', name: 'Netflix', category: 'Entertainment', rating: 4.6, price: 'Free', bg: 'linear-gradient(135deg,#2b0b0b,#b20710)', glyph: 'N', desc: 'Watch TV shows and movies' },
+  { id: 'netflix', name: 'Netflix', category: 'Entertainment', rating: 4.6, price: 'Free', bg: 'linear-gradient(135deg,#2b0b0b,#b20710)', glyph: 'N', desc: 'TV shows and movies' },
   { id: 'discord', name: 'Discord', category: 'Social', rating: 4.5, price: 'Free', bg: 'linear-gradient(135deg,#7b8cff,#5865f2)', glyph: 'D', desc: 'Group chat that is all fun and games' },
   { id: 'vlc', name: 'VLC Media Player', category: 'Multimedia', rating: 4.6, price: 'Free', bg: 'linear-gradient(135deg,#ff8f1f,#c94c00)', glyph: '▶', desc: 'Play any media file' },
   { id: 'notion', name: 'Notion', category: 'Productivity', rating: 4.4, price: 'Free', bg: 'linear-gradient(135deg,#f7f7f5,#d8d8d2)', glyph: 'N', desc: 'Notes, docs, wikis and projects' },
