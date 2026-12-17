@@ -226,3 +226,4 @@ export const mountMindustry = ctx => mountBranchApp(ctx, 'mindustry');
 export const mountFrida = ctx => mountBranchApp(ctx, 'frida');
 export const mountBinwalk = ctx => mountBranchApp(ctx, 'binwalk');
 export const mountWireshark = ctx => mountBranchApp(ctx, 'wireshark');
+export const mountIlspy = ctx => mountBranchApp(ctx, 'ilspy');

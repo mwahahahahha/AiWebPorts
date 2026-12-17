@@ -9,6 +9,7 @@ const CACHE_KEY = 'cacheEnabled';
 
 // Apps whose static build is complete in their GitHub branch.
 const PROXY_APPS = {
+  ilspy: { branch: 'ILSpy', root: 'site' },
   wireshark: { branch: 'Wireshark', root: 'web' },
   retdec: { branch: 'RetDec', root: 'web' },
   angr: { branch: 'angr', root: 'web' },

@@ -60,6 +60,12 @@ export const FALLBACK_BRANCH_APPS = [
     description: 'JADX — Dex to Java decompiler. Original JADX Swing GUI on CheerpJ 5.0 (browser JVM): open APK, DEX, JAR, AAB, XAPK and Smali files, browse decompiled code and export sources as ZIP.',
     license: 'Apache-2.0', sizeHint: '~66 MB + CheerpJ 5.0 runtime',
   },
+  {
+    id: 'ilspy', name: 'ILSpy', branch: 'ILSpy', repoPath: 'site', entry: 'index.html', source: 'github',
+    branchUrl: `https://github.com/${REPO}/tree/ILSpy`,
+    description: 'ILSpy 11.3 .NET assembly browser and decompiler. Real ICSharpCode.Decompiler engine compiled to WebAssembly. Open .NET assemblies and DLLs, browse types, metadata tables, heaps and resources, decompile to C# or IL, and export projects as ZIP.',
+    license: 'MIT', sizeHint: '~24 MB',
+  },
 ];
 
 let catalog = FALLBACK_BRANCH_APPS.map(a => ({ ...a }));
