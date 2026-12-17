@@ -3,9 +3,11 @@
 ## 1. Summary
 
 All included RetDec engine code, support data, and third-party components use
-permissive licenses (MIT, BSD-3-Clause, zlib/libpng, UIUC/NCSA, Apache-2.0
-where applicable). No GPL, AGPL, or commercial-only assets were identified in
-the included set. No original assets were found that cannot be redistributed.
+permissive or weak-copyleft licenses (MIT, BSD-3-Clause, zlib/libpng,
+UIUC/NCSA, Apache-2.0, and MPL-2.0 for Eigen). No GPL, AGPL, or commercial-only
+assets are included in the built engine; the optional Keystone Engine (GPLv2
+with a FOSS exception) is disabled and not compiled. No original assets were
+found that cannot be redistributed.
 
 The main obligations are attribution and notice preservation:
 
@@ -33,6 +35,7 @@ The main obligations are attribution and notice preservation:
 | RapidJSON | Compiled into engine | MIT | Tencent | `LICENSE-THIRD-PARTY` |
 | Elfio | Compiled into engine | MIT | Serge Lamikhov-Center | `LICENSE-THIRD-PARTY` |
 | Eigen | Compiled into engine | MPL-2.0 | Eigen authors | `LICENSE-THIRD-PARTY` |
+| Keystone Engine | **Not included** (disabled) | GPLv2 with FOSS exception (dual commercial) | Keystone authors | Not shipped; notice text remains in `LICENSE-THIRD-PARTY` |
 | whereami | Not compiled on wasm (patched out) | MIT | Gregory Pakosz | `LICENSE-THIRD-PARTY` |
 | Emscripten runtime (musl, libc++, compiler-rt, JS glue) | `retdec.js`, `retdec.wasm` | MIT and UIUC/NCSA | Emscripten authors and respective projects | `licenses/EMSCRIPTEN-LICENSE` |
 | OpenSSL | **Not included** (replaced by `wasm_crypto.cpp`) | — | — | Not shipped |
@@ -41,7 +44,8 @@ The main obligations are attribution and notice preservation:
 
 The full texts for the RetDec third-party components are in
 `LICENSE-THIRD-PARTY` (54 KB). The Emscripten license text is in
-`licenses/EMSCRIPTEN-LICENSE`.
+`licenses/EMSCRIPTEN-LICENSE`. Eigen is MPL-2.0 (file-level copyleft); its
+source is unmodified and its notice is kept in `LICENSE-THIRD-PARTY`.
 
 ## 3. Original assets and redistribution
 

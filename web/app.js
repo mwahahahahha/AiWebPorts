@@ -170,12 +170,29 @@
     }
   }
 
+  function resetResult() {
+    state.result = null;
+    state.outputs = [];
+    state.panels = [];
+    state.logs = [];
+    state.activePanelId = null;
+    els.resultArea.classList.add('hidden');
+    els.emptyState.classList.remove('hidden');
+    els.tabs.replaceChildren();
+    els.panels.replaceChildren();
+    els.resultSummary.textContent = '';
+    els.elapsedLabel.textContent = '';
+    setPill('idle', 'Engine idle');
+    setStatus('Choose a binary and press Decompile.');
+  }
+
   function setInput(name, bytes) {
     state.input = { name: name, bytes: bytes };
     els.fileMeta.textContent = formatBytes(bytes.length);
     els.selectedFileName.textContent = name;
     els.selectedFileSize.textContent = formatBytes(bytes.length);
     els.selectedFile.classList.remove('hidden');
+    resetResult();
     clearMessage();
     refreshButtons();
   }
@@ -185,12 +202,17 @@
     els.fileInput.value = '';
     els.selectedFile.classList.add('hidden');
     els.fileMeta.textContent = 'No file selected';
+    resetResult();
     clearMessage();
     refreshButtons();
   }
 
   async function loadFileObject(file) {
     if (!file) {
+      return;
+    }
+    if (state.running) {
+      showMessage('Wait for the current decompilation to finish, or cancel it first.', 'error');
       return;
     }
     if (file.size === 0) {
@@ -327,7 +349,11 @@
       return 0;
     }
     var n = Number(text);
-    return isFinite(n) && n > 0 ? n : 0;
+    if (!isFinite(n) || n <= 0) {
+      return 0;
+    }
+    // setTimeout overflows above 2^31-1 ms; cap at 24 hours.
+    return Math.min(n, 86400);
   }
 
   function updateElapsed() {
@@ -479,6 +505,9 @@
   function makePanelShell(panel) {
     var wrap = document.createElement('div');
     wrap.className = 'panel';
+    wrap.id = 'panel-content';
+    wrap.setAttribute('role', 'tabpanel');
+    wrap.setAttribute('aria-labelledby', 'tab-' + panel.id);
     return wrap;
   }
 
@@ -717,7 +746,7 @@
   }
 
   function buildPanelsFromResult(data) {
-    var base = baseNameOf(state.input ? state.input.name : 'input.bin');
+    var base = baseNameOf(state.runInputName || (state.input ? state.input.name : 'input.bin'));
     var format = state.lastFormat || 'plain';
     var rawOutputs = data.outputs || [];
     var outputs = rawOutputs.map(function (raw) {
@@ -890,7 +919,7 @@
       renderTabs();
       renderActivePanel();
       setPill('ok', 'Ready');
-      setStatus('Decompiled ' + (state.input ? state.input.name : 'input') + ' successfully in ' + elapsed.toFixed(2) + ' s.');
+      setStatus('Decompiled ' + (state.runInputName || (state.input ? state.input.name : 'input')) + ' successfully in ' + elapsed.toFixed(2) + ' s.');
       clearMessage();
     } else if (data.ok) {
       state.activePanelId = 'files';
@@ -1004,6 +1033,7 @@
     state.logs = [];
     state.lastFormat = options.outputFormat;
     state.lastArgs = [];
+    state.runInputName = state.input.name;
 
     els.emptyState.classList.add('hidden');
     els.resultArea.classList.remove('hidden');
@@ -1093,11 +1123,19 @@
       if (ev.target === els.clearFileBtn || els.clearFileBtn.contains(ev.target)) {
         return;
       }
+      if (state.running) {
+        showMessage('Wait for the current decompilation to finish, or cancel it first.', 'error');
+        return;
+      }
       els.fileInput.click();
     });
     els.dropZone.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
+        if (state.running) {
+          showMessage('Wait for the current decompilation to finish, or cancel it first.', 'error');
+          return;
+        }
         els.fileInput.click();
       }
     });

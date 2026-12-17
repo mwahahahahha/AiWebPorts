@@ -63,12 +63,12 @@ means the new browser wrapper.
 | Feature | Original | Browser port | Tested |
 | --- | --- | --- | --- |
 | Interface | CLI only | New static web UI | Yes (Chromium) |
-| File selection | CLI path | File picker, drag-and-drop, two built-in samples | Yes (samples); file picker/drag-drop to verify |
+| File selection | CLI path | File picker, drag-and-drop, two built-in samples | Yes (samples, file picker); drag-and-drop not tested |
 | Progress | stderr phase log | Live log tab, status pill, elapsed timer, support download progress | Yes |
-| Cancel | Ctrl+C / process kill | Cancel button terminates Worker | To verify |
+| Cancel | Ctrl+C / process kill | Cancel button terminates Worker | Yes |
 | Timeout | `--timeout` thread | UI timer terminates Worker | Yes |
 | Output browsing | Files on disk | Tabs for C/JSON, LLVM IR, disassembly, config JSON, files, log | Yes |
-| Copy/download | Shell tools | Copy button and per-file Download buttons | To verify |
+| Copy/download | Shell tools | Copy button and per-file Download buttons | Download tested; Copy not tested |
 | Persistent storage | Files on disk | None; results live in page memory until reload | Not applicable |
 | Networking | None | None; no uploads, no analytics, no external assets | Yes (observed no external requests) |
 | Offline reload | N/A | No service worker; reload needs the static server (HTTP cache may help) | Not tested |

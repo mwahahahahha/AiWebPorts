@@ -118,8 +118,7 @@
 
   /**
    * Unpack an uncompressed USTAR archive into the Emscripten filesystem.
-   * Only regular files and directories are supported (the support pack uses
-   * regular files only).
+   * Only regular files and directories are supported.
    */
   function unpackTarIntoFs(FS, tarBytes, destDir) {
     var decoder = new TextDecoder('utf-8');
@@ -157,10 +156,8 @@
         fileCount++;
         totalBytes += size;
       } else if (type === '5') {
-        if (!isZeroBlock(tarBytes, 0, 0)) {
-          ensureDir(FS, destDir + '/' + safeTarPath(fullName));
-          dirCount++;
-        }
+        ensureDir(FS, destDir + '/' + safeTarPath(fullName));
+        dirCount++;
       } else {
         throw new Error('Unsupported tar entry type "' + type + '" for ' + fullName);
       }

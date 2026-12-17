@@ -112,7 +112,10 @@ def normalize_archive_name(name: str) -> str:
         if name.startswith(prefix):
             name = name[len(prefix):]
             break
-    return name
+    parts = [p for p in name.split("/") if p not in ("", ".")]
+    if any(p == ".." for p in parts):
+        raise SystemExit("unsafe path in support archive: %s" % name)
+    return "/".join(parts)
 
 
 def is_needed(rel: str) -> bool:
