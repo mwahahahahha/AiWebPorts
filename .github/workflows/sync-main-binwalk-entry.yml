@@ -1,6 +1,10 @@
 name: Add binwalk app to AiWebPorts main
 
 on:
+  push:
+    branches: [binwalk]
+    paths:
+      - ".github/workflows/sync-main-binwalk-entry.yml"
   workflow_dispatch:
 
 permissions:
