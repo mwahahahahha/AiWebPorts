@@ -1,0 +1,32 @@
+name: Import RzWeb source
+
+on:
+  push:
+    branches: [Rizin]
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import RzWeb source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f src/lib/rizin/rizinSession.ts ] && grep -q '"name": "rzweb"' package.json 2>/dev/null; then
+            echo "Source already imported; nothing to do."
+            exit 0
+          fi
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/rzweb.tar.gz "https://github.com/IndAlok/rzweb/archive/0341d7f5350f1955f0dea1ce0c8c2e21f701b33a.tar.gz"
+          mkdir -p /tmp/rzweb-src
+          tar -xzf /tmp/rzweb.tar.gz -C /tmp/rzweb-src --strip-components=1
+          cp -a /tmp/rzweb-src/. .
+          rm -f .github/workflows/import-rzweb.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import RzWeb source into Rizin branch"
+          git push origin HEAD:Rizin
