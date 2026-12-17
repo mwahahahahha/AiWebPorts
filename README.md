@@ -46,8 +46,8 @@ The app needs only static hosting. It uses module Web Workers, `WebAssembly`, an
 ## Repository layout
 
 ```
-index.html app.js worker.js styles.css favicon.svg   static UI (in web/)
-web/
+web/                      static UI (no build step)
+  index.html app.js worker.js styles.css favicon.svg
   wasm/binwalk.wasm.gz    patched binwalk 3.1.1 compiled to wasm32-wasip1 (gzip, 830,635 B)
   vendor/wasi-shim.js     bundled @bjorn3/browser_wasi_shim 0.4.2 (MIT/Apache-2.0)
   samples/*.bin           11 sample files (upstream test inputs + generated demo firmware)
@@ -85,6 +85,15 @@ deployment, the GitHub Actions workflows, and static-hosting notes.
   scan, recursive extract, previews, entropy chart + PNG, filters, carve, quiet mode, cancel,
   a 8.2 MB upload (1.85 s wall), a decompression-bomb sample (0 signatures, ~95 ms), and
   ZIP/JSON/PNG downloads verified byte-for-byte. Screenshots are in `docs/screenshots/`.
+- **GitHub Actions:** the sync workflow populated the branch from the published source
+  archive, and the build workflow rebuilt native + Wasm on an Ubuntu runner, applied the patch
+  to pristine upstream, and passed the full parity suite. See
+  [docs/testing-results.md](docs/testing-results.md).
+- **AiWebPorts main branch:** Binwalk is listed in GitHub Apps (`branches.json`, `js/data.js`,
+  `sw.js` proxy, mount + search wiring). Verified in Chromium: Windows 11 Start → Binwalk →
+  window loads `webapps/binwalk/index.html` from the `binwalk` branch through `sw.js` and runs
+  the demo scan/extract (3 signatures, 3 extracted files). Screenshot:
+  `docs/screenshots/main-win11-binwalk-app.png`.
 
 ## Documentation
 

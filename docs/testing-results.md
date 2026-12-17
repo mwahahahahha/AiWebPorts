@@ -116,6 +116,7 @@ Playwright actions and screenshots:
 | [`screenshots/desktop-entropy.png`](screenshots/desktop-entropy.png) | Entropy view: canvas chart + stats + PNG preview |
 | [`screenshots/desktop-signatures-modal.png`](screenshots/desktop-signatures-modal.png) | Signature / extractor modal (111 signatures) |
 | [`screenshots/desktop-squashfs.png`](screenshots/desktop-squashfs.png) | SquashFS scan with `Needs sasquatch` badge |
+| [`screenshots/main-win11-binwalk-app.png`](screenshots/main-win11-binwalk-app.png) | Binwalk running inside the AiWebPorts main-branch Windows 11 recreation (Start → Binwalk) |
 
 ## 3. Performance observations (browser, Chromium on the test VM)
 
@@ -128,7 +129,16 @@ Playwright actions and screenshots:
 | Decompression bomb (122 KB) | ~95 ms, 0 signatures |
 | Entropy (56 KB → 2090 blocks) + PNG | well under 1 s |
 
-## 4. Not tested / not verified
+## 4. GitHub Actions and AiWebPorts main-branch integration (verified)
+
+| Check | Result |
+|---|---|
+| `sync-artifacts.yml` (branch → site archive sync) | **Success**, run `50085735103` (`workflow_dispatch`): downloaded `source/binwalk-web-port-source.tar.gz` from the published site and committed 305 port files to `binwalk` (`b1c0c45`). An earlier push run `50085343862` failed at the push step because the workflow file set differed on the branch; that was fixed by committing the workflow files first. |
+| `build-binwalk-wasm.yml` on a GitHub-hosted runner | **Success**, run `50086330097`: Rust 1.100.1 + `wasm32-wasip1` and WASI SDK 35 installed; `patch -p1 --dry-run` applied cleanly to upstream `26713972e3f`; native binary and Wasm module built from source; `tests/differential.mjs` **PASS** (22/22 inputs, 11/11 feature checks); runner-rebuilt engine (`830,641 B` gzip) committed as `609afeb`. Its bytes differ from the local build (`830,635 B`) because of build environment differences, but it passes the same parity suite; the final sync restores the published, browser-tested engine. |
+| AiWebPorts main-branch entry | Workflow run `50087277332` **success**: main commit `c4f7523` "Add Binwalk web app to GitHub Apps and Win11 desktop" updates `branches.json`, `js/branch-apps.js`, `js/apps/branch.js`, `js/apps/index.js`, `js/apps/terminal.js`, `js/copilot/tools.js`, `js/data.js`, `sw.js` and `assets/icons/app-binwalk.svg`. |
+| Main-branch launch in a real browser | Served the updated main branch locally over HTTP (service worker active) and opened it in Chromium: Windows 11 Start → search "Binwalk" (icon + App entry) → window **Binwalk (GitHub)** opens iframe `/webapps/binwalk/index.html` → `sw.js` proxies to `raw.githubusercontent.com/mwahahahahha/AiWebPorts/binwalk/web/...` → "Engine ready · ~0.8 MB", 111 signatures → demo run: 3 signatures (gzip 0x800, bzip2 0x1000, RomFS 0xD400), 4 files analyzed, 3 extracted files, engine 27 ms. Screenshot: `screenshots/main-win11-binwalk-app.png`. |
+
+## 5. Not tested / not verified
 
 - **Browsers other than Chromium:** the app uses standard module workers, `WebAssembly` and
   `DecompressionStream`; it was exercised only in Chromium (Playwright). Firefox and Safari were
@@ -136,6 +146,7 @@ Playwright actions and screenshots:
 - **Mobile/touch layouts** were not exercised with real devices (responsive CSS only).
 - **External extractors** cannot run in browser Wasm; parity for those formats was not compared
   with the utilities installed on native.
-- **GitHub Actions workflow runs** are monitored after branch creation; see the branch's Actions
-  tab and `docs/build-and-deploy.md`. Local equivalent steps (build scripts + parity suite) were
-  run directly.
+- **Published Windows 11 preview site:** the public `windows-11-web-replica-…-preview.freebuff.site`
+  deployment was published by another chat/site owner before this change and serves its own build
+  of `sw.js` (no `binwalk` proxy entry until that site is republished from main). The Binwalk
+  main-branch files and the published Binwalk preview site are current and were verified as above.
