@@ -36,8 +36,9 @@ The build writes the deployable site to `web/` (override with `OUT=/path`).
 What `scripts/build.sh` does:
 
 1. Compiles the launcher sources (`launcher/src/web/GhidraWebLauncher.java` and the
-   drop-in `launcher/src/ghidra/framework/store/FileIDFactory.java`) with JDK 25 against
-   the Ghidra module JARs -> `launcher/web-launcher.jar`.
+   drop-in classes under `launcher/src/ghidra/`: `framework/store/FileIDFactory.java`,
+   `app/plugin/core/osgi/OSGiParallelLock.java` and `framework/GModule.java`) with JDK 25
+   against the Ghidra module JARs -> `launcher/web-launcher.jar`.
 2. Stages the trimmed runtime tree (`scripts/stage_runtime.py`) into `web/Ghidra`.
    Use `PROFILE=full` to keep all 30+ processors instead of the 8 web-profile processors.
 3. Extracts six original Ghidra PNGs unchanged into `web/assets/`
@@ -48,11 +49,16 @@ What `scripts/build.sh` does:
 5. Generates single-JAR class lookup files (`scripts/build_singlejar_index.py`):
    `web/Ghidra/EXTENSION_POINT_CLASSES` and `web/Ghidra/classModuleTree`, and embeds them
    in the fat JAR under `_Root/Ghidra/`.
-6. Generates CheerpJ directory listings (`scripts/generate_indexes.py`): an `index.list`
+6. Writes the browser data-file index (`scripts/generate_data_index.py`):
+   `web/Ghidra/web-data-index.txt`, the list of every file under each module's `data/`
+   directory (46 modules, 557 files). The replacement `GModule` reads it once, so extension
+   lookups such as `.theme.properties`, `.serial.filter` and `.ldefs` do not probe every
+   data file with one HTTP request each.
+7. Generates CheerpJ directory listings (`scripts/generate_indexes.py`): an `index.list`
    in every directory and an empty `index.html` marker in every directory.
-7. Writes the asset inventory (`scripts/asset_inventory.py`) to
+8. Writes the asset inventory (`scripts/asset_inventory.py`) to
    `web/assets/asset-manifest.json` and `docs/asset-inventory.md`.
-8. Copies Ghidra help HTML (`web/docs/`), license files (`web/licenses/`, `web/LICENSE`)
+9. Copies Ghidra help HTML (`web/docs/`), license files (`web/licenses/`, `web/LICENSE`)
    and the port's reports and screenshots (`docs/*.md`, `docs/screenshots/` -> `web/docs/`).
 
 ## 4. Run locally
@@ -148,11 +154,14 @@ Generated `site/assets/` is ignored by git; rebuild it with `scripts/package_sit
 ```text
 launcher/src/web/GhidraWebLauncher.java  browser launcher for Ghidra
 launcher/src/ghidra/framework/store/FileIDFactory.java  socket-free file-ID drop-in
+launcher/src/ghidra/app/plugin/core/osgi/OSGiParallelLock.java  no-op scripting-lock drop-in
+launcher/src/ghidra/framework/GModule.java  data-index drop-in for GModule
 scripts/fetch-deps.sh                   download Ghidra 12.2 + JDK 25
 scripts/build.sh                        full build into web/
 scripts/stage_runtime.py                select/copy Ghidra modules and data
 scripts/build_fatjar.py                 merge module JARs into ghidra-web.jar
 scripts/build_singlejar_index.py        generate single-JAR lookup files
+scripts/generate_data_index.py          generate web-data-index.txt for GModule
 scripts/generate_indexes.py             CheerpJ index.list + index.html markers
 scripts/extract_assets.py               extract original PNGs
 scripts/asset_inventory.py              asset inventory generator
