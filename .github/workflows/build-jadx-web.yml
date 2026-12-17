@@ -67,9 +67,12 @@ jobs:
           set -euo pipefail
           ls -lh web/jadx-gui-all.jar
           sha256sum web/jadx-gui-all.jar
+          cp "$GITHUB_WORKSPACE/upstream/LICENSE" LICENSE
+          cp "$GITHUB_WORKSPACE/upstream/NOTICE" NOTICE
+          git update-index --chmod=+x scripts/patch-jar.sh scripts/build-local.sh scripts/serve.mjs || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/jadx-gui-all.jar
+          git add web/jadx-gui-all.jar LICENSE NOTICE
           if git diff --cached --quiet; then
             echo "JAR is unchanged; nothing to commit."
           else
