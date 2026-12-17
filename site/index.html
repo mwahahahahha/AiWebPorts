@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ILSpy — .NET Decompiler (Web Port)</title>
+  <meta name="description" content="ILSpy web port: browse and decompile .NET assemblies with the real ICSharpCode.Decompiler engine running in WebAssembly.">
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" data-theme="light">
+  <!-- Boot / loading screen -->
+  <div id="boot-overlay" class="boot-overlay">
+    <div class="boot-card">
+      <img class="boot-logo" src="assets/ilspy-256.png" width="96" height="96" alt="ILSpy logo">
+      <div class="boot-title">ILSpy</div>
+      <div class="boot-subtitle">.NET Decompiler <span class="boot-pill">Web Port</span></div>
+      <div class="boot-progress"><div id="boot-progress-fill" class="boot-progress-fill"></div></div>
+      <div id="boot-status" class="boot-status">Starting…</div>
+      <div id="boot-detail" class="boot-detail"></div>
+      <div id="boot-error" class="boot-error" hidden></div>
+      <div class="boot-foot">Real ICSharpCode.Decompiler engine compiled to WebAssembly • original ILSpy icons and palettes</div>
+    </div>
+  </div>
+
+  <!-- Menu bar -->
+  <header id="menu-bar" class="menu-bar" role="menubar">
+    <div class="menu">
+      <button type="button" class="menu-button" aria-haspopup="true" aria-expanded="false">File</button>
+      <div class="menu-dropdown" role="menu">
+        <button type="button" class="menu-item" role="menuitem" data-action="open-assembly"><span class="menu-check"></span><span class="menu-label">Open Assembly…</span><span class="menu-shortcut">Ctrl+O</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="open-sample-hello"><span class="menu-check"></span><span class="menu-label">Open Sample: HelloDecompiler.dll</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="open-sample-decompiler"><span class="menu-check"></span><span class="menu-label">Open Sample: ICSharpCode.Decompiler.dll</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="export-project" data-needs="assemblies"><span class="menu-check"></span><span class="menu-label">Export to Project…</span><span class="menu-shortcut">Ctrl+S</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="close-assembly" data-needs="assemblies"><span class="menu-check"></span><span class="menu-label">Close Selected Assembly</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="close-all-assemblies" data-needs="assemblies"><span class="menu-check"></span><span class="menu-label">Close All Assemblies</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="close-tab" data-needs="active-tab"><span class="menu-check"></span><span class="menu-label">Close Tab</span><span class="menu-shortcut">Ctrl+W</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="close-all-tabs" data-needs="active-tab"><span class="menu-check"></span><span class="menu-label">Close All Tabs</span><span class="menu-shortcut">Ctrl+Shift+W</span></button>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-button" aria-haspopup="true" aria-expanded="false">View</button>
+      <div class="menu-dropdown" role="menu">
+        <button type="button" class="menu-item" role="menuitem" data-action="toggle-search"><span class="menu-check" data-check="search-visible"></span><span class="menu-label">Search Pane</span><span class="menu-shortcut">Ctrl+Shift+F</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="toggle-word-wrap"><span class="menu-check" data-check="word-wrap"></span><span class="menu-label">Word Wrap</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="theme-light"><span class="menu-check" data-check="theme-light"></span><span class="menu-label">Light Theme</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="theme-dark"><span class="menu-check" data-check="theme-dark"></span><span class="menu-label">Dark Theme</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="font-increase"><span class="menu-check"></span><span class="menu-label">Increase Font Size</span><span class="menu-shortcut">Ctrl++</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="font-decrease"><span class="menu-check"></span><span class="menu-label">Decrease Font Size</span><span class="menu-shortcut">Ctrl+−</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="font-reset"><span class="menu-check"></span><span class="menu-label">Reset Font Size</span><span class="menu-shortcut">Ctrl+0</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="collapse-all" data-needs="assemblies"><span class="menu-check"></span><span class="menu-label">Collapse All</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="options"><span class="menu-check"></span><span class="menu-label">Options…</span></button>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-button" aria-haspopup="true" aria-expanded="false">Language</button>
+      <div class="menu-dropdown" role="menu">
+        <button type="button" class="menu-item" role="menuitem" data-action="lang-csharp"><span class="menu-check" data-check="lang-csharp"></span><span class="menu-label">Decompile as C#</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="lang-il"><span class="menu-check" data-check="lang-il"></span><span class="menu-label">Decompile as IL</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="refresh" data-needs="active-tab"><span class="menu-check"></span><span class="menu-label">Refresh</span><span class="menu-shortcut">F5</span></button>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-button" aria-haspopup="true" aria-expanded="false">Help</button>
+      <div class="menu-dropdown" role="menu">
+        <button type="button" class="menu-item" role="menuitem" data-action="shortcuts"><span class="menu-check"></span><span class="menu-label">Keyboard Shortcuts</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="about"><span class="menu-check"></span><span class="menu-label">About ILSpy…</span></button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-action="open-github"><span class="menu-check"></span><span class="menu-label">ILSpy on GitHub</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-action="open-port-github"><span class="menu-check"></span><span class="menu-label">Port Source on GitHub</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div id="toolbar" class="toolbar" role="toolbar" aria-label="Main toolbar">
+    <div class="toolbar-group">
+      <button type="button" id="tb-open" class="tool-btn" title="Open Assembly (Ctrl+O)"><img src="icons/Open.svg" width="16" height="16" alt="" draggable="false"><span>Open</span></button>
+      <button type="button" id="tb-export" class="tool-btn" title="Export to Project (Ctrl+S)" disabled><img src="icons/Save.svg" width="16" height="16" alt="" draggable="false"><span>Export</span></button>
+      <button type="button" id="tb-refresh" class="tool-btn" title="Refresh active node (F5)" disabled><img src="icons/Refresh.svg" width="16" height="16" alt="" draggable="false"><span>Refresh</span></button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" id="tb-back" class="tool-btn icon-only" title="Navigate back (Alt+Left)" aria-label="Navigate back" disabled><img src="icons/Back.svg" width="16" height="16" alt="" draggable="false"></button>
+      <button type="button" id="tb-forward" class="tool-btn icon-only" title="Navigate forward (Alt+Right)" aria-label="Navigate forward" disabled><img src="icons/Forward.svg" width="16" height="16" alt="" draggable="false"></button>
+      <button type="button" id="tb-collapse" class="tool-btn icon-only" title="Collapse all tree nodes" aria-label="Collapse all" disabled><img src="icons/CollapseAll.svg" width="16" height="16" alt="" draggable="false"></button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" id="tb-search" class="tool-btn" title="Show or hide the Search pane (Ctrl+Shift+F)" aria-pressed="false"><img src="icons/Search.svg" width="16" height="16" alt="" draggable="false"><span>Search</span></button>
+    </div>
+    <div class="toolbar-spacer"></div>
+    <div class="toolbar-group toolbar-selects">
+      <label class="tool-select-label" for="tb-language">Language</label>
+      <select id="tb-language" class="toolbar-select" title="Decompilation language">
+        <option value="CSharp">C#</option>
+        <option value="IL">IL</option>
+      </select>
+      <label class="tool-select-label" for="tb-version">Version</label>
+      <select id="tb-version" class="toolbar-select" title="C# language version"></select>
+    </div>
+    <div class="toolbar-group">
+      <button type="button" id="tb-options" class="tool-btn icon-only" title="Options" aria-label="Options"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.7 1.5h2.6l.4 1.7c.4.1.8.3 1.2.6l1.6-.7 1.8 1.8-.7 1.6c.3.4.5.8.6 1.2l1.7.4v2.6l-1.7.4c-.1.4-.3.8-.6 1.2l.7 1.6-1.8 1.8-1.6-.7c-.4.3-.8.5-1.2.6l-.4 1.7H6.7l-.4-1.7c-.4-.1-.8-.3-1.2-.6l-1.6.7L1.7 13l.7-1.6c-.3-.4-.5-.8-.6-1.2L.1 9.8V7.2l1.7-.4c.1-.4.3-.8.6-1.2L1.7 4l1.8-1.8 1.6.7c.4-.3.8-.5 1.2-.6zM8 5.3A2.7 2.7 0 1 0 8 10.7 2.7 2.7 0 0 0 8 5.3z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="tb-theme" class="tool-btn icon-only" title="Switch to dark theme" aria-label="Toggle theme"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.2 9.6A5.7 5.7 0 0 1 6.4 2.8 5.8 5.8 0 1 0 13.2 9.6z" fill="currentColor"/></svg></button>
+      <button type="button" id="tb-about" class="tool-btn icon-only" title="About ILSpy" aria-label="About ILSpy"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.8" r="1" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Main workspace -->
+  <div class="workspace">
+    <aside id="left-pane" class="left-pane" aria-label="Assemblies">
+      <div class="pane-header">
+        <img src="icons/AssemblyList.svg" width="16" height="16" alt="" draggable="false">
+        <span class="pane-title">Assemblies</span>
+        <button type="button" id="tree-collapse" class="pane-header-btn" title="Collapse all" aria-label="Collapse all"><img src="icons/CollapseAll.svg" width="16" height="16" alt="" draggable="false"></button>
+      </div>
+      <div id="tree-scroll" class="tree-scroll" tabindex="0" role="tree" aria-label="Assemblies"></div>
+    </aside>
+    <div id="left-resizer" class="left-resizer" role="separator" aria-orientation="vertical" aria-label="Resize assemblies pane" title="Drag to resize • double-click to reset"></div>
+    <main class="right-pane">
+      <div class="editor-region">
+        <div id="tabs-bar" class="tabs-bar" role="tablist" aria-label="Document tabs"></div>
+        <div id="omnibar" class="omnibar" hidden>
+          <div id="omnibar-crumbs" class="omnibar-crumbs"></div>
+          <div id="omnibar-actions" class="omnibar-actions"></div>
+        </div>
+        <div class="editor-stack">
+          <div id="editor-host" class="editor-host" hidden></div>
+          <div id="panel-host" class="panel-host" hidden></div>
+          <div id="editor-loading" class="editor-loading" hidden></div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-card">
+              <img src="assets/ilspy-256.png" width="84" height="84" alt="ILSpy logo" class="empty-logo" draggable="false">
+              <h1>ILSpy <span class="empty-pill">Web Port</span></h1>
+              <p class="empty-lead">.NET assembly browser and decompiler — powered by the real <code>ICSharpCode.Decompiler</code> engine compiled to WebAssembly.</p>
+              <div class="empty-actions">
+                <button type="button" id="empty-open" class="btn btn-primary">Open Assembly…</button>
+                <button type="button" id="empty-sample-hello" class="btn">Open HelloDecompiler.dll</button>
+                <button type="button" id="empty-sample-decompiler" class="btn">Open ICSharpCode.Decompiler.dll</button>
+                <button type="button" id="empty-shortcuts" class="btn btn-ghost">Keyboard Shortcuts</button>
+              </div>
+              <div class="empty-drop-hint">or drop a .dll / .exe / .winmd / .netmodule file anywhere on this window</div>
+              <ul class="empty-features">
+                <li><b>Real engine</b> — ICSharpCode.Decompiler 11.3 and the ILSpyX metadata reader on .NET 11 WebAssembly</li>
+                <li><b>Full workspace</b> — assemblies tree, C# / IL decompilation, metadata tables, resources, search and project export</li>
+                <li><b>Original assets</b> — ILSpy icons, logo, license text and light/dark syntax palettes (MIT)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div id="search-pane" class="search-pane" hidden>
+          <div class="search-header">
+            <div class="search-title"><img src="icons/Search.svg" width="16" height="16" alt="" draggable="false"> Search</div>
+            <button type="button" id="search-close" class="icon-btn" title="Close search (Esc)" aria-label="Close search"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="search-controls">
+            <input id="search-input" class="search-input" type="search" placeholder="Search types and members — try Greet, ~parse, /^I/, t:Program, inassembly:HelloDecompiler…" spellcheck="false" autocomplete="off">
+            <select id="search-mode" class="select search-mode" title="Search mode"></select>
+            <select id="search-scope" class="select search-scope" title="Search scope"></select>
+            <button type="button" id="search-button" class="btn btn-primary search-go"><img src="icons/Search.svg" width="14" height="14" alt="" draggable="false"><span>Search</span></button>
+          </div>
+          <div id="search-summary" class="search-summary"></div>
+          <div id="search-results" class="search-results" role="listbox" aria-label="Search results" tabindex="0"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Status bar -->
+  <footer id="status-bar" class="status-bar">
+    <div id="status-message" class="status-message">Starting…</div>
+    <div class="status-right">
+      <span id="status-caret" class="status-item"></span>
+      <span id="status-language" class="status-item">C#</span>
+      <span id="status-assemblies" class="status-item">0 assemblies</span>
+      <span id="status-engine" class="status-item">ILSpy Web</span>
+    </div>
+  </footer>
+
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-card">
+      <img src="assets/ilspy-256.png" width="72" height="72" alt="" draggable="false">
+      <div class="drop-title">Drop assemblies to open</div>
+      <div class="drop-text">Managed .dll, .exe, .winmd and .netmodule files</div>
+    </div>
+  </div>
+  <input type="file" id="file-input" multiple accept=".dll,.exe,.winmd,.netmodule" hidden>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

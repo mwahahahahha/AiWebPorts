@@ -1,0 +1,2 @@
+Hello from an embedded ILSpy sample resource!
+This text lives inside the HelloDecompiler.dll manifest resources.

@@ -1,0 +1,17 @@
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/.build/sample/HelloDecompiler
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/.build/sample/HelloDecompiler.deps.json
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/.build/sample/HelloDecompiler.runtimeconfig.json
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/.build/sample/HelloDecompiler.dll
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/.build/sample/HelloDecompiler.pdb
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.Resources.Strings.resources
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.csproj.GenerateResource.cache
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.GeneratedMSBuildEditorConfig.editorconfig
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.AssemblyInfoInputs.cache
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.AssemblyInfo.cs
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.csproj.CoreCompileInputs.cache
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.dll
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/refint/HelloDecompiler.dll
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.pdb
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDecompiler.genruntimeconfig.cache
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/ref/HelloDecompiler.dll
+/workspace/chats/995a34cf003e0e52e2eed3d2/port/samples/HelloDecompiler/obj/Release/net11.0/HelloDec.A063489D.Up2Date
