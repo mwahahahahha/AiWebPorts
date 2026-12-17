@@ -1,0 +1,130 @@
+name: Register Wireshark in main shell
+
+on:
+  push:
+    branches: [Wireshark]
+    paths:
+      - '.github/workflows/apply-main.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    name: Update main with Wireshark app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply Win11 shell registration
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 2 'https://raw.githubusercontent.com/mwahahahahha/AiWebPorts/Wireshark/public/logo/wsicon256.png' -o assets/icons/app-wireshark.png
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          def sub(path, old, new):
+              p = Path(path)
+              t = p.read_text(encoding='utf-8')
+              if new in t:
+                  return
+              assert old in t, f'pattern not found in {path}'
+              p.write_text(t.replace(old, new, 1), encoding='utf-8')
+
+          p = Path('branches.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          if not any(a.get('id') == 'wireshark' for a in data['apps']):
+              data['apps'].append({
+                  'id': 'wireshark',
+                  'name': 'Wireshark',
+                  'branch': 'Wireshark',
+                  'repoPath': 'web',
+                  'entry': 'index.html',
+                  'source': 'github',
+                  'branchUrl': 'https://github.com/mwahahahahha/AiWebPorts/tree/Wireshark',
+                  'description': 'Wireshark 5.0.0 network protocol analyzer running in the browser on the real Wireshark engine compiled to WebAssembly. Open or capture packet files, apply display filters, inspect dissections, follow streams, export objects and graph traffic with 3,154 protocols.',
+                  'license': 'GPL-2.0-or-later',
+                  'sizeHint': '~22 MB',
+              })
+              p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+          sub('js/branch-apps.js',
+              "  },\n];\n\nlet catalog = FALLBACK_BRANCH_APPS.map",
+              "  },\n  {\n    id: 'wireshark', name: 'Wireshark', branch: 'Wireshark', repoPath: 'web', entry: 'index.html', source: 'github',\n    branchUrl: `https://github.com/${REPO}/tree/Wireshark`,\n    description: 'Wireshark 5.0.0 network protocol analyzer running in the browser on the real Wireshark engine compiled to WebAssembly. Open or capture packet files, apply display filters, inspect dissections, follow streams, export objects and graph traffic with 3,154 protocols.',\n    license: 'GPL-2.0-or-later', sizeHint: '~22 MB',\n  },\n];\n\nlet catalog = FALLBACK_BRANCH_APPS.map")
+
+          sub('sw.js',
+              "  frida: { branch: 'frida', root: 'web' },\n};",
+              "  frida: { branch: 'frida', root: 'web' },\n  wireshark: { branch: 'Wireshark', root: 'web' },\n};")
+
+          sub('js/data.js',
+              "  },\n};\n\nexport const PINNED_START",
+              "  },\n  wireshark: {\n    name: 'Wireshark', icon: 'assets/icons/app-wireshark.png', w: 1180, h: 740, minW: 780, minH: 520,\n    category: 'GitHub Apps', desc: 'Network protocol analyzer', keywords: 'wireshark network packet capture pcap analyzer protocol sniffer dissector display filter github branch',\n  },\n};\n\nexport const PINNED_START")
+
+          sub('js/data.js',
+              "  { name: 'GitHub Apps', apps: ['frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'] },",
+              "  { name: 'GitHub Apps', apps: ['wireshark', 'frida', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'] },")
+
+          sub('js/apps/branch.js',
+              '// GitHub branch apps: RetDec, Rizin, angr, Ghidra, Mindustry and Frida in OS windows.',
+              '// GitHub branch apps: RetDec, Rizin, angr, Ghidra, Mindustry, Frida and Wireshark in OS windows.')
+
+          sub('js/apps/branch.js',
+              "export const mountFrida = ctx => mountBranchApp(ctx, 'frida');",
+              "export const mountFrida = ctx => mountBranchApp(ctx, 'frida');\nexport const mountWireshark = ctx => mountBranchApp(ctx, 'wireshark');")
+
+          sub('js/apps/index.js',
+              "import { mountRetDec, mountRizin, mountAngr, mountGhidra, mountMindustry, mountFrida } from './branch.js';",
+              "import { mountRetDec, mountRizin, mountAngr, mountGhidra, mountMindustry, mountFrida, mountWireshark } from './branch.js';")
+
+          sub('js/apps/index.js',
+              "  frida: mountFrida,\n};",
+              "  frida: mountFrida,\n  wireshark: mountWireshark,\n};")
+
+          sub('js/apps/terminal.js',
+              "'linkedin', 'frida', 'retdec'",
+              "'linkedin', 'frida', 'wireshark', 'retdec'")
+
+          sub('js/copilot/tools.js',
+              "  frida: 'frida', 'frida web': 'frida', 'frida cli': 'frida',",
+              "  frida: 'frida', 'frida web': 'frida', 'frida cli': 'frida',\n  wireshark: 'wireshark', 'wireshark web': 'wireshark', 'network analyzer': 'wireshark',")
+
+          print('Main integration edits applied')
+          PY
+          git status --short
+          git diff --stat
+          node --check js/copilot/tools.js
+          node --check js/data.js
+          node --check js/apps/branch.js
+          node --check js/apps/index.js
+          node --check sw.js
+          node -e "JSON.parse(require('fs').readFileSync('branches.json','utf8')); console.log('branches.json OK')"
+
+      - name: Commit and push main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Add Wireshark web app to Windows 11 shell and GitHub Apps"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Pushed main."
+              exit 0
+            fi
+            sleep 3
+            git pull --rebase origin main
+          done
+          echo "Could not push main after retries" >&2
+          exit 1
