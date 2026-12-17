@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Compile lab-target/fridalab_target.c and emit src/local/labTarget.generated.ts.
+
+The generated module embeds the real x86-64 .text and .rodata bytes and the
+decoded instruction table for every function, so the Browser Lab can expose
+authentic code and disassembly through Frida's Memory/Instruction/Module APIs.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "lab-target" / "fridalab_target.c"
+OUT = ROOT / "src" / "local" / "labTarget.generated.ts"
+
+INSN_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s+((?:[0-9a-fA-F]{2}\s)+)\s*(.*)$")
+
+
+def run(cmd: list[str], cwd: Path) -> str:
+    result = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True)
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise SystemExit(f"command failed: {' '.join(cmd)}")
+    return result.stdout
+
+
+def main() -> None:
+    gcc = shutil.which("gcc")
+    if not gcc:
+        if OUT.exists():
+            print("gcc not found; keeping existing generated metadata", file=sys.stderr)
+            return
+        raise SystemExit("gcc is required to generate lab target metadata")
+
+    with tempfile.TemporaryDirectory(prefix="fridalab-") as td:
+        work = Path(td)
+        binary = work / "fridalab-target"
+        obj = work / "fridalab_target.o"
+        run([
+            gcc, "-O1", "-fno-builtin", "-fno-pie", "-fno-stack-protector",
+            "-fno-asynchronous-unwind-tables", "-fno-ident", "-c",
+            str(SRC), "-o", str(obj),
+        ], ROOT)
+        run([gcc, "-no-pie", "-Wl,-z,noexecstack", str(obj), "-o", str(binary)], ROOT)
+        text_bin = work / "text.bin"
+        rodata_bin = work / "rodata.bin"
+        run(["objcopy", "-O", "binary", "--only-section=.text", str(obj), str(text_bin)], ROOT)
+        run(["objcopy", "-O", "binary", "--only-section=.rodata", str(obj), str(rodata_bin)], ROOT)
+        text_bytes = text_bin.read_bytes()
+        rodata_bytes = rodata_bin.read_bytes()
+
+        sections = run(["readelf", "-SW", str(obj)], ROOT)
+        m = re.search(r"\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)", sections)
+        if not m:
+            raise SystemExit("could not find .text section address")
+        text_vma = int(m.group(1), 16)
+
+        symtab = run(["readelf", "-sW", str(obj)], ROOT)
+        funcs: dict[str, dict] = {}
+        for line in symtab.splitlines():
+            parts = line.split()
+            if len(parts) < 8:
+                continue
+            if parts[3] != "FUNC" or parts[6] == "UND":
+                continue
+            value = int(parts[1], 16)
+            size = int(parts[2], 0)
+            name = parts[7]
+            if size == 0:
+                continue
+            if not (text_vma <= value < text_vma + len(text_bytes)):
+                continue
+            funcs[name] = {
+                "name": name,
+                "offset": value - text_vma,
+                "size": size,
+                "vma": value,
+            }
+
+        disasm = run(["objdump", "-d", "-M", "intel", "--no-show-raw-insn", str(obj)], ROOT)
+        # Re-run with raw bytes for encoding.
+        disasm = run(["objdump", "-d", "-M", "intel", str(obj)], ROOT)
+        insns: list[dict] = []
+        for line in disasm.splitlines():
+            im = INSN_RE.match(line)
+            if not im:
+                continue
+            addr = int(im.group(1), 16)
+            raw = im.group(2).strip().split()
+            rest = im.group(3).strip()
+            if not rest:
+                continue
+            pieces = rest.split(None, 1)
+            mnemonic = pieces[0]
+            op_str = pieces[1] if len(pieces) > 1 else ""
+            if mnemonic.startswith("(") or mnemonic.startswith("0x"):
+                # Continuation line of a long instruction (e.g. data bytes).
+                if insns:
+                    insns[-1]["b"] += raw
+                    insns[-1]["s"] = len(bytes.fromhex("".join(insns[-1]["b"])))
+                    insns[-1]["ops"] = (insns[-1]["ops"] + " " + rest).strip()
+                continue
+            insns.append({
+                "o": addr - text_vma,
+                "b": raw,
+                "m": mnemonic,
+                "ops": op_str,
+                "s": len(raw),
+            })
+
+        native_out = run([str(binary)], ROOT).strip()
+
+    def hex_bytes(data: bytes) -> str:
+        return data.hex()
+
+    names = sorted(funcs)
+    func_json = [{"name": n, "offset": funcs[n]["offset"], "size": funcs[n]["size"]} for n in names]
+    insn_json = [{k: i[k] for k in ("o", "m", "ops", "s")} for i in insns]
+    # Raw encodings are kept separately as hex strings to keep the TS small.
+    bytes_json = [i["b"] for i in insns]
+
+    ts = f"""// AUTO-GENERATED by scripts/build_lab_target.py. Do not edit by hand.
+// Source: lab-target/fridalab_target.c (x86-64 ELF, gcc -O1 -fno-pie -no-pie)
+export const LAB_TEXT_VMA = 0x{text_vma:x};
+export const LAB_TEXT_BYTES = "{hex_bytes(text_bytes)}";
+export const LAB_RODATA_BYTES = "{hex_bytes(rodata_bytes)}";
+export const LAB_FUNCTIONS: Array<{{ name: string; offset: number; size: number }}> = {json.dumps(func_json, indent=2)};
+export const LAB_INSTRUCTIONS: Array<{{ o: number; m: string; ops: string; s: number }}> = {json.dumps(insn_json, indent=2)};
+export const LAB_INSTRUCTION_BYTES: string[][] = {json.dumps(bytes_json)};
+export const LAB_NATIVE_SMOKE_OUTPUT = {json.dumps(native_out)};
+"""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(ts, encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}: text={len(text_bytes)} bytes, rodata={len(rodata_bytes)} bytes, "
+          f"funcs={len(func_json)}, insns={len(insn_json)}")
+    print(native_out)
+
+
+if __name__ == "__main__":
+    main()

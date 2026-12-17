@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frida Web — Dynamic Instrumentation in the Browser</title>
+    <meta
+      name="description"
+      content="Frida ported to the web: a Frida IDE, CLI and scripting runtime with a built-in Browser Lab, plus remote frida-server support over WebSocket."
+    />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <script>
+      try {
+        if (localStorage.getItem("frida-web-theme") === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
+    <script src="./frida-web-client.browser.js"></script>
+    <script type="module" crossorigin src="./assets/index-uQlA1Tdo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-HLrFKJyI.css">
+  </head>
+  <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div id="root"></div>
+  </body>
+</html>
