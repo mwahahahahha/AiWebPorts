@@ -59,7 +59,9 @@ jobs:
 
       - name: Patch and trim JAR
         working-directory: port
-        run: bash scripts/patch-jar.sh "$GITHUB_WORKSPACE/upstream/jadx-gui/build/libs/jadx-gui-dev-all.jar" web/jadx-gui-all.jar "${JAVA_HOME}"
+        run: |
+          mkdir -p web
+          bash scripts/patch-jar.sh "$GITHUB_WORKSPACE/upstream/jadx-gui/build/libs/jadx-gui-dev-all.jar" web/jadx-gui-all.jar "${JAVA_HOME}"
 
       - name: Commit JAR to Jadx branch
         working-directory: port
