@@ -29,7 +29,7 @@ This port runs the real angr 9.2.99 engine in the browser, but some things do no
 
 18. **Not tested on Firefox, Safari or real mobile devices.** Only Chromium (cloud preview browser) at 1440×900 and a 500×631 responsive viewport was tested.
 19. **CSP requirements.** Hosting pages must allow loading scripts/workers/wasm from `cdn.jsdelivr.net` and WebAssembly execution (`wasm-unsafe-eval` in CSP). Strict CSP environments will need a self-hosted Pyodide copy and adjusted policy.
-20. **Preview deployment.** The public Freebuff Sites preview URL is available; the production site is not published until the owner approves publishing. The GitHub branch gets its binary artifacts (wheels, images, screenshots) from the preview deployment through the `Sync prebuilt artifacts` workflow, so the preview must stay reachable for that workflow to succeed.
+20. **Preview deployment.** The public Freebuff Sites preview URL is available; the production site is not published until the owner approves publishing. The GitHub branch gets its binary artifacts (wheels, images, screenshots) from the preview deployment through the `Sync sources and prebuilt artifacts` workflow, so the preview must stay reachable for that workflow to succeed.
 21. **CDN reliability.** Boot depends on the third-party jsDelivr CDN for Pyodide packages. The pinned wheels themselves are hosted with the site.
 
 ## Known cosmetic issues

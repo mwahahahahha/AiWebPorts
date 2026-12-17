@@ -59,7 +59,7 @@ npm run test:browser
 # or against a deployment: SITE_URL=https://... npm run test:browser
 ```
 
-`npm install` in `tests/` installs the `pyodide` npm package matching the CDN runtime. `browser-smoke.mjs` additionally needs the `playwright` package (`npm i -D playwright` in `tests/`, which is intentionally not a default dependency because it downloads browser binaries).
+`npm install` in `tests/` installs the `pyodide` npm package matching the CDN runtime and `playwright` (declared in `devDependencies`); `npx playwright install chromium` downloads the browser binary once. `npm test` runs the engine regression test; `npm run test:browser` runs the browser smoke test against `server.mjs` (or set `SITE_URL=https://...` to test a deployment).
 
 ## 5. Package for static hosting
 
@@ -67,7 +67,7 @@ npm run test:browser
 python3 scripts/package_site.py
 ```
 
-Copies `web/` and `docs/` into `site/assets/`, verifies that every wheel listed in `web/wheels/packages.json` exists and that every file is below 25 MiB. Current output: about 72 files, 28.0 MiB, largest file 6.4 MiB (`z3_solver-5.3.3.0-py3-none-pyemscripten_2026_0_wasm32.whl`). `site/assets/` is generated and git-ignored.
+Copies `web/` and `docs/` into `site/assets/`, verifies that every wheel listed in `web/wheels/packages.json` exists and that every file is below 25 MiB. Current output: 83 files, 28.7 MiB, largest file 6.4 MiB (`z3_solver-5.3.3.0-py3-none-pyemscripten_2026_0_wasm32.whl`). `site/assets/` is generated and git-ignored.
 
 ## 6. Deploy to Freebuff Sites
 
@@ -137,3 +137,4 @@ Full rebuild path from upstream sources remains `scripts/build_all.sh`; it does 
 | `libcapstone.so`/`libpyvex.so` not found | Wheels were mixed with upstream x86 wheels; rebuild with `scripts/build_all.sh` |
 | Browser console shows CSP errors | Allow `cdn.jsdelivr.net` and `'wasm-unsafe-eval'` in CSP |
 | GitHub workflow `sync` has nothing to push | Check the run log; ensure the preview site is reachable and `SITE_URL` is current |
+| GitHub workflow push is rejected for modifying a workflow file | `GITHUB_TOKEN` cannot update `.github/workflows/*`; keep the workflow file in the source archive identical to the branch copy (or update it with a normal user push) |

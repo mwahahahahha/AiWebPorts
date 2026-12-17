@@ -6,7 +6,7 @@ All tests were run on 2026-12-17 in the cloud Linux workspace (Node 24, Python 3
 
 Command: `cd tests && npm install && npm test` (Node + Pyodide 314.0.8, same wheels and `web/py/angr_runner.py` as the browser).
 
-Result: **10/10 checks passed in 12.3 s** (total wall time including Pyodide boot, wheel install and angr import).
+Result: **10/10 checks passed in 11.4 s** (total wall time including Pyodide boot, wheel install and angr import).
 
 | Check | Result |
 | --- | --- |
@@ -21,7 +21,7 @@ Result: **10/10 checks passed in 12.3 s** (total wall time including Pyodide boo
 | Python console captures stdout from `print(p.arch.name, hex(p.entry), len(cfg.kb.functions))` → `AMD64 0x401060 26` | PASS |
 | Loading a non-binary text file raises a cle loader error and the previously loaded project still runs CFGFast (24 functions) | PASS |
 
-`tests/browser-smoke.mjs` (Playwright + Chromium against `server.mjs`) was written for repeatable browser testing; the equivalent checks were executed through the cloud preview browser automation described below. The Playwright script itself requires `npx playwright install chromium` in the test environment and is not run by `npm test`.
+`tests/browser-smoke.mjs` (Playwright + Chromium against `server.mjs`) is included as the repeatable browser smoke test. It was syntax-checked and its assertions were verified against the live page in the cloud preview browser, but the script itself could not be executed in this sandbox: the downloaded Playwright Chromium binary requires system libraries (`libglib-2.0.so.0`) that are not installed here. The equivalent checks were executed through the cloud preview browser automation described below. To run it locally: `cd tests && npm install && npx playwright install chromium && npm run test:browser` (or `SITE_URL=https://... npm run test:browser`).
 
 ## 2. Native comparison
 
@@ -76,12 +76,12 @@ URL: https://angr-9-2-99-web-port-kukctc-preview.freebuff.site (preview environm
 - `Range: bytes=0-15` on `/wheels/angr-9.2.99-py3-none-any.whl` → 206 with `Content-Range: bytes 0-15/3551337`.
 - `/wheels/z3_solver-…wasm32.whl` → 200, 6,705,560 bytes, `application/octet-stream`, `Cache-Control: public, max-age=604800`.
 - `/samples/crackme` SHA-256 identical to the local file.
-- Final deployment (after all fixes): cold browser load to analysed sample in 10.3 s in Chromium, auto-loaded `crackme`, 24 functions, 49 blocks, 17 call edges, 13 strings, `endian: little`; ran symbolic execution → `!bCyf"*_` with `eax=1` in 2.16 s. The site also serves `/docs/technical-report.md` (200, text/markdown) and `/docs/screenshots/*.png`. Screenshots `site-live.png` and `site-live-symexec.png`.
+- Final deployment (after all fixes): cold browser load to analysed sample in about 10 s in Chromium, auto-loaded `crackme`, 24 functions, 49 blocks, 17 call edges, 13 strings, `endian: little`; ran symbolic execution → `!bCyf"*_` with `eax=1` in about 2 s. The site also serves `/docs/technical-report.md` (200, text/markdown) and `/docs/screenshots/*.png`. Screenshots `site-live.png` and `site-live-symexec.png`.
 - The preview environment is published (`published: true` via Sites inspect); the production environment is not published.
 
 ## 5. GitHub branch sync
 
-The `angr` branch of `mwahahahahha/AiWebPorts` was created from `main` and populated by the `Sync sources and prebuilt artifacts` GitHub Actions workflow. Verified by a blobless clone: commit `38f5452d14c389204090189e93609fa72ff49f2e` ("chore: sync angr web port sources and prebuilt artifacts from the deployed site") contains 102 files: 37 text sources/scripts/configs/tests/reports, 37 wheels, 17 asset files, 13 screenshots, the sample ELF, `site/worker.js`, `site/site-id.txt`, `sites-manifest.json`, `server.mjs` and the workflow itself. The workflow downloads the source archive and binary artifacts from the preview deployment; a local dry run of the same steps (`pull_artifacts_from_site.py` into an extracted archive) produced 37 wheels, 17 assets, 13 screenshots and a sample ELF with the expected SHA-256.
+The `angr` branch of `mwahahahahha/AiWebPorts` was created from `main` and populated by the `Sync sources and prebuilt artifacts` GitHub Actions workflow. Verified via the GitHub API: the latest sync commit on the branch contains 103 files: 38 text sources/scripts/configs/tests/reports, 37 wheels, 17 asset files, 13 screenshots, the sample ELF, `site/worker.js`, `site/site-id.txt`, `sites-manifest.json`, `server.mjs` and the workflow itself. The workflow downloads the source archive and binary artifacts from the preview deployment; a local dry run of the same steps (`pull_artifacts_from_site.py` into an extracted archive) produced 37 wheels, 17 assets, 13 screenshots and a sample ELF with the expected SHA-256. The workflow cannot modify `.github/workflows/*` with `GITHUB_TOKEN`, so the workflow file in the archive must stay identical to the branch copy.
 
 ## 6. Worker unit checks
 
@@ -90,6 +90,7 @@ The `angr` branch of `mwahahahahha/AiWebPorts` was created from `main` and popul
 ## 7. Not tested / residual risk
 
 - Firefox, Safari and real mobile browsers.
+- Local execution of `tests/browser-smoke.mjs` in this sandbox (Playwright Chromium needs `libglib-2.0.so.0`, which is not installed); the same checks were run in the cloud preview browser.
 - Binaries larger than ~27 KiB / 215 functions in the browser (CFGFast time and call graph readability will degrade; the interactive graph caps at 350 nodes).
 - Non-x86-64 binaries at runtime (the Capstone backends are compiled in, but loading/running ARM/AArch64/MIPS/PPC/SystemZ/RISC-V inputs in the browser was not tested).
 - PE, Mach-O, raw blob/firmware loaders (cle supports them in principle).

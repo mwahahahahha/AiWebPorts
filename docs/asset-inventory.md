@@ -40,13 +40,13 @@ All assets used by the web port are listed below. There are no 3D models, audio,
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `crackme` | ELF64 PIE x86-64 executable | `web/samples/crackme` | 17,600 B (file), 17.2 KiB | Bundled sample binary | Compiled in this workspace with `gcc -O0 -g -fno-stack-protector` from `testdata/crackme.c` | Test fixture written for this port | SHA-256 `5bf473ff8d8cc7231367093e52377d4d8bb30b92bb9a2e40f1304f03d12e9188`. Contains a djb2-xor checksum routine (`verify`) and prints `OK` / `Nope`. |
 | `crackme.c` | C source | `testdata/crackme.c` | 337 B | Sample source | Written for this port | Test fixture | 30 lines, standard C library only. |
-| `docs/screenshots/*.png` | PNG | `docs/screenshots/` | 14 files, ~3.5 MB | Browser test screenshots | Captured from the web port in Chromium | Same license as the port | Used in README/docs and copied to the deployed site under `/docs/screenshots/`. |
+| `docs/screenshots/*.png` | PNG | `docs/screenshots/` | 13 files, 4,025,340 B (~3.8 MiB) | Browser test screenshots | Captured from the web port in Chromium | Same license as the port | Used in README/docs and copied to the deployed site under `/docs/screenshots/`. |
 
 ## 5. Python wheels and WebAssembly side modules
 
 | Artifact | Location | Size | Notes |
 | --- | --- | --- | --- |
-| 37 pinned wheels | `web/wheels/*.whl` + `packages.json` | 24,714,693 B total | angr 9.2.99 family, capstone 5.0.0.post1 (repacked), pyvex 9.2.99 (repacked), z3-solver 5.3.3.0 wasm wheel, dependencies, psutil shim. See `docs/asset-license-report.md`. |
+| 37 pinned wheels | `web/wheels/*.whl` + `packages.json` | 24,715,653 B total | angr 9.2.99 family, capstone 5.0.0.post1 (repacked), pyvex 9.2.99 (repacked, GPL-2.0), z3-solver 5.3.3.0 wasm wheel, dependencies (nampa is LGPL), psutil shim. See `docs/asset-license-report.md`. |
 | `libpyvex.so` (wasm side module) | embedded in `web/wheels/pyvex-9.2.99-py3-none-any.whl`; intermediate `build/wasm/libpyvex.so` | 3,278,137 B | Built from pyvex 9.2.99 sources |
 | `libcapstone.so` (wasm side module) | embedded in `web/wheels/capstone-5.0.0.post1-py3-none-any.whl`; intermediate `build/wasm/libcapstone.so` | 5,279,608 B | Built from Capstone 5.0.0.post1 sources |
 

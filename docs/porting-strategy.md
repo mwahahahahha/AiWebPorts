@@ -43,6 +43,25 @@ Any approach must run CPython 3.14-compatible angr code, load wasm builds of the
 - **SDL3 / raylib / Sokol**: irrelevant (no game rendering or audio).
 - **ImageMagick / FFmpeg / Blender / glTF tools**: irrelevant; the only assets are PNG/ICO/SVG images and TTF fonts that are already browser-compatible and are used unchanged.
 
+### Tools evaluated and not used
+
+The prompt lists many porting and asset-recovery tools. They were checked against angr's actual stack (a Python library with three native dependencies and a small set of PNG/ICO/SVG/TTF assets) and were not needed:
+
+| Category / tools | Why not used |
+| --- | --- |
+| General porting projects: WebWorks, DevX-Cracked, port2browser | These target game engines and asset pipelines (Unity/Unreal recovery, web game runtimes). angr has no game engine, scenes, models or asset bundles. DevX-Cracked was not used or downloaded; its licensing/legality is unverified. |
+| Unity tools: AssetRipper, Cpp2IL, Il2CppDumper, Il2CppInspector, UnityPy, AssetStudio, UABEA, MelonLoader | No Unity project, IL2CPP binary, asset bundle or managed assembly exists in angr. |
+| Unreal tools: Unreal Engine source, UE Viewer/UModel, FModel, CUE4Parse, UnrealPak | No Unreal packages or assets exist in angr. |
+| General asset/recovery: QuickBMS, 7-Zip, Noesis | No proprietary archives or 3D models; wheels and sdists are standard zip/tar handled by Python's `zipfile`/`tarfile`. |
+| 3D/audio/image tools: Blender, Assimp, glTF-Transform, meshoptimizer, Draco, FBX2glTF, KTX-Software, Basis Universal, Crunch, FFmpeg, Audacity, SoX, ImageMagick | angr has no 3D models, audio, video or textures to convert. Its PNG/ICO/SVG images and TTF fonts are already browser-native and are reused unchanged. |
+| C/C++ toolchains: Emscripten (used), Cheerp, LLVM/Clang (under Emscripten), Binaryen, WABT, CMake, WASI SDK, wasi-libc, SDL3, raylib, Sokol | Emscripten was chosen because Pyodide uses the Emscripten ABI and side modules. Cheerp does not target Pyodide's ABI. WASI cannot load as a Pyodide side module. CMake was unnecessary for two small libraries built with direct `emcc` calls. Binaryen/WABT were not driven directly (Emscripten runs wasm-opt). SDL3/raylib/Sokol are graphics/audio layers with no role in a headless analysis engine. |
+| C#/.NET: .NET WebAssembly, Blazor, Uno Platform, Avalonia, Mono, SkiaSharp, Silk.NET | angr contains no C# or .NET code. |
+| Java/JVM: CheerpJ, TeaVM, JWebAssembly, GWT, J2CL, GraalVM, LWJGL, LibGDX | angr contains no Java/JVM code. |
+| Python runtimes: Pyodide (chosen), PyScript, MicroPython, Brython, Transcrypt, Cheerp | Pyodide is the only option here with CPython 3.14, ctypes/cffi side modules and a wasm z3 wheel. PyScript is a UI wrapper over Pyodide and adds no capability. MicroPython lacks ctypes and the required C-API surface. Brython/Transcrypt are JS-based Python implementations without CPython C-API/native extension support. |
+| Lua/Luau: Wasmoon, Fengari, fengari-web, Luau | angr contains no Lua/Luau code. |
+| Game engines/frameworks: Unreal Engine, Unity WebGL, Godot, Defold, GameMaker, Cocos Creator, PlayCanvas, Babylon.js, Three.js | angr is not a game or 3D application; the workbench UI uses DOM, CSS and a 2D canvas for the call graph, so no engine or 3D framework is needed. |
+| Existing web ports / similar projects | No maintained browser port of angr was found. angr-management is a desktop Qt/PySide6 application and was not ported; its original logo, splash, icons and fonts were reused in the custom workbench. |
+
 ### angr release choice
 
 - **angr 9.2.99** (chosen): final release line before newer angr versions pull in Rust-based `rustylib` components, which are not practical to compile for wasm32 through Pyodide in this environment. 9.2.99 contains the full AIL decompiler, CFGFast, SimProcedure library, claripy/z3 symbolic execution and supports Python 3.14 via its pure-Python wheels once the small compatibility patches above are applied.

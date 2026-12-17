@@ -94,7 +94,7 @@ SDIST_WHEELS = [
     ),
     (
         "mulpyplexer", "0.09", "mulpyplexer-0.09.tar.gz", "mulpyplexer", "0.09",
-        {"mulpyplexer.py": "mulpyplexer.py"},
+        {"mulpyplexer.py": "mulpyplexer.py", "LICENSE": "mulpyplexer-0.09.dist-info/LICENSE"},
     ),
 ]
 
@@ -167,7 +167,7 @@ def wheel_record(files):
     return "\n".join(lines) + "\n"
 
 
-def write_wheel(dest: Path, dist_info: str, files: dict, name: str, version: str, requires=None):
+def write_wheel(dest: Path, dist_info: str, files: dict, name: str, version: str, requires=None, license_name=None):
     """files: {archive path: bytes}; dist_info like 'angr-9.2.99.dist-info'."""
     files = dict(files)
     metadata = [
@@ -176,6 +176,8 @@ def write_wheel(dest: Path, dist_info: str, files: dict, name: str, version: str
         f"Version: {version}",
         "Summary: WebAssembly/Pyodide repack for the angr browser port",
     ]
+    if license_name:
+        metadata.append(f"License: {license_name}")
     for req in requires or []:
         metadata.append(f"Requires-Dist: {req}")
     files[f"{dist_info}/METADATA"] = ("\n".join(metadata) + "\n").encode()
@@ -236,7 +238,7 @@ def repack_angr(src: Path, dest: Path):
     if "from weakref import WeakValueDictionary, WeakKeyDictionary, _IterationGuard" not in out["angr/misc/weakpatch.py"].decode():
         sys.exit("angr/misc/weakpatch.py changed; update the Python 3.14 patch")
     out["angr/misc/weakpatch.py"] = WEAKPATCH_PY314.encode()
-    write_wheel(dest, new_info, out, "angr", "9.2.99")
+    write_wheel(dest, new_info, out, "angr", "9.2.99", license_name="BSD-2-Clause")
 
 
 def repack_pyvex(src: Path, dest: Path, lib: Path):
@@ -261,7 +263,7 @@ def repack_pyvex(src: Path, dest: Path, lib: Path):
     if old not in native:
         sys.exit("pyvex/native.py changed; update _locate_lib patch")
     out["pyvex/native.py"] = native.replace(old, new, 1).encode()
-    write_wheel(dest, new_info, out, "pyvex", "9.2.99")
+    write_wheel(dest, new_info, out, "pyvex", "9.2.99", license_name="GPL-2.0-only")
 
 
 CAPSTONE_PATCH_OLD = """_path_list = [os.getenv('LIBCAPSTONE_PATH', None),
@@ -296,7 +298,7 @@ def repack_capstone(src: Path, dest: Path, lib: Path):
     init = init.replace(old_imports, "", 1).replace(CAPSTONE_PATCH_OLD, CAPSTONE_PATCH_NEW, 1)
     # Keep .so extension list unchanged; the patched _path_list only searches the wheel.
     out["capstone/__init__.py"] = init.encode()
-    write_wheel(dest, new_info, out, "capstone", "5.0.0.post1")
+    write_wheel(dest, new_info, out, "capstone", "5.0.0.post1", license_name="BSD-3-Clause")
 
 
 def build_sdist_wheels(lock):
@@ -312,7 +314,7 @@ def build_sdist_wheels(lock):
                 out[arc] = tf.extractfile(members[src_rel]).read()
         dist_info = f"{pkg}-{pkg_ver}.dist-info"
         dest = OUT / f"{pkg}-{pkg_ver}-{WHEEL_TAG}.whl"
-        write_wheel(dest, dist_info, out, pkg, pkg_ver)
+        write_wheel(dest, dist_info, out, pkg, pkg_ver, license_name="BSD-2-Clause" if pkg == "mulpyplexer" else "BSD")
         produced.append(dest.name)
     return produced
 

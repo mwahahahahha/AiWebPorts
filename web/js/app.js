@@ -44,7 +44,6 @@ const state = {
   callgraph: null,
   currentFunc: null,
   tab: "disasm",
-  dockTab: "log",
   hexAddr: null,
   disasmCache: new Map(),
   decompCache: new Map(),
@@ -54,7 +53,6 @@ const state = {
   loadToken: 0,
   lastDecompText: "",
   sym: { funcAddr: null, argBytes: 8, nonzero: true, printable: true, result: null, running: false, token: 0 },
-  logs: [],
   consoleHistory: [],
   consoleHistoryIndex: -1,
   consoleRunning: false,
@@ -213,7 +211,6 @@ function finishBoot() {
 function addLog(message, source = "angr", kind = "info") {
   const time = new Date().toTimeString().slice(0, 8);
   const entry = { time, source, kind, message: String(message) };
-  state.logs.push(entry);
   const list = $("#logList");
   if (!list) return;
   const div = document.createElement("div");
@@ -640,7 +637,6 @@ async function showDecompiler() {
   let entry = state.decompCache.get(addr);
   if (!entry) {
     view.innerHTML = loadingHtml(`Decompiling ${func ? func.name : hex0x(addr)} with angr's AIL decompiler…`);
-    const started = performance.now();
     try {
       const data = await rpc("decompile", { addr });
       entry = { ok: true, data };
@@ -648,7 +644,6 @@ async function showDecompiler() {
       entry = { ok: false, error: err.message };
     }
     state.decompCache.set(addr, entry);
-    const ms = Math.round(performance.now() - started);
     addLog(
       entry.ok
         ? `Decompiled ${func ? func.name : hex0x(addr)} (${entry.data.lines} lines, ${entry.data.elapsed}s)`
@@ -656,7 +651,6 @@ async function showDecompiler() {
       "decompile",
       entry.ok ? "info" : "err",
     );
-    void ms;
   }
   if (token !== state.viewToken) return;
   renderDecompiler(view, addr, func, entry);
@@ -1248,7 +1242,6 @@ function activateGraph() {
   g.lastWidth = g.width;
   g.lastHeight = g.height;
   drawGraph(g);
-  void view;
 }
 
 // ------------------------------------------------------------------ symbolic execution
@@ -1324,15 +1317,17 @@ function renderSymexec() {
     .map((f) => `<option value="${f.addr}"${f.addr === state.sym.funcAddr ? " selected" : ""}>${esc(f.name)} · ${hex0x(f.addr)} (${f.size} B)</option>`)
     .join("");
   const cur = state.funcByAddr.get(state.sym.funcAddr);
+  const sampleNote =
+    state.info.filename === "crackme"
+      ? ` For the bundled <code>crackme</code> sample, select <code>verify</code>: the solver finds an 8-byte\n        printable key for which <code>verify</code> returns non-zero — the same key that makes the program print <code>OK</code>\n        when passed as <code>argv[1]</code>.`
+      : ` The bundled <code>crackme</code> sample demonstrates this on <code>verify</code>: the solver finds an 8-byte printable key that makes the program print <code>OK</code>.`;
   view.innerHTML = `
     <div class="sym-wrap">
       <h2>Symbolic execution</h2>
       <p class="lead">
         angr executes a function with a <em>symbolic</em> argument buffer instead of concrete bytes. Every branch becomes a
         constraint for claripy/z3 (compiled to WebAssembly), and the solver searches for an input that drives execution to a
-        chosen outcome. For the bundled <code>crackme</code> sample, select <code>verify</code>: the solver finds an 8-byte
-        printable key for which <code>verify</code> returns non-zero — the same key that makes the program print <code>OK</code>
-        when passed as <code>argv[1]</code>.
+        chosen outcome.${sampleNote}
       </p>
       <div class="card">
         <form id="symForm" class="sym-form" autocomplete="off">
@@ -1465,7 +1460,6 @@ async function runSymexec() {
 // ------------------------------------------------------------------ dock: log + console
 
 function switchDock(tab) {
-  state.dockTab = tab;
   for (const btn of $$(".dock-tab")) btn.classList.toggle("is-active", btn.dataset.dock === tab);
   for (const view of $$(".dock-view")) view.classList.toggle("is-active", view.id === "dock-" + tab);
   const dock = $("#dock");
@@ -1627,7 +1621,7 @@ function wireUi() {
     if (t.id === "symFunc") {
       state.sym.funcAddr = Number(t.value);
       const cur = state.funcByAddr.get(state.sym.funcAddr);
-      const hint = t.closest(".sym-actions")?.querySelector(".hint");
+      const hint = t.closest("form")?.querySelector(".sym-actions .hint");
       if (hint && cur) hint.innerHTML = `Running <code>${esc(cur.name)}</code> at ${hex0x(cur.addr)} · return address ${hex0x(0x40000000)}, buffer at ${hex0x(0x50000000)}`;
       updateSymScript();
     } else if (t.id === "symBytes") {

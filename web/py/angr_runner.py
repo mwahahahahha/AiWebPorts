@@ -563,11 +563,6 @@ def get_hex(addr, length=256):
     return json.dumps({"addr": addr, "length": length, "bytes": out})
 
 
-def _highlight_hint(text):
-    """Small helper so the UI can show which crackme-style checksum the solution satisfies."""
-    return text
-
-
 def decompile_func(addr):
     """Decompile one function with angr's AIL decompiler (requires a normalized function)."""
     project = STATE["project"]
@@ -582,7 +577,7 @@ def decompile_func(addr):
         raise ValueError("Unknown function address 0x%x" % addr)
     func = functions[addr]
     if getattr(func, "is_simprocedure", False) or getattr(func, "is_plt", False):
-        raise RuntimeError("%s is a library/PLT stub (%s); there is no function body to decompile" % (func.name, "simprocedure" if getattr(func, "is_simprocedure", False) else "PLT stub"))
+        raise RuntimeError("%s is a library/PLT stub (%s); there is no function body to decompile" % (func.name, "simprocedure" if getattr(func, "is_simprocedure", False) else "PLT entry"))
     t0 = time.time()
     _progress("decompile", "Decompiling %s at 0x%x…" % (func.name, addr))
     if not getattr(func, "normalized", False):
@@ -786,20 +781,4 @@ def run_python(code):
         "stdout": stdout,
         "stderr": stderr,
         "elapsed": round(time.time() - t0, 3),
-    })
-
-
-def get_state_info():
-    """Current state summary (used by the UI status bar)."""
-    project = STATE["project"]
-    if project is None:
-        return json.dumps({"loaded": False})
-    return json.dumps({
-        "loaded": True,
-        "filename": STATE["filename"],
-        "arch": project.arch.name,
-        "bits": int(project.arch.bits),
-        "entry": int(project.entry),
-        "functions": len(STATE["functions"]),
-        "cfg_ready": STATE["cfg"] is not None,
     })

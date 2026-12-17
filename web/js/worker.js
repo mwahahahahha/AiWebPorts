@@ -22,7 +22,6 @@ const APP_BASE = new URL("../", import.meta.url);
 
 let pyodide = null;
 let runner = null;
-let manifestInfo = null;
 let bootPromise = null;
 
 function post(message) {
@@ -56,12 +55,10 @@ async function boot() {
     const manifestRes = await fetch(manifestUrl);
     if (!manifestRes.ok) throw new Error(`Cannot load wheels/packages.json (HTTP ${manifestRes.status})`);
     const manifest = await manifestRes.json();
-    manifestInfo = manifest;
 
     // Download the pinned wheels into the Pyodide filesystem (4 at a time).
     const queue = manifest.wheels.slice();
     let done = 0;
-    let bytes = 0;
     const total = manifest.wheels.length;
     const totalBytes = manifest.totalBytes || 0;
     const downloaders = Array.from({ length: 4 }, async () => {
@@ -73,7 +70,6 @@ async function boot() {
         const buf = new Uint8Array(await res.arrayBuffer());
         pyodide.FS.writeFile("/wheels/" + name, buf);
         done += 1;
-        bytes += buf.byteLength;
         const mb = totalBytes ? ` · ${(totalBytes / 1048576).toFixed(1)} MB` : "";
         progress("wheels", `Downloading pinned Python wheels ${done}/${total}${mb}…`);
       }

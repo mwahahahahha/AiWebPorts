@@ -13,7 +13,6 @@
 //   SITE_URL   test an already deployed site instead of starting server.mjs
 //   HEADED=1   run with a visible browser window
 
-import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -75,9 +74,9 @@ try {
   const bootSeconds = ((Date.now() - t0) / 1000).toFixed(1);
   const info = await page.evaluate(() => {
     const s = window.__angrApp;
-    return { file: s.info.filename, arch: s.info.arch, funcs: s.functions.length, blocks: s.stats.blocks, edges: s.stats.call_edges, strings: s.stats.strings, selected: s.funcByAddr.get(s.currentFunc)?.name };
+    return { file: s.info.filename, arch: s.info.arch, funcs: s.functions.length, blocks: s.cfg.stats.blocks, edges: s.cfg.stats.call_edges, strings: s.cfg.stats.strings, selected: s.funcByAddr.get(s.currentFunc)?.name };
   });
-  check("boot + bundled sample + CFGFast", info.file === "crackme" && info.funcs === 24 && info.blocks === 49 && info.edges === 17 && info.selected === "main", `${bootSeconds}s, ${JSON.stringify(info)}`);
+  check("boot + bundled sample + CFGFast", info.file === "crackme" && info.arch === "AMD64" && info.funcs === 24 && info.blocks === 49 && info.edges === 17 && info.strings === 13 && info.selected === "main", `${bootSeconds}s, ${JSON.stringify(info)}`);
 
   const disasm = await page.evaluate(() => ({
     rows: document.querySelectorAll("#view-disasm .insn-row").length,

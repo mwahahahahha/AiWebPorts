@@ -42,17 +42,14 @@ Serve over HTTP (not `file://`). The Python wheels are stored in `web/wheels/` a
 ## Tests
 
 ```bash
-# 1. Python/WebAssembly regression test (Node + Pyodide, no browser; 10 checks, ~12 s)
 cd tests
-npm install
-npm test
-
-# 2. Browser smoke test (Playwright + Chromium)
-npx playwright install chromium
-npm run test:browser
+npm install                      # installs pyodide 314.0.8 and playwright (devDependency)
+npm test                         # engine regression test (Node + Pyodide, 10 checks, ~12 s)
+npx playwright install chromium  # once: downloads the browser binary
+npm run test:browser             # browser smoke test (Playwright + Chromium)
 ```
 
-`tests/runner.test.mjs` runs the same `web/py/angr_runner.py` and wheel set that the browser loads and asserts values cross-checked against native angr 9.2.99. `tests/browser-smoke.mjs` drives the real page (boot, all six views, symbolic execution, console).
+`tests/runner.test.mjs` runs the same `web/py/angr_runner.py` and wheel set that the browser loads and asserts values cross-checked against native angr 9.2.99. `tests/browser-smoke.mjs` drives the real page (boot, all six views, symbolic execution, console); set `SITE_URL=https://...` to test a deployment instead of starting `server.mjs`. In the cloud workspace used for this port the downloaded Playwright Chromium binary could not start because the sandbox lacks `libglib-2.0.so.0`; the browser checks were executed in the cloud preview Chromium browser instead (see `docs/testing-results.md`).
 
 ## Rebuild from upstream
 
@@ -124,7 +121,8 @@ build/                native build intermediates (git-ignored)
 
 - angr 9.2.99, angr-management assets and the angr/angr-management logos: BSD 2-Clause (see `web/assets/licenses/LICENSE-angr.txt` and `LICENSE-angr-management.txt`).
 - Source Code Pro fonts: SIL Open Font License 1.1 (`web/assets/licenses/LICENSE-SourceCodePro.txt`), redistributed unmodified.
-- pyvex 9.2.99: BSD 2-Clause; Capstone 5.0.0.post1: BSD 3-Clause; z3-solver 5.3.3.0: MIT; other wheels retain their upstream licenses and metadata.
+- pyvex 9.2.99: **GPL-2.0** (the wheel ships the GNU GPL v2 license text; VEX IR is GPL-2.0). The wheel is repacked with the WebAssembly side module; corresponding source is upstream pyvex 9.2.99 plus `scripts/build_pyvex_wasm.py`. Redistributors must comply with GPL-2.0 for pyvex (keep the license text and provide corresponding source).
+- Capstone 5.0.0.post1: BSD 3-Clause; z3-solver 5.3.3.0: MIT; nampa 0.1.1: LGPL (per wheel metadata); other wheels retain their upstream licenses and metadata (some wheels have no license file; see the report).
 - The sample `crackme` binary is built from `testdata/crackme.c`, written for this port as a test fixture.
 
 See [`docs/asset-license-report.md`](docs/asset-license-report.md) for the full report.

@@ -113,13 +113,14 @@ The worker answers six commands and streams progress messages:
 
 ### 3.3 Python wheels (`scripts/build_python_wheels.py`)
 
-- 37 wheels total, 24,714,693 bytes (23.6 MiB) as recorded in `web/wheels/packages.json`:
+- 37 wheels total, 24,715,653 bytes (23.6 MiB) as recorded in `web/wheels/packages.json`:
   - angr family 9.2.99: angr, claripy, cle, pyvex, ailment, archinfo;
   - capstone 5.0.0.post1 (repacked), z3-solver 5.3.3.0 wasm wheel;
   - dependencies: networkx 3.4.2, sympy 1.13.3, mpmath 1.3.0, pycparser 2.22, CppHeaderParser 2.7.4, mulpyplexer 0.09, pefile, pyelftools, dpkt, pydot, pyformlang, nampa, sortedcontainers, bitarray/bitstring handling, pygments, rich, markdown-it-py, mdurl, gitpython, gitdb, smmap, future, decorator, cachetools, plumbum, itanium_demangler, unique_log_filter, rpyc, psutil shim.
 - Pyodide's own distribution supplies `micropip`, `cffi` 2.0.0, `numpy` 2.4.6, `protobuf` 7.34.1 and `bitstring` 4.4.0 dependencies (`bitarray`); these are loaded with `pyodide.loadPackage()` and are not duplicated in `web/wheels/`.
 - Repacked wheels use version suffixes +wasm or plain `py3-none-any` as needed so micropip installs them without resolution.
 - `scripts/packages.lock.json` records the SHA-256 of every downloaded source/wheel for reproducible rebuilds.
+- License note: the angr family is BSD-2-Clause except **pyvex 9.2.99, which is GPL-2.0** (its wheel contains the GNU GPL v2 text); **nampa 0.1.1 is LGPL** per its wheel metadata. See `docs/asset-license-report.md` for the per-wheel report and redistribution obligations.
 
 Key compatibility fixes:
 
