@@ -80,6 +80,16 @@ the preview browser.
   release files.
 - Script syntax checks (`bash -n`), Python byte-compilation, and documentation
   link checks passed.
+- The GitHub Actions workflow `.github/workflows/build-retdec-wasm.yml` ran on
+  the `RetDec` branch (run 49979672960) and succeeded: dependencies built,
+  engine and support pack built, `node tests/engine-tests.js` passed, artifacts
+  uploaded, and `web/engine/{retdec.js,retdec.wasm,support.tar.gz,support-manifest.json}`
+  committed by `github-actions[bot]` (commit `219d04f`). The CI-built
+  `retdec.wasm` (SHA-256
+  `ae60e0c3192c058f20b191959d324f00e2fd9b491d857584de94f2e4ca75c012`) was
+  downloaded and re-tested locally: 7 passed, 0 failed, all primary outputs
+  byte-identical to stock. `retdec.js`, `support.tar.gz`, and
+  `support-manifest.json` are byte-identical to the local build.
 
 ## 5. Not tested
 
@@ -95,5 +105,3 @@ the preview browser.
 - Unpacking packed binaries and static-code detection (database omitted).
 - Long-running decompilations beyond the 1 s timeout test.
 - Offline reload and HTTP cache behavior on static hosts.
-- GitHub Actions workflow execution was verified after pushing the branch; see
-  the branch run status in the final summary.
