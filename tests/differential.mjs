@@ -418,8 +418,7 @@ async function compareScan(label, args, extraCheck) {
 }
 
 // (c) -a search all signatures on demo image (finds matter_ota inside what is normally skipped)
-const outAll = await compareScan("scan -a (search all signatures)", ["-a"], (text) => {
-  const offsets = [...text.matchAll(/\b(?:2048|4096|54272|55296|32768)\b|\b0x(?:800|1000|D400|D800|8000)\b/gi)].map((m) => m[0].toLowerCase());
+await compareScan("scan -a (search all signatures)", ["-a"], (text) => {
   const hasMatter = /matter|ota/i.test(text);
   return { ok: hasMatter, detail: `matter/OTA signature found=${hasMatter}` };
 });

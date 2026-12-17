@@ -78,9 +78,9 @@ deployment, the GitHub Actions workflows, and static-hosting notes.
 ## Verification summary
 
 - **Node parity suite:** 22/22 upstream test inputs pass table scan, JSON log and extraction
-  comparisons; 11/11 feature checks pass (`-L`, entropy JSON/PNG byte-identical, `-a`, `-y`,
-  `-x`, `-v`, `-q`, `-c`, `-e -M` on the demo image, custom `-d`). See
-  [docs/testing-results.md](docs/testing-results.md).
+  comparisons; 11/11 feature checks pass (`-L`, entropy JSON blocks equal native and PNG
+  byte-identical to native for the tested input, `-a`, `-y`, `-x`, `-v`, `-q`, `-c`,
+  `-e -M` on the demo image, custom `-d`). See [docs/testing-results.md](docs/testing-results.md).
 - **Real browser tests** (Chromium via Playwright on the deployed preview): upload, sample
   scan, recursive extract, previews, entropy chart + PNG, filters, carve, quiet mode, cancel,
   a 8.2 MB upload (1.85 s wall), a decompression-bomb sample (0 signatures, ~95 ms), and

@@ -77,8 +77,10 @@ real differences from the native CLI and are stated plainly.
 - Real-browser testing was done in Chromium (Playwright) only; Firefox and Safari were not run.
   Mobile/touch layouts were not tested on devices.
 - External extractor parity was not tested with those tools installed natively.
-- The GitHub Actions workflows rebuild/test on GitHub runners; if a runner's toolchain produces
-  a different Wasm binary it is tested by the parity suite before any refresh commit.
+- The GitHub Actions `build-binwalk-wasm.yml` workflow rebuilds native + Wasm on a runner and
+  runs the parity suite against the fresh build, then uploads it as a workflow artifact. It does
+  not overwrite the committed engine, so the browser-tested artifact stays in the branch; a
+  runner rebuild can differ by a few bytes while passing the same parity suite.
 
 ## 9. Hosting notes
 

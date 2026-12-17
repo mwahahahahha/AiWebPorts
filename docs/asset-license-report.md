@@ -70,10 +70,12 @@ unmodified and contains no added code.
 | `ahash`/`getrandom`/etc. | MIT OR Apache-2.0 | Permissive. |
 
 No GPL, AGPL or SSPL code is present in the dependency graph or the shipped Wasm module.
-Crates are not vendored in this repository; exact versions are pinned in `rust/Cargo.lock` and can
-be obtained from crates.io. For a formal redistribution bundle, run `cargo vendor` with
-`--locked` or include `licenses/CRATE-LICENSES.md` with the binary; the MIT/Apache/BSD/Zlib/BSL
-notices travel with `binwalk.wasm` under their respective terms.
+Crate license IDs are listed in `licenses/CRATE-LICENSES.md`; full per-crate copyright and
+license texts are **not** bundled in this repository. Crates are not vendored; exact versions
+are pinned in `rust/Cargo.lock` and can be obtained from crates.io. For a formal redistribution
+bundle, generate full notices with `cargo vendor --locked` or `cargo about` (or copy each
+crate's license files) together with `binwalk.wasm` to satisfy the MIT/Apache/BSD/Zlib/BSL
+notice requirements.
 
 ### 3.4 Toolchain components linked into the Wasm module
 

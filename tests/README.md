@@ -44,11 +44,17 @@ Environment variables:
 ## Expected result
 
 All upstream inputs pass scan, JSON and extraction comparisons, plus the extra
-feature checks. Inputs whose extraction needs an external utility (for example
-`squashfs.bin`, which needs `sasquatch`, or `yaffs2.bin`, which needs `unyaffs`)
-are reported as `PARTIAL`: every file the Wasm build extracted must match the
-native build byte-for-byte, and files that only exist in the native tree come
-from external tools that cannot run in a browser.
+feature checks. In the shipped run the result is **22 inputs, 22 full pass, 0
+partial, 0 fail** and **11 checks, 11 pass, 0 fail**, because the test host has
+none of the 19 external extractor utilities installed: native binwalk also
+cannot extract those formats, so both builds fail the same way and the trees
+match.
+
+If native binwalk *does* have an external utility installed (for example
+`sasquatch` for `squashfs.bin`, or `unyaffs` for `yaffs2.bin`), that input is
+reported as `PARTIAL` instead: every file the Wasm build extracted must still
+match the native build byte-for-byte, and files that exist only in the native
+tree must come from external tools that cannot run in a browser.
 
 The web UI was also tested in a real Chromium browser with Playwright; see
 `docs/testing-results.md` for the list of browser checks and artifacts.

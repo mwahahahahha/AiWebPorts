@@ -7,7 +7,7 @@
 | Rust + Cargo | 1.100.1 (`rustc 1.100.1 (20ddd0171 2026-11-25)`) | native reference build and `wasm32-wasip1` target |
 | Rust target | `rustup target add wasm32-wasip1` | WASI compilation |
 | WASI SDK | 35.0 (`wasi-sdk-35.0-x86_64-linux`) | wasm32-wasip1 `clang`/`ar` for C-free/Wasm dependencies |
-| Node.js | 24 (any >= 20 with `DecompressionStream` not required; tests use `zlib`) | run the Node parity harness |
+| Node.js | 24 (any >= 20) | run the Node parity harness (`tests/` uses `node:zlib`; the browser UI needs `DecompressionStream`) |
 | Python 3 | 3.12 | sample generation and site packaging |
 | tar, gzip, curl | standard | packaging and fetching upstream inputs |
 | esbuild (optional) | 0.28.2 via npx in `scripts/build-shim.sh` | only when re-bundling `web/vendor/wasi-shim.js` |
@@ -81,8 +81,8 @@ python3 -m http.server 8000 -d web
 # open http://localhost:8000/
 ```
 
-The app is plain static files; no build step is needed to serve it. For an iframe-free local
-preview any static server works (`npx serve web`, `caddy file-server`, etc.).
+The app is plain static files; no build step is needed to serve it. Any static server works
+(`python3 -m http.server`, `npx serve web`, `caddy file-server`, etc.).
 
 ## 5. Deploy to Freebuff Sites (used for the live preview)
 
@@ -150,10 +150,12 @@ Branch: `binwalk` in `mwahahahahha/AiWebPorts`.
   workflow file; manual `workflow_dispatch`.
 - Steps: checkout → Rust 1.100.1 + `wasm32-wasip1` → install WASI SDK 35 → fetch upstream
   `26713972e3f` + check `patch -p1 --dry-run` → build native binary → `scripts/build-wasm.sh`
-  → run `tests/differential.mjs` against the freshly built Wasm module → commit
-  `web/wasm/binwalk.wasm.gz` only if it differs from the committed build.
+  → run `tests/differential.mjs` against the freshly built Wasm module → upload the rebuilt
+  engine as the `binwalk-wasm-rebuilt` workflow artifact.
 - This is the "compile things on a GitHub runner" path: it proves the shipped Wasm can be
-  reproduced from source and passes parity on a clean machine.
+  built from source and passes parity on a clean machine. It does **not** overwrite the
+  committed engine, so the browser-tested artifact in `web/wasm/` stays stable (a runner build
+  can differ by a few bytes while passing the same parity suite).
 
 ### Updating the app
 

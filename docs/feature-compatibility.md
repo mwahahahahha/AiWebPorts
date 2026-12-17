@@ -76,10 +76,16 @@ In the browser port:
    test machine even native binwalk lacked those utilities, so the 22/22 extraction comparison
    covers the built-in extractors only.
 
-The built-in extractor list (40): gzip, zlib, bzip2, lzma/xz, romfs, mbr, jpeg, png, bmp, gif,
-riff, tar, cpio, dtb, csman, matter_ota, qcow, arcadyan, android sparse, uefi, encfw, autel,
-dahua zip, dxbc, gpg, inflate, iso9660, jboot, jffs2, linux, mh01, pcap, pem, rar, srec, svg,
-swapped, trx, uimage, vxworks, wince, yaffs, plus archive-family formats etc. (see `binwalk -L`).
+The 40 signatures with built-in extractors (from `binwalk -L`, exact description column):
+Android sparse image; Arcadyan obfuscated LZMA; Autel obfuscated firmware; BMP image (Bitmap);
+bzip2 compressed data; CSman DAT file; D-Link Encrpted Image; D-Link MH01 firmware image;
+D-Link TLV firmware; Dahua ZIP archive; Device tree blob (DTB); DirectX shader bytecode;
+DKBS firmware header; DLK encrypted firmware; DMS firmware image; DOS Master Boot Record;
+GIF image; GPG signed file; gzip compressed data; JBOOT SCH2 header; JPEG image; Known
+encrypted firmware; LZMA compressed data; Matter OTA firmware; OpenSSL encryption; Pcap-NG
+capture file; PEM certificate; PEM private key; PEM public key; PNG image; RIFF image; RomFS
+filesystem; SHRS encrypted firmware; SVG image; TRX firmware image; uImage firmware image;
+VxWorks symbol table; Windows CE binary image; XZ compressed data; Zlib compressed file.
 
 ## 4. Output differences that are intentional
 
