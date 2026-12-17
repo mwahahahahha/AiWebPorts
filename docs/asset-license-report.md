@@ -33,7 +33,7 @@ The angr and angr-management license files both carry the copyright line of The 
 
 ## 2. Third-party Python packages (wheels in `web/wheels/`)
 
-The site ships 37 wheels. Each wheel keeps its upstream `*.dist-info` metadata and license files where the upstream distribution provides them; the port did not strip license metadata. The repacked wheels (angr, pyvex, capstone, CppHeaderParser, mulpyplexer, psutil shim) carry a `License:` field in METADATA; the mulpyplexer wheel includes the BSD-2-Clause `LICENSE` copied from its sdist.
+The site ships 37 wheels. Unmodified wheels keep their upstream `*.dist-info` metadata and license files. The repacked wheels (angr, pyvex, capstone, CppHeaderParser, mulpyplexer) keep the upstream license files where present and carry a `License:` field in METADATA; the mulpyplexer wheel includes the BSD-2-Clause `LICENSE` copied from its sdist. The psutil shim is original code written for this port.
 
 | Package / version | Role | License (upstream metadata) | Notes |
 | --- | --- | --- | --- |
