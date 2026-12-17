@@ -1,0 +1,153 @@
+/* Windows 11 Web Edition — window manager */
+
+.window-layer { position: absolute; inset: 0 0 48px 0; z-index: 200; pointer-events: none; }
+.window {
+  position: absolute; pointer-events: auto; display: flex; flex-direction: column;
+  background: var(--window-bg); color: var(--text); border-radius: 8px; overflow: hidden;
+  box-shadow: var(--win-shadow-inactive); min-width: 280px; min-height: 200px;
+  transition: box-shadow .16s ease; will-change: left, top, width, height;
+}
+.window.active { box-shadow: var(--win-shadow); }
+.window.maximized { border-radius: 0; }
+.window.bounds-anim { transition: left .2s cubic-bezier(.2, .8, .2, 1), top .2s cubic-bezier(.2, .8, .2, 1), width .2s cubic-bezier(.2, .8, .2, 1), height .2s cubic-bezier(.2, .8, .2, 1), box-shadow .16s ease; }
+.window.dragging, .window.resizing { transition: none; }
+.window.dragging .win-body, .window.resizing .win-body { pointer-events: none; }
+.window.opening { animation: winOpen .24s cubic-bezier(.16, 1, .3, 1); }
+.window.closing { animation: winClose .15s ease-in forwards; pointer-events: none; }
+.window.minimizing { animation: winMinimize .18s ease-in forwards; pointer-events: none; }
+.window.minimized { display: none; }
+.window.restoring { animation: winRestore .24s cubic-bezier(.16, 1, .3, 1); }
+@keyframes winOpen { from { opacity: 0; transform: scale(.94) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes winClose { to { opacity: 0; transform: scale(.96) translateY(6px); } }
+@keyframes winMinimize { to { opacity: 0; transform: translateY(60px) scale(.88); } }
+@keyframes winRestore { from { opacity: 0; transform: translateY(60px) scale(.9); } to { opacity: 1; transform: none; } }
+body.reduce-motion .window.opening, body.reduce-motion .window.closing, body.reduce-motion .window.minimizing, body.reduce-motion .window.restoring { animation-duration: .01s; }
+body.reduce-motion .window.bounds-anim { transition: none; }
+
+/* Title bar */
+.win-titlebar {
+  flex: none; height: 32px; display: flex; align-items: center; padding-left: 12px;
+  background: var(--titlebar); color: var(--text); user-select: none; -webkit-user-select: none;
+  border-bottom: 1px solid transparent;
+}
+.window.inactive .win-titlebar { color: var(--text-2); }
+.win-title-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.win-app-icon { width: 16px; height: 16px; object-fit: contain; flex: none; }
+.win-title { font-size: 12px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 1px; }
+.win-controls { display: flex; align-items: stretch; height: 32px; flex: none; }
+.win-ctrl {
+  width: 46px; height: 32px; border: 0; background: transparent; color: var(--text);
+  display: flex; align-items: center; justify-content: center; padding: 0; transition: background .08s ease, color .08s ease;
+}
+.win-ctrl:hover { background: var(--hover); }
+.win-ctrl:active { background: var(--pressed); }
+.win-ctrl.close:hover { background: #c42b1c; color: #fff; }
+.win-ctrl.close:active { background: #b22315; color: rgba(255, 255, 255, .85); }
+.win-ctrl .glyph { font-size: 10px; }
+.win-ctrl.max .glyph { font-size: 10px; }
+.win-max-wrap { position: relative; display: flex; }
+
+/* Snap layouts flyout */
+.snap-flyout {
+  position: absolute; top: 36px; right: 0; width: 304px; padding: 12px 12px 6px; z-index: 30;
+  background: var(--flyout-bg); border: 1px solid var(--flyout-stroke); border-radius: 8px;
+  box-shadow: var(--flyout-shadow); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px) scale(.98); transform-origin: top right;
+  transition: opacity .14s ease, transform .16s ease, visibility .14s ease; color: var(--text);
+}
+.snap-flyout.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.snap-flyout-title { font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.snap-options { display: flex; flex-direction: column; gap: 8px; }
+.snap-opt { display: grid; gap: 4px; height: 60px; }
+.snap-opt[data-layout="halves"] { grid-template-columns: 1fr 1fr; }
+.snap-opt[data-layout="wide-left"] { grid-template-columns: 2fr 1fr; }
+.snap-opt[data-layout="wide-right"] { grid-template-columns: 1fr 2fr; }
+.snap-opt[data-layout="quad"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.snap-cell { border: 1px solid transparent; border-radius: 4px; background: var(--hover-2); padding: 0; transition: background .1s ease, border-color .1s ease; }
+.snap-cell:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Snap preview overlay */
+.snap-preview {
+  position: absolute; z-index: 300; pointer-events: none; border-radius: 8px;
+  background: rgba(0, 120, 212, .22); border: 2px solid rgba(255, 255, 255, .72);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18); backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity .12s ease, left .12s ease, top .12s ease, width .12s ease, height .12s ease;
+}
+.snap-preview.show { opacity: 1; }
+
+/* Window body */
+.win-body { flex: 1; min-height: 0; min-width: 0; position: relative; overflow: hidden; background: var(--window-bg); display: flex; flex-direction: column; }
+.win-body > * { flex: 1; min-height: 0; min-width: 0; }
+.app-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px; color: var(--text-2); text-align: center; }
+.app-error .glyph { font-size: 36px; color: var(--text-3); }
+
+/* Resizers */
+.win-resizers { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.win-resizer { position: absolute; pointer-events: auto; }
+.res-n { top: -3px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.res-s { bottom: -3px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.res-e { right: -3px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.res-w { left: -3px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.res-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+.res-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+.res-se { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+.res-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+.window.maximized .win-resizers { display: none; }
+
+/* Per-app window chrome */
+.window.explorer-window { background: var(--explorer-mica); }
+.window.explorer-window .win-titlebar { background: var(--explorer-mica); }
+.window.explorer-window .win-body { background: var(--content); }
+.window.settings-window { background: var(--mica); }
+.window.settings-window .win-titlebar { background: var(--mica); }
+.window.settings-window .win-body { background: var(--mica); }
+.window.calc-window { background: var(--mica); }
+.window.calc-window .win-titlebar { background: var(--mica); }
+.window.calc-window .win-body { background: var(--mica); }
+.window.terminal-window { background: #0c0c0c; }
+.window.terminal-window .win-titlebar { background: #1f1f1f; color: #fff; }
+.window.terminal-window .win-ctrl { color: #fff; }
+.window.terminal-window .win-ctrl:hover { background: rgba(255, 255, 255, .1); }
+.window.terminal-window .win-ctrl.close:hover { background: #c42b1c; }
+.window.terminal-window .win-body { background: #0c0c0c; }
+.window.edge-window { background: #f3f3f3; }
+.window.edge-window .win-titlebar { background: #e8eef7; }
+.window.edge-window .win-body { background: #fff; }
+body.dark .window.edge-window { background: #202020; }
+body.dark .window.edge-window .win-titlebar { background: #1b2430; }
+body.dark .window.edge-window .win-body { background: #1b1b1b; }
+.window.paint-window { background: #f3f3f3; }
+.window.paint-window .win-titlebar { background: #f3f3f3; }
+.window.photos-window { background: #f3f3f3; }
+body.dark .window.photos-window { background: #202020; }
+.window.xbox-window { background: #101010; }
+.window.xbox-window .win-titlebar { background: #1a1a1a; color: #fff; }
+.window.xbox-window .win-ctrl { color: #fff; }
+.window.xbox-window .win-ctrl:hover { background: rgba(255, 255, 255, .1); }
+.window.xbox-window .win-ctrl.close:hover { background: #c42b1c; }
+.window.xbox-window .win-body { background: #101010; }
+.window.solitaire-window { background: #0b6b3a; }
+.window.solitaire-window .win-titlebar { background: #07522c; color: #fff; }
+.window.solitaire-window .win-ctrl { color: #fff; }
+.window.solitaire-window .win-ctrl:hover { background: rgba(255, 255, 255, .12); }
+.window.solitaire-window .win-ctrl.close:hover { background: #c42b1c; }
+.window.solitaire-window .win-body { background: #0b6b3a; }
+.window.linkedin-window { background: #f4f2ee; }
+.window.linkedin-window .win-titlebar { background: #f4f2ee; }
+.window.linkedin-window .win-body { background: #f4f2ee; }
+body.dark .window.linkedin-window { background: #1b1f23; }
+body.dark .window.linkedin-window .win-titlebar { background: #1b1f23; }
+body.dark .window.linkedin-window .win-body { background: #1b1f23; }
+.window.copilot-window { background: var(--mica); }
+.window.copilot-window .win-titlebar { background: var(--mica); }
+.window.copilot-window .win-body { background: var(--mica); }
+.window.store-window { background: var(--mica); }
+.window.store-window .win-titlebar { background: var(--mica); }
+.window.store-window .win-body { background: var(--mica); }
+.window.clock-window { background: var(--mica); }
+.window.clock-window .win-titlebar { background: var(--mica); }
+.window.clock-window .win-body { background: var(--mica); }
+.window.notepad-window { background: var(--mica); }
+.window.notepad-window .win-titlebar { background: var(--mica); }
+.window.notepad-window .win-body { background: var(--mica); }
+.window.office-window { background: var(--mica); }
