@@ -24,35 +24,38 @@ if [ ! -x "$JDK_HOME/bin/javac" ]; then
 fi
 
 mkdir -p "$OUT"
-echo "== 1/8 compile browser launcher =="
+echo "== 1/9 compile browser launcher =="
 CP="$(find "$GHIDRA_RELEASE/Ghidra" -path '*/lib/*.jar' -print | tr '\n' ':')"
 rm -rf "$ROOT/launcher/classes"
 mkdir -p "$ROOT/launcher/classes"
 find "$ROOT/launcher/src" -name '*.java' -print0 | xargs -0 "$JDK_HOME/bin/javac" -cp "$CP" -d "$ROOT/launcher/classes"
 "$JDK_HOME/bin/jar" --create --file "$ROOT/launcher/web-launcher.jar" -C "$ROOT/launcher/classes" .
 
-echo "== 2/8 stage trimmed Ghidra runtime ($PROFILE) =="
+echo "== 2/9 stage trimmed Ghidra runtime ($PROFILE) =="
 python3 "$ROOT/scripts/stage_runtime.py" "$GHIDRA_RELEASE/Ghidra" "$OUT/Ghidra" --profile "$PROFILE" --clean
 
-echo "== 3/8 extract original Ghidra images (PNG, unchanged) =="
+echo "== 3/9 extract original Ghidra images (PNG, unchanged) =="
 python3 "$ROOT/scripts/extract_assets.py" "$OUT/Ghidra" "$OUT/assets"
 
-echo "== 4/8 build single fat JAR =="
+echo "== 4/9 build single fat JAR =="
 python3 "$ROOT/scripts/build_fatjar.py" "$OUT/Ghidra" "$ROOT/launcher/web-launcher.jar" "$OUT/ghidra-web.jar"
 
-echo "== 5/8 generate single-JAR class lookup files =="
+echo "== 5/9 generate single-JAR class lookup files =="
 python3 "$ROOT/scripts/build_singlejar_index.py" "$OUT/Ghidra" "$OUT/ghidra-web.jar"
 
-echo "== 6/8 generate CheerpJ directory indexes (includes lookup files) =="
+echo "== 6/9 generate browser data-file index =="
+python3 "$ROOT/scripts/generate_data_index.py" "$OUT/Ghidra"
+
+echo "== 7/9 generate CheerpJ directory indexes (includes lookup files) =="
 python3 "$ROOT/scripts/generate_indexes.py" "$OUT/Ghidra"
 
-echo "== 7/8 write asset inventory =="
+echo "== 8/9 write asset inventory =="
 mkdir -p "$ROOT/docs"
 python3 "$ROOT/scripts/asset_inventory.py" "$OUT/Ghidra" \
   --out-json "$OUT/assets/asset-manifest.json" \
   --out-md "$ROOT/docs/asset-inventory.md"
 
-echo "== 8/8 copy Ghidra help documents, licenses and port reports =="
+echo "== 9/9 copy Ghidra help documents, licenses and port reports =="
 mkdir -p "$OUT/docs" "$OUT/licenses"
 # HTML help documents loaded by Ghidra's JavaHelp (e.g. docs/WhatsNew.html).
 # The large API Javadoc zip and C header stubs are not needed at runtime.

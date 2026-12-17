@@ -25,7 +25,7 @@ html, body {
   width: 100vw;
   height: 100vh;
 }
-#display { z-index: 1; }
+#display z-index: 1; }
 
 /* Boot overlay: covers the stage until Ghidra creates its windows. */
 #boot {
@@ -53,13 +53,16 @@ html, body {
 }
 .boot-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
 .boot-head img { border-radius: 8px; flex: none; }
-.boot-head h1 { margin: 0; font-size: 26px; letter-spacing: 0.2px; font-weight: 650; }
+.boot-head h1 { margin: 0; font-size: 26px; letter-spcing: 0.2px; font-weight: 650; }
 .boot-head h1 span { color: var(--accent); font-weight: 500; }
 .boot-head .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-#boot-status { margin: 0 0 10px; font-size: 14px; min-height: 20px; }
+#boot-status { margin: 0 0 4px; font-size: 14px; min-height: 20px; }
 #boot-status.error { color: var(--err); font-weight: 600; }
+#boot-detail { margin: 0 0 10px; min-height: 17px; font: 11.5px/1.45 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar { height: 6px; border-radius: 4px; background: #0c0e10; overflow: hidden; margin-bottom: 16px; }
-#boot-bar { height: 100%; width: 4%; background: linear-gradient(90deg, #cf7f20, var(--accent)); transition: width 0.5s ease; }
+#boot-bar { height: 100%; width: 4%; background: linear-gradient(90deg, #cf7f20, var(--accent), #cf7f20); background-size: 200% 100%; transition: width 0.5s ease; }
+#boot-bar.busy { animation: bar-busy 1.5s linear infinite; }
+@keyframes bar-busy { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 #boot-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 #boot-steps li { display: flex; align-items: center; gap: 8px; }
 #boot-steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--border); background: transparent; flex: none; }

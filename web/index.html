@@ -39,18 +39,19 @@
         </div>
       </div>
       <p id="boot-status">Loading CheerpJ 5.0 (Java 25 preview)&hellip;</p>
+      <p id="boot-detail" aria-live="off"></p>
       <div class="bar"><div id="boot-bar"></div></div>
       <ol id="boot-steps">
         <li data-step="runtime">Start CheerpJ browser JVM</li>
         <li data-step="jar">Load Ghidra runtime (ghidra-web.jar)</li>
-        <li data-step="modules">Discover Ghidra modules and themes</li>
+        <li data-step="modules">Load Ghidra modules, themes and services</li>
         <li data-step="ui">Open Ghidra windows</li>
       </ol>
       <details id="boot-details">
         <summary>Startup log</summary>
         <pre id="boot-log"></pre>
       </details>
-      <p class="fine">First start downloads the runtime and Ghidra data (about 100&nbsp;MB). Later starts reuse browser cache. Ghidra 12.2 is Apache-2.0 licensed. Browser JVM: CheerpJ Community Edition (personal / non-business use; see <a href="docs/asset-license-report.md">licensing notes</a>).</p>
+      <p class="fine">First start downloads the runtime and Ghidra data (about 100&nbsp;MB) and can take a few minutes. Keep this tab open while the boot bar is moving. Later starts reuse the browser cache. Ghidra 12.2 is Apache-2.0 licensed. Browser JVM: CheerpJ Community Edition (personal / non-business use; see <a href="docs/asset-license-report.md">licensing notes</a>).</p>
     </div>
   </div>
 
