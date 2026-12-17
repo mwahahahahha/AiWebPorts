@@ -39,9 +39,11 @@ node ../server.mjs
 # open http://127.0.0.1:3001/
 ```
 
-The first start downloads the CheerpJ runtime, `ghidra-web.jar` (75.7 MiB) and the Ghidra
-runtime tree. It takes a few minutes in a cold preview browser. Accept the Ghidra User
-Agreement dialog when it appears.
+The first start downloads the CheerpJ runtime, `ghidra-web.jar` (75.8 MiB) and the Ghidra
+runtime tree. The boot screen lists the current step and the latest log line. In the cloud
+test browser the Ghidra User Agreement appeared about 30-50 seconds after page load and the
+front end was ready about 40 seconds after accepting. Accept the Ghidra User Agreement
+dialog when it appears.
 
 The live site runs on **Freebuff Sites**. It uses a small Worker (`site/worker.js`) that
 serves the static build, adds HTTP Range responses for CheerpJ and rebuilds
@@ -71,15 +73,20 @@ web profile.
    the original class: it generates file IDs without `ServerSocket` (CheerpJ lacks the
    native `UnixDispatcher.init`). `launcher/src/ghidra/app/plugin/core/osgi/OSGiParallelLock.java`
    is a no-op drop-in for the scripting plugin lock that calls `FileChannel.lock()`.
-   All launcher classes are linked first in the fat JAR.
+   `launcher/src/ghidra/framework/GModule.java` is a drop-in that reads the generated
+   `web-data-index.txt` for file-by-extension lookups instead of probing every file in
+   every module `data/` directory over HTTP. All launcher classes are linked first in the
+   fat JAR.
 2. `scripts/build_fatjar.py` merges the 96 selected Ghidra module JARs and the launcher
    into `web/ghidra-web.jar`.
 3. `scripts/build_singlejar_index.py` generates `EXTENSION_POINT_CLASSES` and
    `classModuleTree` so Ghidra's class search does not re-download the fat JAR with
    `JarFile` (which stalled under CheerpJ).
-4. `scripts/generate_indexes.py` writes CheerpJ `index.list` files and empty `index.html`
+4. `scripts/generate_data_index.py` writes `web/Ghidra/web-data-index.txt` (46 modules,
+   557 data files) for the `GModule` drop-in.
+5. `scripts/generate_indexes.py` writes CheerpJ `index.list` files and empty `index.html`
    markers so Java `File.listFiles()` and `File.isDirectory()` work on static hosting.
-5. `web/index.html`, `web/app.js` and `web/styles.css` provide the boot screen, log viewer
+6. `web/index.html`, `web/app.js` and `web/styles.css` provide the boot screen, log viewer
    and CheerpJ display integration.
 
 ## Repository layout
