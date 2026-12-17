@@ -64,7 +64,7 @@ Result of the final run:
 PASS  landing page loads — Mindustry Web — Play Mindustry in your browser
 PASS  engine starts and main menu is ready — phase=running, saveLabel=Saved
 PASS  sandbox game starts and creates a save — save /data/saves/0.msav created
-PASS  backup export downloads a valid file — 42 files, 319594 bytes
+PASS  backup export downloads a valid file — 42 files, 318534 bytes
 PASS  reload restores saves and loads the save — Welcome back — 1 campaign save and 42 stored files found in this browser.
 PASS  offline cache completes and offline reload starts the game — Ready — the game is cached for offline play.
 PASS  erase local data clears saves — Single-player saves stay in this browser. No account needed.
