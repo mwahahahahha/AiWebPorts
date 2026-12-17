@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "archive": "support.tar.gz",
+  "archiveSha256": "53abf8845c7c3a4acecefaf1e4de154a230de443284739e3d6e0dfb40a65bb6b",
+  "archiveBytes": 8821383,
+  "uncompressedBytes": 53269704,
+  "fileCount": 1435,
+  "upstreamSupportVersion": "2019-03-08",
+  "upstreamSupportUrl": "https://github.com/avast/retdec-support/releases/download/2019-03-08/retdec-support_2019-03-08.tar.xz",
+  "upstreamSupportSha256": "629351609bca0f4b8edbd4e53789192305256aeb908e953f5546e121a911d54e",
+  "mountPath": "/retdec/share/retdec",
+  "included": [
+    "decompiler-config.json",
+    "support/LICENSE",
+    "support/version.txt",
+    "support/version-yarac.txt",
+    "support/generic/types/",
+    "support/generic/yara_patterns/signsrch/",
+    "support/generic/yara_patterns/tools/",
+    "support/ordinals/"
+  ],
+  "excluded": [
+    {
+      "path": "support/generic/yara_patterns/static-code/",
+      "reason": "1.09 GB precompiled statically-linked library signature database; optional post-processing signatures, omitted to keep the static web build small."
+    }
+  ],
+  "config": {
+    "source": "RetDec v5.0 src/retdec-decompiler/decompiler-config.json",
+    "staticSignPaths": []
+  },
+  "buildInputs": {
+    "retdecTag": "v5.0",
+    "retdecCommit": "53e55b4b26e9b843787f0e06d867441e32b1604e",
+    "yaracVersion": "4.2.0",
+    "yaraVersion": "4.2.0-rc1"
+  }
+}
