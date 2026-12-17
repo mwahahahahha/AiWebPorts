@@ -4,7 +4,7 @@
   "wiresharkVersion": "5.0.0",
   "license": "GPL-2.0-or-later",
   "source": "https://www.npmjs.com/package/@goodtools/wiregasm",
-  "builtAt": "2026-12-17T15:25:28.136Z",
+  "builtAt": "2026-12-17T15:26:12.925Z",
   "assets": {
     "wiregasm.wasm.gz": {
       "bytes": 21500452,
