@@ -1,0 +1,66 @@
+name: Sync sources and prebuilt artifacts
+
+# The `angr` branch mirrors the sources and binary build outputs that produced
+# the deployed preview site.  Instead of uploading binaries or pasting all
+# sources through the GitHub API, this workflow downloads:
+#   * /source/angr-web-port-source.tar.gz  - every text source, script, config,
+#     test and report packaged by scripts/package_site.py
+#   * the prebuilt wheels (~24 MB), original image/font assets, the compiled
+#     sample ELF and docs screenshots via scripts/pull_artifacts_from_site.py
+# and commits the result to `angr`.
+#
+# Re-run manually after a deployment (Actions -> Run workflow), or update
+# SITE_URL below and push.  The same build can always be reproduced without
+# the site by running scripts/build_all.sh.
+
+on:
+  push:
+    branches: [angr]
+    paths:
+      - ".github/workflows/sync-artifacts.yml"
+      - "scripts/pull_artifacts_from_site.py"
+      - "web/wheels/packages.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-angr
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: angr
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull sources and binary artifacts from the deployed site
+        env:
+          SITE_URL: https://angr-9-2-99-web-port-kukctc-preview.freebuff.site
+        run: |
+          set -euo pipefail
+          curl -fsSL "$SITE_URL/source/angr-web-port-source.tar.gz" -o /tmp/angr-web-port-source.tar.gz
+          echo "source archive: $(stat -c %s /tmp/angr-web-port-source.tar.gz) bytes"
+          tar -xzf /tmp/angr-web-port-source.tar.gz -C .
+          python3 scripts/pull_artifacts_from_site.py
+
+      - name: Commit files when they changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Branch already in sync with the deployed build."
+            exit 0
+          fi
+          git commit -m "chore: sync angr web port sources and prebuilt artifacts from the deployed site"
+          git push
