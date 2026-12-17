@@ -1,0 +1,86 @@
+name: Build Wireshark Web
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [Wireshark]
+    paths-ignore:
+      - 'web/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'NOTICE'
+      - 'LICENSE'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-wireshark-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, test and publish web/
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install pinned dependencies
+        run: npm ci
+
+      - name: Run engine regression tests
+        run: node tests/engine-regression.mjs
+
+      - name: Build static web app
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -s dist/assets/wiregasm.worker-*.js
+          test -f dist/engine/wiregasm.wasm.gz
+          test -f dist/engine/wiregasm.data.gz
+          test -f dist/logo/wslogo-outlined.svg
+          test -f dist/licenses/WIRESHARK-GPL-2.0.txt
+          test -f dist/samples/http.cap
+          test "$(ls dist/icons/ws/*.svg | wc -l)" -eq 98
+          test -z "$(grep -R -l 'from"ws"\|from \"ws\"\|require(\"ws\")' dist/assets/*.js || true)"
+          echo "Build output verified:"
+          du -sh dist
+          ls -lh dist/engine
+
+      - name: Upload static build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wireshark-web-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit generated web/ directory
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf web
+          cp -a dist web
+          git add -A web
+          if git diff --cached --quiet; then
+            echo "web/ artifacts are unchanged."
+          else
+            git commit -m "Build Wireshark Web static artifacts [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
