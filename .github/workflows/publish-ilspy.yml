@@ -1,0 +1,53 @@
+name: Publish ILSpy branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      page_url:
+        description: Temporary payload page URL
+        required: true
+      sha256:
+        description: Expected SHA-256 of the payload archive
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify payload
+        env:
+          PAGE_URL: ${{ inputs.page_url }}
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          PAGE=$(curl -fsSL --retry 3 --max-time 60 "$PAGE_URL")
+          DL=$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles[.]org/dl/[^" ]+' | head -1)
+          test -n "$DL"
+          echo "Downloading payload from $DL"
+          curl -fsSL --retry 3 --max-time 240 "$DL" -o /tmp/ilspy-payload.tar.gz
+          echo "$EXPECTED_SHA  /tmp/ilspy-payload.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/payload
+          tar -xzf /tmp/ilspy-payload.tar.gz -C /tmp/payload
+          test -f /tmp/payload/site/index.html
+          test -f /tmp/payload/README.md
+
+      - name: Push ILSpy branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ILSpy
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/payload/. .
+          git add -A
+          git commit -m "Add ILSpy web port source and built static site"
+          git push --force origin ILSpy
