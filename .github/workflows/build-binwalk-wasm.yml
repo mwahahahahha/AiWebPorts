@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: binwalk-build
@@ -64,15 +64,9 @@ jobs:
           BINWALK_WASM: ${{ github.workspace }}/web/wasm/binwalk.wasm.gz
         run: node tests/differential.mjs
 
-      - name: Commit refreshed Wasm engine if it changed
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/wasm/binwalk.wasm.gz
-          if git diff --cached --quiet; then
-            echo "Wasm engine is byte-identical to the committed build."
-          else
-            git commit -m "Rebuild binwalk Wasm engine from source"
-            git push origin HEAD:binwalk
-          fi
+      - name: Upload rebuilt engine as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: binwalk-wasm-rebuilt
+          path: web/wasm/binwalk.wasm.gz
+          if-no-files-found: error
