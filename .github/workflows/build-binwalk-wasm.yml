@@ -1,0 +1,78 @@
+name: Build binwalk WebAssembly and test parity
+
+on:
+  push:
+    branches: [binwalk]
+    paths:
+      - "rust/**"
+      - "scripts/build-wasm.sh"
+      - "tests/**"
+      - ".github/workflows/build-binwalk-wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binwalk-build
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout binwalk branch
+        uses: actions/checkout@v4
+        with:
+          ref: binwalk
+          fetch-depth: 0
+
+      - name: Install Rust 1.100.1 with wasm32-wasip1 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-wasip1
+
+      - name: Install WASI SDK 35
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o /tmp/wasi-sdk.tar.gz \
+            https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz
+          tar -xzf /tmp/wasi-sdk.tar.gz -C /opt
+          echo "WASI_SDK_PATH=/opt/wasi-sdk-35.0-x86_64-linux" >> "$GITHUB_ENV"
+
+      - name: Fetch pinned upstream source and test inputs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upstream
+          curl -fsSL --retry 5 \
+            https://github.com/ReFirmLabs/binwalk/archive/26713972e3f9f52dc37d4a421c4554b0bd9e82ef.tar.gz \
+            | tar -xz --strip-components=1 -C /tmp/upstream
+          patch -p1 --dry-run -d /tmp/upstream < rust/patches/binwalk-wasm-3.1.1.patch > /dev/null
+          echo "Patch applies cleanly to upstream 26713972e3f9f52dc37d4a421c4554b0bd9e82ef"
+
+      - name: Build native binwalk (reference binary)
+        run: cargo build --release --locked --manifest-path rust/Cargo.toml
+
+      - name: Build Wasm binwalk (wasm32-wasip1)
+        run: scripts/build-wasm.sh
+
+      - name: Run differential parity tests (Wasm vs native)
+        env:
+          BINWALK_UPSTREAM: /tmp/upstream
+          BINWALK_NATIVE: ${{ github.workspace }}/rust/target/release/binwalk
+          BINWALK_WASM: ${{ github.workspace }}/web/wasm/binwalk.wasm.gz
+        run: node tests/differential.mjs
+
+      - name: Commit refreshed Wasm engine if it changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/wasm/binwalk.wasm.gz
+          if git diff --cached --quiet; then
+            echo "Wasm engine is byte-identical to the committed build."
+          else
+            git commit -m "Rebuild binwalk Wasm engine from source"
+            git push origin HEAD:binwalk
+          fi
