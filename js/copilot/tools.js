@@ -6,7 +6,7 @@ import { state, setSetting } from '../state.js';
 import { ALL_APPS, APPS, appMeta, WALLPAPERS, ACCENTS } from '../data.js';
 import { esc, formatBytes, extOf } from '../util.js';
 import {
-  getBranchCatalog, getBranchApp, getBranchServiceWorkerState, getBranchCacheStatus,
+  getBranchCatalog, getBranchCatalogSource, getBranchApp, getBranchServiceWorkerState, getBranchCacheStatus,
   setBranchCacheEnabled, clearBranchCache, branchAppUrl, branchAppSourceText,
 } from '../branch-apps.js';
 import { runTerminalCommand } from '../apps/terminal.js';
@@ -341,6 +341,26 @@ function elementInfo(el, root) {
     checked: tag === 'input' ? !!el.checked : undefined,
     disabled: !!el.disabled,
   };
+}
+
+function findElementByText(root, phrase) {
+  const q = norm(phrase);
+  if (!q) return null;
+  const els = Array.from(root.querySelectorAll('button, a[href], input, textarea, select, [role="button"], [role="tab"], [contenteditable="true"], label'));
+  let exact = null, partial = null;
+  for (const el of els) {
+    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 1, height: 1 };
+    if (!rect.width && !rect.height && !el.isContentEditable) continue;
+    const tag = el.tagName.toLowerCase();
+    const raw = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+    const label = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('placeholder') || '';
+    const value = (tag === 'input' || tag === 'textarea' || tag === 'select') ? String(el.value || '') : '';
+    const candidates = [raw, label, value].map(norm).filter(Boolean);
+    if (!candidates.length) continue;
+    if (candidates.includes(q)) { if (!exact) exact = el; }
+    else if (!partial && candidates.some(c => c.includes(q))) partial = el;
+  }
+  return exact || partial;
 }
 
 // ---------------------------------------------------------------------------
@@ -722,17 +742,24 @@ const handlers = {
     });
   },
 
-  async ui_action({ action = 'click', selector = '', value = '', app = '', windowId = '', scope = 'app' } = {}) {
+  async ui_action({ action = 'click', selector = '', text = '', value = '', app = '', windowId = '', scope = 'app' } = {}) {
     const { root, label } = getScopeRoot({ app, windowId, scope });
     if (!root) return fail('No window to control', 'Open the app first.');
     const act = String(action || '').toLowerCase();
-    if (!selector) return fail('Selector is required', 'Use ui_inspect to find an element selector first.');
-    let el;
-    try { el = root.querySelector(selector); } catch (_) { el = null; }
-    if (!el) return fail(`Element not found: ${selector}`, `No element matches "${selector}" in ${label || 'the window'}. Use ui_inspect to see selectors.`);
+    if (!selector && !text) return fail('Selector or text is required', 'Use ui_inspect to find an element selector, or pass text.');
+    let targetName = selector;
+    let el = null;
+    if (selector) {
+      try { el = root.querySelector(selector); } catch (_) { el = null; }
+      targetName = selector;
+    } else if (text) {
+      el = findElementByText(root, text);
+      targetName = text;
+    }
+    if (!el) return fail(`Element not found: ${targetName}`, `No element matches "${targetName}" in ${label || 'the window'}. Use ui_inspect to see selectors.`);
     if (act === 'click') {
       el.click();
-      return ok(`Clicked ${elementInfo(el, root).text || selector} in ${label}`, { selector, tag: el.tagName.toLowerCase() });
+      return ok(`Clicked ${elementInfo(el, root).text || targetName} in ${label}`, { selector: targetName, tag: el.tagName.toLowerCase() });
     }
     if (act === 'fill' || act === 'set_value' || act === 'type') {
       const tag = el.tagName.toLowerCase();
@@ -756,7 +783,7 @@ const handlers = {
       } else {
         return fail('Element cannot take text', `"${selector}" is not an input, text area, select or editable area.`);
       }
-      return ok(`Filled ${selector} in ${label}`, { selector, value: String(value).slice(0, 200) });
+      return ok(`Filled ${targetName} in ${label}`, { selector: targetName, value: String(value).slice(0, 200) });
     }
     if (act === 'key' || act === 'press') {
       const key = String(value || selector || 'Enter');
@@ -770,7 +797,7 @@ const handlers = {
     }
     if (act === 'focus') {
       el.focus?.();
-      return ok(`Focused ${selector} in ${label}`, { selector });
+      return ok(`Focused ${targetName} in ${label}`, { selector: targetName });
     }
     return fail(`Unknown UI action: ${action}`, 'Use click, fill or key.');
   },
@@ -783,7 +810,7 @@ const handlers = {
         sourceText: branchAppSourceText(a), license: a.license, sizeHint: a.sizeHint,
         description: a.description, running: WM.isAppRunning(a.id),
       }));
-      return ok(`${apps.length} GitHub branch apps available`, { apps, catalogSource: getBranchCatalogSource ? getBranchCatalogSource() : '' });
+      return ok(`${apps.length} GitHub branch apps available`, { apps, catalogSource: getBranchCatalogSource() });
     }
     if (act === 'status') {
       const st = await getBranchCacheStatus();
@@ -835,7 +862,7 @@ export const TOOL_SPECS = [
   { name: 'read_agent_md', description: 'Read the agent.md memory file.', parameters: { type: 'object', properties: {} } },
   { name: 'update_agent_md', description: 'Create or update agent.md memory. Use append=true to add text.', parameters: { type: 'object', properties: { content: { type: 'string' }, append: { type: 'boolean' } }, required: ['content'] } },
   { name: 'ui_inspect', description: 'Inspect the active or named app window (or scope "shell"): visible text and interactive elements with selectors.', parameters: { type: 'object', properties: { app: { type: 'string' }, windowId: { type: 'string' }, scope: { type: 'string' }, includeHtml: { type: 'boolean' } } } },
-  { name: 'ui_action', description: 'Interact with any app UI. action: click, fill (or set_value), key. Pass CSS selector and value.', parameters: { type: 'object', properties: { action: { type: 'string' }, selector: { type: 'string' }, value: { type: 'string' }, app: { type: 'string' }, scope: { type: 'string' } }, required: ['action', 'selector'] } },
+  { name: 'ui_action', description: 'Interact with any app UI. action: click, fill (or set_value/type), key, focus. Pass a CSS selector or visible text (for buttons/links/fields), plus value for fill.', parameters: { type: 'object', properties: { action: { type: 'string' }, selector: { type: 'string' }, text: { type: 'string' }, value: { type: 'string' }, app: { type: 'string' }, scope: { type: 'string' } }, required: ['action'] } },
   { name: 'branch_apps', description: 'Manage GitHub branch apps. action: list, status, set_cache (enabled=true/false), clear_cache, open (app=id).', parameters: { type: 'object', properties: { action: { type: 'string' }, app: { type: 'string' }, enabled: { type: 'boolean' } } } },
 ];
 

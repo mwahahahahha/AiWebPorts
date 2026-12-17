@@ -1,13 +1,13 @@
 // Copilot — optional AI companion with installable local models, agent.md memory
 // and deep tool access to apps, files, Terminal, settings and GitHub branch apps.
-import { G, WALLPAPERS } from '../data.js';
+import { G } from '../data.js';
 import { state, setSetting, getKv, setKv } from '../state.js';
 import { esc, fmtDateTime, formatBytes } from '../util.js';
 import { showToast } from '../ui.js';
 import * as WM from '../wm.js';
 import * as VFS from '../vfs.js';
 import {
-  MODELS, RAM_OPTIONS, RATING_KEYS, getModel, findVariantById, defaultVariant,
+  MODELS, RAM_OPTIONS, RATING_KEYS, findVariantById, defaultVariant,
   variantRam, variantDownloadGB, formatGB, variantRatings, activeModelInfo,
 } from '../copilot/catalog.js';
 import {
@@ -130,6 +130,7 @@ export async function mountCopilot(ctx) {
 
   function build() {
     if (S.closed) return;
+    syncBridge();
     if (!isEnabled()) {
       root.innerHTML = offScreenHtml();
       ctx.setTitle('Copilot (off)');
@@ -392,16 +393,17 @@ export async function mountCopilot(ctx) {
       .map(([id]) => findVariantById(id)).filter(Boolean);
     let actions = '';
     if (installedThis) {
+      const overRam = !fits;
       actions += activeThis
         ? '<span class="cp-status-pill ok">Active</span>'
-        : `<button type="button" class="btn primary cp-btn-sm" data-use="${esc(sel.id)}" ${busyThis || installingAny ? 'disabled' : ''}>${busyThis ? 'Loading…' : 'Use'}</button>`;
+        : `<button type="button" class="btn primary cp-btn-sm" data-use="${esc(sel.id)}" ${busyThis || installingAny || overRam ? 'disabled' : ''} title="${overRam ? `Needs ${needRam} GB RAM. Pick ${needRam} GB above first.` : ''}">${busyThis ? 'Loading…' : overRam ? `Needs ${needRam} GB` : 'Use'}</button>`;
       actions += `<button type="button" class="btn cp-btn-sm" data-uninstall="${esc(sel.id)}" ${installingAny ? 'disabled' : ''}>Uninstall</button>`;
     } else {
       const disabled = !fits || installingAny || !gpuOk;
       const title = !fits ? `Needs ${needRam} GB RAM. Pick ${needRam} GB above first.` : !gpuOk ? 'WebGPU is not available.' : installingAny ? 'Wait for the current install to finish.' : '';
       actions += `<button type="button" class="btn primary cp-btn-sm" data-install="${esc(sel.id)}" ${disabled ? 'disabled' : ''} title="${esc(title)}">${installingThis ? 'Installing…' : !fits ? `Needs ${needRam} GB` : errorThis ? 'Retry' : `Install`}</button>`;
     }
-    const installedLine = installedList.length ? `<div class="cp-installed"><span>Installed versions:</span>${installedList.map(x => `<button type="button" class="cp-installed-pill ${S.prefs.active === x.variant.id ? 'active' : ''}" data-use="${esc(x.variant.id)}" ${installingAny ? 'disabled' : ''}>${esc(x.variant.quant)}${x.variant.context ? ' ' + esc(x.variant.context) : ''}${S.prefs.active === x.variant.id ? ' · active' : ''}</button>`).join('')}</div>` : '';
+    const installedLine = installedList.length ? `<div class="cp-installed"><span>Installed versions:</span>${installedList.map(x => `<button type="button" class="cp-installed-pill ${S.prefs.active === x.variant.id ? 'active' : ''}" data-use="${esc(x.variant.id)}" ${installingAny || variantRam(x.variant) > Number(S.prefs.ram) ? 'disabled' : ''} title="${variantRam(x.variant) > Number(S.prefs.ram) ? `Needs ${variantRam(x.variant)} GB RAM` : ''}">${esc(x.variant.quant)}${x.variant.context ? ' ' + esc(x.variant.context) : ''}${S.prefs.active === x.variant.id ? ' · active' : ''}</button>`).join('')}</div>` : '';
     const progressHtml = installingThis ? `<div class="cp-install-progress" data-progress-variant="${esc(sel.id)}">
         <div class="cp-progress-bar"><i style="width:${Math.round((S.install.progress || 0) * 100)}%"></i></div>
         <div class="cp-progress-text">${Math.round((S.install.progress || 0) * 100)}% · ${esc(S.install.text || 'Loading model…')}</div>
@@ -831,12 +833,18 @@ export async function mountCopilot(ctx) {
   };
   window.addEventListener('settings-change', onSettings);
 
-  // Bridge used by the Terminal `ai` command.
-  window.__win11Copilot = {
-    owner: ownerId,
-    ask: async prompt => quickAsk(prompt),
-    open: prompt => ctx.openApp('copilot', prompt ? { prompt } : {}),
-  };
+  // Bridge used by the Terminal `ai` command. Removed while Copilot is off.
+  function syncBridge() {
+    if (isEnabled()) {
+      window.__win11Copilot = {
+        owner: ownerId,
+        ask: async prompt => quickAsk(prompt),
+        open: prompt => ctx.openApp('copilot', prompt ? { prompt } : {}),
+      };
+    } else if (window.__win11Copilot && window.__win11Copilot.owner === ownerId) {
+      delete window.__win11Copilot;
+    }
+  }
 
   build();
 

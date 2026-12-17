@@ -1,6 +1,6 @@
 // GitHub branch apps: RetDec, Rizin, angr, Ghidra and Mindustry in OS windows.
 import { G } from '../data.js';
-import { state, setSetting } from '../state.js';
+import { state } from '../state.js';
 import { esc, formatBytes } from '../util.js';
 import { showToast } from '../ui.js';
 import {

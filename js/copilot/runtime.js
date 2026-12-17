@@ -3,10 +3,10 @@ import { state, getKv, setKv } from '../state.js';
 import { ALL_APPS, appMeta } from '../data.js';
 import * as WM from '../wm.js';
 import {
-  MODELS, DEFAULT_PREFS, RAM_OPTIONS, getModel, findVariantById, defaultVariant,
+  DEFAULT_PREFS, RAM_OPTIONS, getModel, findVariantById, defaultVariant,
   activeModelInfo, variantRam, ratingText,
 } from './catalog.js';
-import { executeTool, TOOL_SPECS, readAgentMd, AGENT_MD_NAME } from './tools.js';
+import { executeTool, TOOL_SPECS, readAgentMd } from './tools.js';
 import { runAgentCore, resetAgentContext } from './agent.js';
 import { getBranchCatalog } from '../branch-apps.js';
 
@@ -52,6 +52,9 @@ export async function initPrefs() {
       if (!findVariantById(id)) delete next.installed[id];
     }
     if (next.active !== 'agent-core' && !next.installed[next.active]) { next.active = 'agent-core'; next.activeBase = 'agent-core'; }
+    // A lowered RAM limit must not keep an over-limit neural model active.
+    const activeFound = next.active !== 'agent-core' ? findVariantById(next.active) : null;
+    if (activeFound && variantRam(activeFound.variant) > next.ram) { next.active = 'agent-core'; next.activeBase = 'agent-core'; }
     prefs = next;
     prefsLoaded = true;
     return prefs;
@@ -72,7 +75,14 @@ export async function savePrefs(patch = {}) {
 export async function setRam(gb) {
   const value = Number(gb);
   const ram = RAM_OPTIONS.some(r => r.gb === value) ? value : DEFAULT_PREFS.ram;
-  await savePrefs({ ram });
+  const activeFound = prefs.active !== 'agent-core' ? findVariantById(prefs.active) : null;
+  if (activeFound && variantRam(activeFound.variant) > ram) {
+    // Switch back to Agent Core when the active model no longer fits the chosen RAM.
+    await savePrefs({ ram, active: 'agent-core', activeBase: 'agent-core' });
+    resetAgentContext();
+  } else {
+    await savePrefs({ ram });
+  }
   return prefs;
 }
 
@@ -207,6 +217,8 @@ export async function activateVariant(variantId) {
   const found = findVariantById(variantId);
   if (!found) throw new Error('Unknown model.');
   if (!prefs.installed[variantId]) throw new Error('Install this model first.');
+  const needRam = variantRam(found.variant);
+  if (needRam > prefs.ram) throw new Error(`This model needs ${needRam} GB RAM, but this PC is set to ${prefs.ram} GB. Raise the RAM setting first.`);
   await loadNeuralModel(variantId);
   await savePrefs({ active: variantId, activeBase: found.model.id, variantChoice: { ...prefs.variantChoice, [found.model.id]: variantId } });
   resetAgentContext();
@@ -350,6 +362,17 @@ function parseToolJson(content) {
   return null;
 }
 
+function modelRequestWithWatchdog(eng, req, ms = 120000) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(async () => {
+      try { await eng.interruptGenerate?.(); } catch (_) {}
+      reject(new Error(`The model did not answer within ${Math.round(ms / 1000)} seconds and was stopped. Try a shorter request, a smaller model, or switch to Agent Core.`));
+    }, ms);
+  });
+  return Promise.race([eng.chat.completions.create(req), timeout]).finally(() => clearTimeout(timer));
+}
+
 async function runNeuralModel({ active, prefs: p, text, history, memory, onTool, onEvent }) {
   const toolsLog = [];
   const doTool = async (name, args) => {
@@ -387,10 +410,10 @@ async function runNeuralModel({ active, prefs: p, text, history, memory, onTool,
     };
     if (nativeTools) { req.tools = toolDefs; req.tool_choice = 'auto'; }
     try {
-      resp = await engineInstance.chat.completions.create(req);
+      resp = await modelRequestWithWatchdog(engineInstance, req, 120000);
     } catch (err) {
       const msg = String(err && err.message || err);
-      if (nativeTools) {
+      if (nativeTools && !/did not answer within/i.test(msg)) {
         nativeTools = false;
         messages[0] = { role: 'system', content: basePrompt + jsonNote };
         continue;
@@ -432,6 +455,15 @@ async function runNeuralModel({ active, prefs: p, text, history, memory, onTool,
 export async function runCopilotTurn({ text, history = [], onTool, onEvent } = {}) {
   await initPrefs();
   const active = activeModelInfo(prefs);
+  if (state.settings.copilotEnabled === false) {
+    return { text: 'Copilot is turned off. Turn it on from Start > Copilot or in Copilot Options.', tools: [], engine: 'Copilot', error: 'disabled' };
+  }
+  if (!active.builtin && active.variant && variantRam(active.variant) > prefs.ram) {
+    return {
+      text: `${active.name} needs ${variantRam(active.variant)} GB RAM, but this PC is set to ${prefs.ram} GB. Raise the RAM setting in the Models tab, pick a smaller model, or switch to Agent Core.`,
+      tools: [], engine: active.name, error: 'ram',
+    };
+  }
   const memory = checkMemory({ force: /agent\.md|remember|memory|forget/i.test(String(text || '')) });
   if (memory.event) onEvent?.({ ...memory.event });
   if (active.builtin) {
@@ -453,9 +485,12 @@ export async function runCopilotTurn({ text, history = [], onTool, onEvent } = {
 
 export async function quickAsk(prompt) {
   await initPrefs();
+  if (state.settings.copilotEnabled === false) throw new Error('Copilot is turned off. Turn it on from Start > Copilot or in Copilot Options.');
   const active = activeModelInfo(prefs);
+  if (!active.builtin && active.variant && variantRam(active.variant) > prefs.ram) {
+    throw new Error(`${active.name} needs ${variantRam(active.variant)} GB RAM, but this PC is set to ${prefs.ram} GB. Raise the RAM setting in Copilot Models or switch to Agent Core.`);
+  }
   const memory = checkMemory({ force: false });
-  const before = { content: memory.content };
   if (active.builtin) {
     const res = await runAgentCore({ text: prompt, history: [], memory, prefs, active });
     return res.text;

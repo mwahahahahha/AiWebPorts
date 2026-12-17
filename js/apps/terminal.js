@@ -7,23 +7,39 @@ import { openContextMenuAt, requestOpenNode } from '../ui.js';
 
 const APP_COMMANDS = ['explorer', 'notepad', 'calculator', 'calc', 'settings', 'paint', 'photos', 'edge', 'store', 'clock', 'terminal', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'xbox', 'solitaire', 'copilot', 'linkedin', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'];
 
-// Controller of the most recently opened Terminal window, used by Copilot tools.
-let liveController = null;
+// Live controllers for every open Terminal window, used by Copilot tools.
+const liveControllers = new Map();
+
+function pickLiveController() {
+  for (const [winId, ctrl] of liveControllers) {
+    const el = document.querySelector(`.window[data-win-id="${winId}"]`);
+    if (el && el.classList.contains('active')) return ctrl;
+  }
+  const all = Array.from(liveControllers.values());
+  return all[all.length - 1] || null;
+}
 
 export async function runTerminalCommand(raw, { cwdId = null } = {}) {
   const waitFor = async (ms) => {
     const start = Date.now();
-    while (!liveController && Date.now() - start < ms) await new Promise(r => setTimeout(r, 40));
+    while (!pickLiveController() && Date.now() - start < ms) await new Promise(r => setTimeout(r, 40));
   };
-  if (!liveController) {
+  let ctrl = pickLiveController();
+  if (!ctrl) {
     await waitFor(120);
-    if (!liveController && window.__win11 && typeof window.__win11.openApp === 'function') {
-      try { await window.__win11.openApp('terminal', cwdId ? { cwd: cwdId } : {}); } catch (_) {}
+    ctrl = pickLiveController();
+    if (!ctrl && window.__win11 && typeof window.__win11.openApp === 'function') {
+      let hasWindow = false;
+      try { hasWindow = window.__win11.WM.getWindows().some(w => w.appId === 'terminal'); } catch (_) {}
+      if (!hasWindow) {
+        try { await window.__win11.openApp('terminal', cwdId ? { cwd: cwdId } : {}); } catch (_) {}
+      }
       await waitFor(2000);
+      ctrl = pickLiveController();
     }
   }
-  if (!liveController) return { output: '', lines: [], cwd: '', error: 'Terminal window is not available.' };
-  return liveController.exec(raw, { cwdId });
+  if (!ctrl) return { output: '', lines: [], cwd: '', error: 'Terminal window is not available.' };
+  return ctrl.exec(raw, { cwdId });
 }
 
 export async function mountTerminal(ctx) {
@@ -317,6 +333,10 @@ export async function mountTerminal(ctx) {
       }
       case 'ai': case 'ask': {
         if (!argStr) { print(tab, 'Usage: ai <question>', 'dim'); return; }
+        if (window.__win11?.state?.settings?.copilotEnabled === false) {
+          print(tab, 'Copilot is turned off. Turn it on from Start > Copilot or in Copilot Options.', 'err');
+          return;
+        }
         if ((!window.__win11Copilot || typeof window.__win11Copilot.ask !== 'function') && window.__win11?.state?.settings?.copilotEnabled !== false) {
           print(tab, 'Starting Copilot…', 'dim');
           renderOutput();
@@ -445,7 +465,7 @@ export async function mountTerminal(ctx) {
   newTab('powershell', ctx.args?.cwd || null);
   inputEl.focus();
   const controller = { winId: ctx.winId, exec };
-  liveController = controller;
+  liveControllers.set(ctx.winId, controller);
 
   return {
     onArgs(args) {
@@ -455,6 +475,6 @@ export async function mountTerminal(ctx) {
         if (tab && n && n.type === 'folder') { tab.cwd = n.id; renderPrompt(); }
       }
     },
-    onClose() { offFs(); if (liveController === controller) liveController = null; },
+    onClose() { offFs(); liveControllers.delete(ctx.winId); },
   };
 }

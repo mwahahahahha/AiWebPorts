@@ -1,6 +1,6 @@
 // Copilot Agent Core: built-in tool-using agent. It parses natural-language
 // requests and acts on the real desktop through the tool layer.
-import { executeTool, findApp, readAgentMd, resolveFolder, resolveNodePath, getAgentMdTemplate } from './tools.js';
+import { executeTool, findApp, readAgentMd, resolveFolder, resolveNodePath } from './tools.js';
 import { state } from '../state.js';
 import { ALL_APPS, appMeta, WALLPAPERS } from '../data.js';
 import { ratingText, getModel } from './catalog.js';
@@ -780,7 +780,73 @@ function safeMathExpr(src) {
 }
 
 function defaultFallback(text, active) {
-  return `I’m the built-in Copilot Agent Core (${active?.name || 'Agent Core'}). I can open apps, manage files, run Terminal commands, change settings, inspect app windows and remember things in agent.md.\n\nI did not match “${text.trim().slice(0, 120)}” to a desktop action. Try a command like:\n• Open Notepad and write Hello world\n• Create notes.txt on the desktop with milk and eggs\n• Run dir in the terminal\n• Remember that I prefer short answers\n• Switch to dark mode\n• Open Mindustry\n\nFor open-ended writing, coding or thinking help, open the Models tab and install a local neural model (for example Llama 3.2 1B for a 2 GB PC).`;
+  return `I’m the built-in Copilot Agent Core (${active?.name || 'Agent Core'}). I can open apps, manage files, run Terminal commands, change settings, inspect app windows and remember things in agent.md.\n\nI did not match “${text.trim().slice(0, 120)}” to a desktop action. Try a command like:\n• Open Notepad and write Hello world\n• Create notes.txt on the desktop with milk and eggs\n• Run dir in the terminal\n• Inspect screen or click 7 in calculator\n• Remember that I prefer short answers\n• Switch to dark mode\n• Open Mindustry\n\nFor open-ended writing, coding or thinking help, open the Models tab and install a local neural model (for example Llama 3.2 1B for a 2 GB PC).`;
+}
+
+function formatInspectResult(res) {
+  const lines = [`Inspected ${res.label || 'active window'}.`];
+  if (res.text) lines.push(`Text: ${res.text.slice(0, 700)}${res.text.length >= 700 ? '…' : ''}`);
+  const controls = (res.interactive || []).slice(0, 14);
+  if (controls.length) lines.push('Controls:\n' + controls.map(c => `• ${c.label || c.tag} — ${c.selector}`).join('\n'));
+  return lines.join('\n');
+}
+
+async function handleUi(seg, { call }) {
+  const s = stripPunct(seg);
+  let m;
+  // Inspect the active window
+  if (/^(?:what(?:'s| is)\s+(?:on\s+)?(?:the\s+)?(?:screen|active window|current window)|inspect\s+(?:the\s+)?(?:screen|active window|current window)|show\s+(?:me\s+)?(?:the\s+)?(?:screen|active window|current window))$/i.test(s)) {
+    const res = await call('ui_inspect', { scope: 'app' });
+    if (!res.ok) return res.error || 'No window to inspect. Open an app first.';
+    return formatInspectResult(res);
+  }
+  // Inspect the desktop shell / taskbar
+  if (/^(?:inspect|read|show)\s+(?:the\s+)?(?:desktop|shell|taskbar)(?:\s+(?:ui|controls|elements|content))?$/i.test(s)) {
+    const res = await call('ui_inspect', { scope: 'shell' });
+    if (!res.ok) return res.error;
+    return formatInspectResult(res);
+  }
+  // Inspect a named app window
+  m = s.match(/^(?:inspect|look at)\s+(?:the\s+)?(.+?)(?:\s+(?:window|app|ui|screen))?$/i);
+  if (m) {
+    const target = clean(m[1]);
+    if (target) {
+      const appId = findApp(target);
+      if (appId) {
+        const res = await call('ui_inspect', { app: appId });
+        if (!res.ok) return res.error || `No open window for ${appMeta(appId).name}. Open it first.`;
+        CTX.lastApp = appId;
+        return formatInspectResult(res);
+      }
+    }
+  }
+  // Click a visible button/link/control by text (optionally inside a named app)
+  m = s.match(/^(?:click|tap)\s+(?:the\s+)?(.+?)(?:\s+in\s+(?:the\s+)?(.+?)(?:\s+(?:window|app))?)?$/i);
+  if (m) {
+    let target = clean(m[1]);
+    let appId = null;
+    if (m[2]) {
+      appId = findApp(clean(m[2]));
+      if (!appId) return `I could not find an app called "${clean(m[2])}".`;
+    }
+    target = target.replace(/\s+(?:button|tab|link|option|checkbox|toggle)$/i, '').trim();
+    if (target) {
+      const res = await call('ui_action', { action: 'click', text: target, ...(appId ? { app: appId } : {}) });
+      if (appId) CTX.lastApp = appId;
+      return res.ok ? `${res.summary}.` : (res.error || res.summary);
+    }
+  }
+  // Fill a visible field/box by label or placeholder
+  m = s.match(/^(?:type|enter|fill)\s+(.+?)\s+(?:in|into|on)\s+(?:the\s+)?(.+?)(?:\s+(?:field|box|input|area))?$/i);
+  if (m) {
+    const valueText = clean(m[1]);
+    const field = clean(m[2]).replace(/\s+(?:field|box|input|area)$/i, '');
+    if (valueText && field) {
+      const res = await call('ui_action', { action: 'fill', text: field, value: valueText });
+      return res.ok ? `${res.summary}.` : (res.error || res.summary);
+    }
+  }
+  return null;
 }
 
 async function handleSegment(segRaw, ctx) {
@@ -815,7 +881,11 @@ async function handleSegment(segRaw, ctx) {
   out = await handleAppsAndWindows(seg, ctx);
   if (out !== null) return out;
 
-  // 7. File operations
+  // 7. Generic UI control (inspect, click, type) for any app window
+  out = await handleUi(seg, ctx);
+  if (out !== null) return out;
+
+  // 8. File operations
   out = await handleFiles(seg, ctx);
   if (out !== null) return out;
 
@@ -828,7 +898,7 @@ async function handleSegment(segRaw, ctx) {
   if (/^how are you\??$/i.test(s)) return 'I am ready to help. What should we do on this PC?';
   if (/^(?:thanks|thank you|thx|cheers)\b/i.test(s)) return 'You’re welcome! Let me know if you need anything else.';
   if (/^(?:help|what can you do\??|commands|show (?:me )?commands|how do i use (?:you|copilot)\??|what are your (?:features|skills)\??)$/i.test(s)) {
-    return `I’m Copilot. I work directly with this Windows 11 desktop:\n• Apps: “open notepad”, “open mindustry”, “list apps”, “close paint”, “snap edge left”\n• Files: “list files in documents”, “create notes.txt on the desktop with milk”, “read Welcome.txt”, “search files for meeting”\n• Apps: “open notepad and write Hello”, “save it as note.txt”, “write Hello in Word”\n• Terminal: “run ipconfig in the terminal”, “run dir”\n• Settings: “switch to dark mode”, “set wallpaper to Spotlight”, “mute”, “turn off wifi”, “set volume to 30”\n• GitHub apps: “list branch apps”, “cache branch apps”, “is branch cache on”\n• Memory: “create agent.md”, “remember that I like tea”, “what do you remember”\n\nAgent Core is built in. For open writing, coding and reasoning, install a local model in the Models tab.`;
+    return `I’m Copilot. I work directly with this Windows 11 desktop:\n• Apps: “open notepad”, “open mindustry”, “list apps”, “close paint”, “snap edge left”\n• Files: “list files in documents”, “create notes.txt on the desktop with milk”, “read Welcome.txt”, “search files for meeting”\n• Apps: “open notepad and write Hello”, “save it as note.txt”, “write Hello in Word”\n• Terminal: “run ipconfig in the terminal”, “run dir”\n• Screen: “inspect screen”, “inspect notepad”, “click 7 in calculator”, “type hello into search”\n• Settings: “switch to dark mode”, “set wallpaper to Spotlight”, “mute”, “turn off wifi”, “set volume to 30”\n• GitHub apps: “list branch apps”, “cache branch apps”, “is branch cache on”\n• Memory: “create agent.md”, “remember that I like tea”, “what do you remember”\n\nAgent Core is built in. For open writing, coding and reasoning, install a local model in the Models tab.`;
   }
   if (/^(?:who are you|what are you|what model(?: are you using| is this)?|which model)\??$/i.test(s)) {
     const info = active && active.model ? active.model : getModel('agent-core');
