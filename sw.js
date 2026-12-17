@@ -9,7 +9,6 @@ const CACHE_KEY = 'cacheEnabled';
 
 // Apps whose static build is complete in their GitHub branch.
 const PROXY_APPS = {
-  ilspy: { branch: 'ILSpy', root: 'site' },
   wireshark: { branch: 'Wireshark', root: 'web' },
   retdec: { branch: 'RetDec', root: 'web' },
   angr: { branch: 'angr', root: 'web' },
@@ -143,13 +142,26 @@ self.addEventListener('message', event => {
   }
 });
 
+const totalSizeCache = new Map();
+function getTotalSize(rawUrl) {
+  if (!totalSizeCache.has(rawUrl)) {
+    const p = fetch(rawUrl, { method: 'HEAD', cache: 'no-store', redirect: 'follow' })
+      .then(r => { const n = Number(r.headers.get('content-length')); return Number.isFinite(n) && n > 0 ? n : null; })
+      .catch(() => null);
+    totalSizeCache.set(rawUrl, p);
+  }
+  return totalSizeCache.get(rawUrl);
+}
+
 async function proxyFetch(event, appId, app, rest) {
   const url = new URL(event.request.url);
   const range = event.request.headers.get('range');
   const rawUrl = `${RAW_BASE}/${app.branch}/${app.root}/${rest}${url.search}`;
 
-  // CheerpJ loads JAR files with HTTP Range requests. Forward the Range header and
-  // return GitHub's 206 response untouched; partial bodies must not go into Cache Storage.
+  // CheerpJ loads JAR files with HTTP Range requests. Forward the Range header and return a
+  // complete 206 response. GitHub does not expose Content-Range to cross-origin fetch (it is
+  // not a CORS-safelisted header), so reconstruct it from the requested range and HEAD size.
+  // Partial bodies must not go into Cache Storage.
   if (range) {
     let partial;
     try {
@@ -160,17 +172,45 @@ async function proxyFetch(event, appId, app, rest) {
     if (partial.status !== 206 && !partial.ok) {
       return textResponse(partial.status, `GitHub returned HTTP ${partial.status} for ${app.branch}/${app.root}/${rest}.`);
     }
+    const fullBody = await partial.arrayBuffer();
     const headers = new Headers();
     headers.set('Content-Type', partial.headers.get('Content-Type') || mimeFor(rest));
     headers.set('Accept-Ranges', 'bytes');
     headers.set('Cache-Control', 'no-cache');
     headers.set('X-Win11-Branch-Source', `${app.branch}/${app.root}/${rest}`);
-    const contentRange = partial.headers.get('Content-Range');
+    let status = partial.status;
+    let body = fullBody;
+    let contentRange = partial.headers.get('content-range');
+    if (!contentRange) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      const total = await getTotalSize(rawUrl);
+      if (m && (m[1] !== '' || m[2] !== '')) {
+        let start = 0, end = 0;
+        if (m[1] === '') {
+          const suffix = Number(m[2]);
+          start = total ? Math.max(0, total - suffix) : 0;
+          end = total ? total - 1 : fullBody.byteLength - 1;
+        } else {
+          start = Number(m[1]);
+          end = m[2] !== '' ? Number(m[2]) : (total ? total - 1 : start + fullBody.byteLength - 1);
+        }
+        if (partial.status === 200) {
+          const slice = fullBody.slice(start, end + 1);
+          body = slice;
+          status = 206;
+          end = start + slice.byteLength - 1;
+        } else {
+          end = start + fullBody.byteLength - 1;
+        }
+        contentRange = `bytes ${start}-${end}/${total || '*'}`;
+      } else if (partial.status === 206) {
+        contentRange = `bytes 0-${fullBody.byteLength - 1}/${total || '*'}`;
+      }
+    }
     if (contentRange) headers.set('Content-Range', contentRange);
-    const contentLength = partial.headers.get('Content-Length');
-    if (contentLength) headers.set('Content-Length', contentLength);
-    const body = event.request.method === 'HEAD' ? null : await partial.arrayBuffer();
-    return new Response(body, { status: partial.status, statusText: partial.statusText, headers });
+    headers.set('Content-Length', String(body.byteLength));
+    const outBody = event.request.method === 'HEAD' ? null : body;
+    return new Response(outBody, { status, statusText: status === 206 ? 'Partial Content' : partial.statusText, headers });
   }
 
   const cache = cacheEnabled ? await caches.open(CACHE_NAME) : null;
