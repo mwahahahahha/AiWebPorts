@@ -219,6 +219,7 @@ const APP_ALIASES = {
   'microsoft photos': 'photos', gallery: 'photos', 'microsoft paint': 'paint', 'ms paint': 'paint',
   rzweb: 'rizin', retdec: 'retdec', 'retdec web': 'retdec', ghidra: 'ghidra', 'ghidra web': 'ghidra',
   mindustry: 'mindustry', 'mindustry web': 'mindustry', angr: 'angr', 'angr management': 'angr',
+  frida: 'frida', 'frida web': 'frida', 'frida cli': 'frida',
   'get started': 'getstarted', tips: 'getstarted', 'microsoft solitaire': 'solitaire', cards: 'solitaire',
 };
 

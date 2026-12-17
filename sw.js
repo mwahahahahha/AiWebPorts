@@ -12,6 +12,7 @@ const PROXY_APPS = {
   retdec: { branch: 'RetDec', root: 'web' },
   angr: { branch: 'angr', root: 'web' },
   mindustry: { branch: 'mindustry', root: 'site' },
+  frida: { branch: 'frida', root: 'web' },
 };
 
 const MIME = {

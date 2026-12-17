@@ -1,4 +1,4 @@
-// GitHub branch apps: RetDec, Rizin, angr, Ghidra and Mindustry in OS windows.
+// GitHub branch apps: RetDec, Rizin, angr, Ghidra, Mindustry and Frida in OS windows.
 import { G } from '../data.js';
 import { state } from '../state.js';
 import { esc, formatBytes } from '../util.js';
@@ -223,3 +223,4 @@ export const mountRizin = ctx => mountBranchApp(ctx, 'rizin');
 export const mountAngr = ctx => mountBranchApp(ctx, 'angr');
 export const mountGhidra = ctx => mountBranchApp(ctx, 'ghidra');
 export const mountMindustry = ctx => mountBranchApp(ctx, 'mindustry');
+export const mountFrida = ctx => mountBranchApp(ctx, 'frida');
