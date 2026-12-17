@@ -79,11 +79,15 @@ URL: https://angr-9-2-99-web-port-kukctc-preview.freebuff.site (preview environm
 - Final deployment (after all fixes): cold browser load to analysed sample in 10.3 s in Chromium, auto-loaded `crackme`, 24 functions, 49 blocks, 17 call edges, 13 strings, `endian: little`; ran symbolic execution → `!bCyf"*_` with `eax=1` in 2.16 s. The site also serves `/docs/technical-report.md` (200, text/markdown) and `/docs/screenshots/*.png`. Screenshots `site-live.png` and `site-live-symexec.png`.
 - The preview environment is published (`published: true` via Sites inspect); the production environment is not published.
 
-## 5. Worker unit checks
+## 5. GitHub branch sync
+
+The `angr` branch of `mwahahahahha/AiWebPorts` was created from `main` and populated by the `Sync sources and prebuilt artifacts` GitHub Actions workflow. Verified by a blobless clone: commit `38f5452d14c389204090189e93609fa72ff49f2e` ("chore: sync angr web port sources and prebuilt artifacts from the deployed site") contains 102 files: 37 text sources/scripts/configs/tests/reports, 37 wheels, 17 asset files, 13 screenshots, the sample ELF, `site/worker.js`, `site/site-id.txt`, `sites-manifest.json`, `server.mjs` and the workflow itself. The workflow downloads the source archive and binary artifacts from the preview deployment; a local dry run of the same steps (`pull_artifacts_from_site.py` into an extracted archive) produced 37 wheels, 17 assets, 13 screenshots and a sample ELF with the expected SHA-256.
+
+## 6. Worker unit checks
 
 `site/worker.js` was exercised against a mock `env.ASSETS` (Node 24) before deployment: root `/`, `/healthz`, byte range (206), suffix range, invalid range (416), HEAD with Range, POST (405), missing file (404), JS no-cache header, wheel long-cache header. All behaved as expected.
 
-## 6. Not tested / residual risk
+## 7. Not tested / residual risk
 
 - Firefox, Safari and real mobile browsers.
 - Binaries larger than ~27 KiB / 215 functions in the browser (CFGFast time and call graph readability will degrade; the interactive graph caps at 350 nodes).

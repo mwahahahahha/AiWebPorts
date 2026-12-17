@@ -94,7 +94,7 @@ try {
   await page.evaluate(() => document.querySelector('.tab[data-tab="hex"]').click());
   await page.waitForSelector("#view-hex .hex-row", { timeout: 15000 });
   const hex = await page.evaluate(() => ({ rows: document.querySelectorAll("#view-hex .hex-row").length, value: document.querySelector("#hexAddrInput").value }));
-  check("hex view", hex.rows === 16 && hex.value === "0x4012bc" || hex.value !== "", JSON.stringify(hex));
+  check("hex view", hex.rows === 16 && hex.value === "0x4011bc", JSON.stringify(hex));
 
   await page.evaluate(() => document.querySelector('.tab[data-tab="strings"]').click());
   await page.waitForSelector("#view-strings tr.str-row", { timeout: 15000 });
