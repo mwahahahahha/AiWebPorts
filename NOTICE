@@ -60,11 +60,12 @@ Upstream components reused
               byte-identical copies.
    Use here:  Demo captures on the welcome page and engine test fixtures.
 
-7. Build-time dependencies (not bundled as source)
+7. Build-time dependencies and bundled runtime
    Vue 3 (MIT), Vite (MIT), TypeScript (Apache-2.0), @vitejs/plugin-vue (MIT),
    vue-tsc and associated tooling. Their licence notices are distributed in
    node_modules by npm; the built output contains only the small runtime
-   portions of Vue and the application code.
+   portions of Vue and the application code. The Vue runtime MIT notice is
+   shipped with the app as public/licenses/VUE-MIT.txt.
 
 Projects researched but NOT reused
 ----------------------------------

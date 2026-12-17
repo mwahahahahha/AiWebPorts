@@ -25,7 +25,7 @@ Legend:
 | Menu item | Status | Evidence / notes |
 | --- | --- | --- |
 | **File → Open…** | **Verified** | File chooser opened `dhcp.pcap`: 4 packets, DHCP Discover/Offer/Request/ACK dissections. |
-| File → Open Recent | **Verified** | Welcome page recent list reopened `http.cap` after a full page reload (IndexedDB persisted five captures). File menu exposes the same list. |
+| File → Open Recent | **Implemented, not individually verified (File menu); welcome recents verified** | Welcome page recent list reopened `http.cap` after a full page reload (IndexedDB persisted five captures). The File menu exposes the same list from the same store, but that menu entry was not separately clicked. |
 | File → Open Sample Capture | **Verified** | All five bundled samples opened from the welcome cards. |
 | File → Save As… | **Verified** | Saved `http.cap`; SHA-256 equals the original sample (`25a72bdf…60d`, 25,803 bytes). |
 | File → Export Packet Dissections | **Verified** | CSV (all 43 displayed packets, 44 lines, 5,226 bytes), JSON (selected packet 38, 162,584 bytes, layers `frame,eth,ip,tcp,tcp_2,http,xml`), plain text (selected packet 38, 1,292 lines, 45,039 bytes). All/displayed/selected ranges implemented. |
@@ -68,7 +68,7 @@ Legend:
 
 | Feature | Status | Evidence / notes |
 | --- | --- | --- |
-| Packet list selection and keyboard/mouse navigation | **Verified** | Clicking rows updates list, details, bytes and status bar; virtualised list scrolls 43–99 packet captures. |
+| Packet list selection and keyboard/mouse navigation | **Verified (mouse), Partial (keyboard)** | Clicking rows updates list, details, bytes and status bar; virtualised list scrolls 43–99 packet captures. Column/row keyboard navigation in the list was not individually exercised (Go menu shortcuts and protocol-tree arrow keys were tested). |
 | Column sorting | **Verified** | Clicking Length sorts ascending (first 60), descending (first 558), third click restores capture order. |
 | Display filter bar | **Verified** | Enter applies (autocomplete is accepted with Tab); invalid `tcp.port ==` shows “Unexpected end of filter expression.”; clear button restores all rows; history and suggestions (HTTP/HTTP2/HTTP3) present. |
 | Wireshark colour rules | **Verified** | Green/blue/purple rules visible in HTTP screenshot and returned by engine `bg`/`fg`. |

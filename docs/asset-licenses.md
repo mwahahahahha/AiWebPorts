@@ -20,7 +20,7 @@
 | Wireshark application icons (`wsicon32/64/256.png`) | 3 files | **GPL-2.0-or-later** (Wireshark `resources/icons`); classic Wireshark icon by Elliott Aldrich per `resources/README.adoc` | Allowed under GPL; trademark rights separate | Byte-identical copies | `NOTICE`, `LICENSE`; also used as AiWebPorts app tile icon |
 | Sample captures (`http.cap`, `dhcp.pcap`, `dns_port.pcap`, `tftp_rrq.pcap`, `http2-16-ssl.pcapng`) | 5 files | No explicit per-file licence inside the files. Distributed by Wiregasm (`samples/README.md`) under its GPL-2.0-or-later repository with a pointer to Wireshark wiki SampleCaptures. They are unmodified public test captures. | See caveat below | Redistributed unmodified as demo/test fixtures | `NOTICE`, this report, [asset-inventory.md](asset-inventory.md). |
 | Fluent System Icons MIT notice | `public/licenses/FLUENT-MIT.txt` | **MIT** | Yes | Requires copyright + permission notice | Included in `public/licenses/` and `NOTICE` |
-| Vue 3 | dependency | MIT | Yes | Notice required | npm package licence in `node_modules`; Vue runtime notice preserved by bundler where applicable |
+| Vue 3 runtime (`vue`, `@vue/*`) | bundled in main JS | MIT | Yes | Notice required | vue MIT notice shipped as `public/licenses/VUE-MIT.txt` (same MIT text as `@vue/*` runtime packages) and preserved in bundle headers |
 | Vite / Rollup / esbuild | build dependencies | MIT | Yes | Not needed for runtime redistribution; notices in packages | `node_modules` |
 | TypeScript | build dependency | Apache-2.0 | Yes | Notice requirements apply to redistribution of TypeScript code; only compiler output is shipped | `node_modules`; not bundled at runtime |
 

@@ -37,7 +37,7 @@ This port uses the real Wireshark 5.0.0 dissection engine and preserves a large 
 - **Welcome page is an addition**, not present in desktop Wireshark; it provides sample captures, recents and privacy information.
 - **Responsive layout is basic.** Below 760 px, layout 2 stacks details above bytes, some header text hides, and the toolbar scrolls horizontally. Tables/dialogs may need horizontal scrolling on very narrow screens.
 - **No printing, no native menu bar integration, no OS drag-out.**
-- **The theorem/logo wordmark** uses the outlined layer of the upstream `wslogo.svg`; the original font-dependent text layer is disabled because desktop fonts are unavailable in browsers. In dark theme the logo is inverted with a CSS filter.
+- **The Wireshark logo wordmark** uses the outlined layer of the upstream `wslogo.svg`; the original font-dependent text layer is disabled because desktop fonts are unavailable in browsers. In dark theme the logo is inverted with a CSS filter.
 
 ## 5. Unverified areas
 

@@ -9,13 +9,13 @@
   },
   "portLicense": "GPL-2.0-or-later",
   "summary": {
-    "totalFiles": 114,
-    "totalBytes": 22309498,
+    "totalFiles": 115,
+    "totalBytes": 22310589,
     "byCategory": {
       "icons": 98,
       "logo": 5,
       "samples": 5,
-      "licenses": 4,
+      "licenses": 5,
       "engine": 2
     },
     "byAssetType": {
@@ -26,7 +26,7 @@
       "Logo (web-safe outlined derivative)": 1,
       "Logo (source)": 1,
       "Sample capture": 5,
-      "License / attribution text": 4,
+      "License / attribution text": 5,
       "WebAssembly engine asset": 2
     }
   },
@@ -1556,6 +1556,21 @@
       "note": "License for Fluent System Icons glyphs reused in Wireshark SVG icons",
       "bytes": 1473,
       "sha256": "d55b567a24027a7774abfbdb347b36f7a3304d4912317afde398c0cc73f771cb",
+      "validation": "ok: non-empty"
+    },
+    {
+      "path": "public/licenses/VUE-MIT.txt",
+      "filename": "VUE-MIT.txt",
+      "format": "TXT",
+      "assetType": "License / attribution text",
+      "component": "About dialog, public/licenses and NOTICE",
+      "originalPath": "unknown",
+      "license": "See file",
+      "conversion": "None — verbatim copy",
+      "targetFormat": "text/plain",
+      "note": "",
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
       "validation": "ok: non-empty"
     },
     {
