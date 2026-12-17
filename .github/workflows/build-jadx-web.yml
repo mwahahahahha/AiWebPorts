@@ -1,0 +1,78 @@
+name: Build JADX web JAR
+
+# The patched JADX fat JAR is ~66 MB, so it is produced by this workflow instead of
+# being committed by hand. The workflow checks out upstream JADX, applies the port
+# patch, builds the shadow JAR, applies the ModernDocking fix, strips desktop native
+# libraries, and commits the result to web/jadx-gui-all.jar on the Jadx branch.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [Jadx]
+    paths:
+      - 'patches/**'
+      - 'scripts/patch-jar.sh'
+      - '.github/workflows/build-jadx-web.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-jadx-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout port branch
+        uses: actions/checkout@v4
+        with:
+          ref: Jadx
+          path: port
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout upstream JADX
+        uses: actions/checkout@v4
+        with:
+          repository: skylot/jadx
+          ref: 63356dd4742b4703e991d12e261ce2eb35bd5a77
+          path: upstream
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: upstream/**/*.gradle*
+
+      - name: Apply web port patch
+        working-directory: upstream
+        run: git apply --verbose "$GITHUB_WORKSPACE/port/patches/jadx-gui-web.patch"
+
+      - name: Build JADX GUI shadow JAR
+        working-directory: upstream
+        run: ./gradlew :jadx-gui:shadowJar --no-daemon
+
+      - name: Patch and trim JAR
+        working-directory: port
+        run: bash scripts/patch-jar.sh "$GITHUB_WORKSPACE/upstream/jadx-gui/build/libs/jadx-gui-dev-all.jar" web/jadx-gui-all.jar "${JAVA_HOME}"
+
+      - name: Commit JAR to Jadx branch
+        working-directory: port
+        run: |
+          set -euo pipefail
+          ls -lh web/jadx-gui-all.jar
+          sha256sum web/jadx-gui-all.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/jadx-gui-all.jar
+          if git diff --cached --quiet; then
+            echo "JAR is unchanged; nothing to commit."
+          else
+            git commit -m "Build JADX web JAR [skip ci]"
+            git push origin HEAD:Jadx
+          fi

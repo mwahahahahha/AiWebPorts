@@ -1,116 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <title>Windows 11</title>
-  <link rel="icon" type="image/svg+xml" href="assets/icons/start-logo.svg">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/auth.css">
-  <link rel="stylesheet" href="css/shell.css">
-  <link rel="stylesheet" href="css/wm.css">
-  <link rel="stylesheet" href="css/apps.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=web/">
+  <title>JADX web port</title>
 </head>
-<body class="light">
-  <!-- ================= BOOT ================= -->
-  <div id="boot-screen" class="screen boot-screen" aria-label="Windows is starting">
-    <div class="boot-center">
-      <div class="boot-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="boot-spinner" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    </div>
-    <button type="button" class="boot-skip" id="boot-skip">Click or press any key to skip</button>
-  </div>
-
-  <!-- ================= LOCK SCREEN ================= -->
-  <div id="lockscreen" class="screen lockscreen" aria-label="Lock screen">
-    <div class="lock-bg"></div>
-    <div class="lock-shade"></div>
-    <div class="lock-content">
-      <div class="lock-time" id="lock-time">3:23</div>
-      <div class="lock-date" id="lock-date">Friday, December 17</div>
-    </div>
-    <div class="lock-hint" id="lock-hint">Click or press any key</div>
-    <div class="lock-status">
-      <button type="button" class="lock-icon-btn" title="Network" tabindex="-1"><span class="glyph">&#xE701;</span></button>
-      <button type="button" class="lock-icon-btn" title="Accessibility" tabindex="-1"><span class="glyph">&#xE776;</span></button>
-      <button type="button" class="lock-icon-btn" title="Power" tabindex="-1"><span class="glyph">&#xE7E8;</span></button>
-    </div>
-  </div>
-
-  <!-- ================= SIGN IN ================= -->
-  <div id="signin-screen" class="screen signin-screen" aria-label="Sign in">
-    <div class="signin-bg"></div>
-    <div class="signin-shade"></div>
-    <div class="signin-content" id="signin-content"></div>
-    <div class="signin-footer">
-      <button type="button" class="signin-switch" id="signin-switch"></button>
-      <div class="signin-footer-icons">
-        <button type="button" class="lock-icon-btn" title="Network" tabindex="-1"><span class="glyph">&#xE701;</span></button>
-        <button type="button" class="lock-icon-btn" title="Accessibility" tabindex="-1"><span class="glyph">&#xE776;</span></button>
-        <button type="button" class="lock-icon-btn" title="Power" tabindex="-1"><span class="glyph">&#xE7E8;</span></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= WELCOME ================= -->
-  <div id="welcome-screen" class="screen welcome-screen" aria-label="Welcome">
-    <div class="welcome-bg"></div>
-    <div class="welcome-shade"></div>
-    <div class="welcome-content">
-      <div class="welcome-avatar"><span class="glyph">&#xE77B;</span></div>
-      <div class="welcome-name" id="welcome-name"></div>
-      <div class="welcome-status" id="welcome-status">Welcome</div>
-      <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    </div>
-  </div>
-
-  <!-- ================= SHUTDOWN / RESTART ================= -->
-  <div id="shutdown-screen" class="screen shutdown-screen" aria-label="Power">
-    <div class="shutdown-progress" id="shutdown-progress">
-      <div class="shutdown-spinner" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="shutdown-text" id="shutdown-text">Shutting down</div>
-    </div>
-    <div class="poweroff" id="poweroff">
-      <button type="button" class="poweron-btn" id="power-on" aria-label="Power on">
-        <span class="glyph">&#xE7E8;</span>
-      </button>
-      <div class="poweron-hint">Click to power on</div>
-    </div>
-  </div>
-
-  <!-- ================= DESKTOP ================= -->
-  <main id="desktop" class="desktop" aria-label="Desktop">
-    <div id="wallpaper" class="wallpaper"></div>
-    <div id="desktop-surface" class="desktop-surface">
-      <div id="desktop-icons" class="desktop-icons" role="list"></div>
-    </div>
-    <div id="snap-preview" class="snap-preview" aria-hidden="true"></div>
-    <div id="window-layer" class="window-layer"></div>
-    <div id="taskview-layer" class="taskview-layer" aria-hidden="true"></div>
-
-    <!-- Flyouts -->
-    <section id="widgets-panel" class="flyout widgets-panel" aria-label="Widgets"></section>
-    <section id="start-menu" class="flyout start-menu" aria-label="Start"></section>
-    <section id="search-panel" class="flyout search-panel" aria-label="Search"></section>
-    <section id="quick-settings" class="flyout quick-settings" aria-label="Quick settings"></section>
-    <section id="calendar-panel" class="flyout calendar-panel" aria-label="Calendar and notifications"></section>
-    <section id="hidden-icons-panel" class="flyout hidden-icons-panel" aria-label="Hidden icons"></section>
-
-    <!-- Taskbar -->
-    <footer id="taskbar" class="taskbar" role="toolbar" aria-label="Taskbar">
-      <button type="button" id="weather-btn" class="taskbar-weather" title="Weather"></button>
-      <div id="taskbar-center" class="taskbar-center"></div>
-      <div id="taskbar-right" class="taskbar-right"></div>
-    </footer>
-
-    <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
-  </main>
-
-  <!-- Overlays -->
-  <div id="context-menu-layer"></div>
-  <div id="modal-layer"></div>
-
-  <script type="module" src="js/main.js"></script>
+<body style="margin:0;background:#14161a;color:#eef1f5;font:15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh">
+  <p><a href="web/" style="color:#8bb8ff">Open the JADX web port</a></p>
+  <script>location.replace('web/' + location.search + location.hash);</script>
 </body>
 </html>
