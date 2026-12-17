@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JADX — Dex to Java decompiler (web port)</title>
+  <meta name="description" content="Run JADX, the Dex to Java decompiler, directly in your browser. Open APK, DEX, JAR, AAB, XAPK and Smali files and export decompiled sources as a ZIP. Powered by CheerpJ.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" href="assets/jadx-logo-48.png">
+  <link rel="stylesheet" href="app.css">
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" title="JADX web port">
+      <img src="assets/jadx-logo-48.png" alt="" class="brand-logo" width="26" height="26">
+      <span class="brand-name">JADX</span>
+      <span class="brand-tag">Dex to Java decompiler · Web Port</span>
+    </div>
+    <div class="actions" role="toolbar" aria-label="JADX actions">
+      <button id="btn-open" class="btn btn-primary" type="button" disabled title="Open APK, DEX, JAR, AAB, XAPK, class or Smali files (Ctrl+O)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+        </svg>
+        <span>Open file</span>
+      </button>
+      <button id="btn-sample" class="btn" type="button" disabled title="Open the bundled small APK sample">Try sample APK</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="btn-export" class="btn" type="button" disabled title="Export all decompiled sources and resources as a ZIP">
+        <span id="btn-export-label">Export ZIP</span>
+      </button>
+    </div>
+    <div class="spacer"></div>
+    <div id="status" class="status" data-tone="busy" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status-text">Starting JVM…</span>
+    </div>
+    <a class="link" href="https://github.com/mwahahahahha/AiWebPorts/tree/Jadx" target="_blank" rel="noopener" title="Port source and build scripts on the Jadx branch">Source</a>
+  </header>
+
+  <main id="stage" class="stage">
+    <div id="display" class="display" aria-label="JADX graphical interface"></div>
+
+    <div id="boot" class="boot" role="status" aria-live="polite">
+      <div class="boot-card">
+        <img src="assets/jadx-logo.png" class="boot-logo" alt="JADX logo" width="120" height="120">
+        <h1>JADX in your browser</h1>
+        <p id="boot-title">Starting the Java runtime…</p>
+        <div class="progress" role="progressbar" aria-label="Loading JADX"><div class="progress-bar"></div></div>
+        <p id="boot-detail" class="boot-detail">The first launch downloads the CheerpJ runtime and JADX (about 66 MB). Files you open stay in this browser tab.</p>
+      </div>
+    </div>
+
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+      </svg>
+      <span>Drop APK, DEX, JAR or Smali files to open them in JADX</span>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  </main>
+
+  <footer class="bottombar">
+    <span>JADX (Apache-2.0) · CheerpJ 5.0 browser JVM by Leaning Technologies · Decompilation runs locally in this tab</span>
+  </footer>
+
+  <input id="file-picker" class="visually-hidden" type="file" multiple tabindex="-1" aria-hidden="true"
+         accept=".apk,.dex,.jar,.class,.smali,.zip,.aar,.xapk,.apkm,.apks,.aab,.jadx,.jadx.kts,application/java-archive,application/vnd.android.package-archive">
+  <noscript>
+    <div class="noscript">JADX web port needs JavaScript and WebAssembly. Enable JavaScript and reload this page.</div>
+  </noscript>
+  <script src="app.js"></script>
+</body>
+</html>
