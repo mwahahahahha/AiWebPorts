@@ -1,0 +1,5 @@
+rust/target/
+node_modules/
+site/assets/
+*.pyc
+__pycache__/
