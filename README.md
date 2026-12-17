@@ -10,8 +10,6 @@ The engine is the real upstream RetDec v5.0 code (commit
 browser page is a new static wrapper because upstream RetDec ships only
 command-line tools and has no GUI assets.
 
-![RetDec Web result view](docs/screenshots/web-result.jpg)
-
 ## Run locally
 
 The site is fully static. Serve the `web/` directory over HTTP:

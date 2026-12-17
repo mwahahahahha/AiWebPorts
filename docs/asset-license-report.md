@@ -63,8 +63,6 @@ The full texts for the RetDec third-party components are in
 - **UI assets**: `web/favicon.svg`, the inline SVG logo, CSS, and JavaScript
   were created for this port. No third-party icons, images, or fonts are used;
   the UI uses the browser's system font stack.
-- **Screenshot**: `docs/screenshots/web-result.jpg` is a screenshot of the
-  running port.
 
 ## 4. Attribution in the application
 

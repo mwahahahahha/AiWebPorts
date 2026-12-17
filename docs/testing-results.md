@@ -56,7 +56,7 @@ the preview browser.
 | Cancel | Started a decompile, waited 300 ms, pressed Cancel. Status became "Decompilation cancelled.", message "Decompilation was cancelled by the user.", Cancel button hidden. A subsequent normal run succeeded in 4.42 s. |
 | Timeout 1 s | Set timeout to 1 s and started a decompile. Run stopped with message "Decompilation timed out after 1 seconds. The Web Worker was terminated." Status showed "Decompilation failed." and pill showed "Error". Late worker error was ignored. Resetting timeout to 0 and running again succeeded in 4.62 s. |
 | Invalid upload | Uploaded `not-a-binary.txt` through the file picker. Run failed with "RetDec exited with code 1 after 2.72 s."; Log tab selected; log contains "Error: Failed to load input file". |
-| Desktop viewport (1440×1000, 1024×700) | Wide two-column layout; no horizontal overflow (scroll width equals client width). Fixed a CSS issue where the action button bar was sticky and overlapped the options card on long pages; after the fix the button bar is in normal flow below the options card. Screenshot saved at `docs/screenshots/web-result.jpg`. |
+| Desktop viewport (1440×1000, 1024×700) | Wide two-column layout; no horizontal overflow (scroll width equals client width). Fixed a CSS issue where the action button bar was sticky and overlapped the options card on long pages; after the fix the button bar is in normal flow below the options card. Screenshot was taken during the test and was not committed to the repo. |
 | Narrow viewport (~490 px) | Layout stacks into one column; result view usable. |
 
 ## 4. Build and asset verification
