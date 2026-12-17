@@ -55,6 +55,7 @@ jobs:
           test -f dist/engine/wiregasm.data.gz
           test -f dist/logo/wslogo-outlined.svg
           test -f dist/licenses/WIRESHARK-GPL-2.0.txt
+          test -f dist/licenses/VUE-MIT.txt
           test -f dist/samples/http.cap
           test "$(ls dist/icons/ws/*.svg | wc -l)" -eq 98
           test -z "$(grep -R -l 'from"ws"\|from \"ws\"\|require(\"ws\")' dist/assets/*.js || true)"
@@ -75,12 +76,22 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -rf web
-          cp -a dist web
-          git add -A web
-          if git diff --cached --quiet; then
-            echo "web/ artifacts are unchanged."
-          else
+          for attempt in 1 2 3 4 5; do
+            echo "Publish attempt $attempt"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard FETCH_HEAD
+            rm -rf web
+            cp -a dist web
+            git add -A web
+            if git diff --cached --quiet; then
+              echo "web/ artifacts are unchanged."
+              exit 0
+            fi
             git commit -m "Build Wireshark Web static artifacts [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "Could not publish web/ after retries" >&2
+          exit 1
