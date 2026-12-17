@@ -1,0 +1,43 @@
+name: Sync screenshots
+
+on:
+  push:
+    branches: [ghidra]
+    paths:
+      - '.github/workflows/sync-screenshots.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ghidra
+      - name: Download screenshots from live site
+        run: |
+          set -euo pipefail
+          mkdir -p docs/screenshots
+          base="https://ghidra-12-2-web-port-c2vnup.freebuff.site/docs/screenshots"
+          for name in \
+            ghidra-analysis-options.png ghidra-decompiler-not-found.png ghidra-disassembly.png \
+            ghidra-frontend.png ghidra-import-options.png ghidra-import-results.png \
+            ghidra-new-project.png ghidra-project-created.png ghidra-site-live-after-agree.png \
+            ghidra-site-live-frontend.png ghidra-site-live.png ghidra-user-agreement.png; do
+            curl -fsSL --retry 3 -o "docs/screenshots/$name" "$base/$name"
+          done
+          ls -l docs/screenshots
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots already in sync"
+          else
+            git commit -m "Sync full-resolution screenshots from live site"
+            git push origin HEAD:ghidra
+          fi
