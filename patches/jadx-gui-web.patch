@@ -1,0 +1,760 @@
+diff --git a/jadx-gui/src/main/java/jadx/gui/JadxGUI.java b/jadx-gui/src/main/java/jadx/gui/JadxGUI.java
+index d57a8fe..aff7363 100644
+--- a/jadx-gui/src/main/java/jadx/gui/JadxGUI.java
++++ b/jadx-gui/src/main/java/jadx/gui/JadxGUI.java
+@@ -21,12 +21,16 @@
+ import jadx.gui.settings.JadxSettingsData;
+ import jadx.gui.ui.MainWindow;
+ import jadx.gui.utils.LafManager;
++import jadx.gui.web.WebBridge;
+ 
+ public class JadxGUI {
+ 	private static final Logger LOG = LoggerFactory.getLogger(JadxGUI.class);
+ 
+ 	public static void main(String[] args) {
+ 		try {
++			if (WebBridge.isWeb()) {
++				WebBridge.install();
++			}
+ 			GuiConfigLocale.load();
+ 			JadxConfigAdapter<JadxSettingsData> configAdapter = JadxSettings.buildConfigAdapter();
+ 			JadxSettingsData settingsData = JadxCLIArgs.processArgs(args, new JadxSettingsData(), configAdapter);
+@@ -46,6 +50,9 @@ public static void main(String[] args) {
+ 				MainWindow mw = new MainWindow(settings);
+ 				registerOpenFileHandler(mw);
+ 				mw.init();
++				if (WebBridge.isWeb()) {
++					WebBridge.attach(mw);
++				}
+ 			});
+ 		} catch (Exception e) {
+ 			LOG.error("Error: {}", e.getMessage(), e);
+diff --git a/jadx-gui/src/main/java/jadx/gui/jobs/InternalTask.java b/jadx-gui/src/main/java/jadx/gui/jobs/InternalTask.java
+index 0f716fd..9dadf78 100644
+--- a/jadx-gui/src/main/java/jadx/gui/jobs/InternalTask.java
++++ b/jadx-gui/src/main/java/jadx/gui/jobs/InternalTask.java
+@@ -63,7 +63,9 @@ public boolean isRunning() {
+ 	}
+ 
+ 	public boolean checkForFirstUpdate() {
+-		return firstUpdate.compareAndExchange(true, false);
++		// Web port: compareAndSet avoids CheerpJ's missing Unsafe.compareAndExchangeInt native.
++		// firstUpdate only ever changes from true to false, so this has the same result.
++		return firstUpdate.compareAndSet(true, false);
+ 	}
+ 
+ 	public Supplier<TaskStatus> getCancelCheck() {
+diff --git a/jadx-gui/src/main/java/jadx/gui/ui/MainWindow.java b/jadx-gui/src/main/java/jadx/gui/ui/MainWindow.java
+index 49ac81e..c26cb63 100644
+--- a/jadx-gui/src/main/java/jadx/gui/ui/MainWindow.java
++++ b/jadx-gui/src/main/java/jadx/gui/ui/MainWindow.java
+@@ -199,6 +199,7 @@
+ import jadx.gui.utils.ui.ActionHandler;
+ import jadx.gui.utils.ui.FileOpenerHelper;
+ import jadx.gui.utils.ui.NodeLabel;
++import jadx.gui.web.WebBridge;
+ import jadx.plugins.tools.JadxPluginsTools;
+ import jadx.plugins.tools.data.JadxPluginUpdate;
+ 
+@@ -309,8 +310,10 @@ public MainWindow(JadxSettings settings) {
+ 		initEvents();
+ 
+ 		update();
+-		checkForUpdate();
+-		checkForPluginUpdates();
++		if (!WebBridge.isWeb()) {
++			checkForUpdate();
++			checkForPluginUpdates();
++		}
+ 	}
+ 
+ 	public void init() {
+@@ -509,10 +512,19 @@ private void openPluginUpdatesDialog() {
+ 	}
+ 
+ 	public void openFileDialog() {
++		if (WebBridge.isWeb()) {
++			// Let the page open its native file picker and upload into the virtual filesystem.
++			WebBridge.requestFilePicker("open");
++			return;
++		}
+ 		showOpenDialog(FileOpenMode.OPEN);
+ 	}
+ 
+ 	public void openProjectDialog() {
++		if (WebBridge.isWeb()) {
++			WebBridge.requestFilePicker("open");
++			return;
++		}
+ 		showOpenDialog(FileOpenMode.OPEN_PROJECT);
+ 	}
+ 
+@@ -530,6 +542,10 @@ private void showOpenDialog(FileOpenMode mode) {
+ 	}
+ 
+ 	public void addFiles() {
++		if (WebBridge.isWeb()) {
++			WebBridge.requestFilePicker("add");
++			return;
++		}
+ 		FileDialogWrapper fileDialog = new FileDialogWrapper(this, FileOpenMode.ADD);
+ 		List<Path> addPaths = fileDialog.show();
+ 		if (!addPaths.isEmpty()) {
+@@ -555,6 +571,12 @@ private void newProject() {
+ 
+ 	private void saveProject() {
+ 		saveOpenTabs();
++		if (WebBridge.isWeb()) {
++			if (WebBridge.saveProjectToDownloads(this)) {
++				update();
++			}
++			return;
++		}
+ 		if (!project.isSaveFileSelected()) {
+ 			saveProjectAs();
+ 		} else {
+@@ -564,6 +586,13 @@ private void saveProject() {
+ 	}
+ 
+ 	private void saveProjectAs() {
++		if (WebBridge.isWeb()) {
++			saveOpenTabs();
++			if (WebBridge.saveProjectToDownloads(this)) {
++				update();
++			}
++			return;
++		}
+ 		FileDialogWrapper fileDialog = new FileDialogWrapper(this, FileOpenMode.SAVE_PROJECT);
+ 		if (project.getFilePaths().size() == 1) {
+ 			// If there is only one file loaded we suggest saving the jadx project file next to the loaded file
+@@ -734,6 +763,9 @@ private void loadFiles(Runnable onFinish) {
+ 					}
+ 				},
+ 				status -> {
++					if (WebBridge.isWeb() && status != TaskStatus.COMPLETE && status != TaskStatus.CANCEL_BY_USER) {
++						WebBridge.loadFailed("Loading did not complete (" + status + ").");
++					}
+ 					if (status == TaskStatus.CANCEL_BY_MEMORY) {
+ 						showHeapUsageBar();
+ 						UiUtils.errorMessage(this, NLS.str("message.memoryLow"));
+@@ -808,6 +840,9 @@ private void onOpen(Runnable onFinish) {
+ 					checkIfCodeHasNonPrintableChars();
+ 					runInitialBackgroundJobs();
+ 					prepareInitialView();
++					if (WebBridge.isWeb()) {
++						WebBridge.projectLoaded(this);
++					}
+ 				});
+ 		// queue tree state restore after loading task
+ 		treeExpansionService.load(project.getTreeExpansions());
+@@ -986,6 +1021,11 @@ public void cancelBackgroundJobs() {
+ 	}
+ 
+ 	public void exportProject() {
++		if (WebBridge.isWeb()) {
++			// Browser downloads work best as one archive in /files/downloads.
++			WebBridge.exportFromGui();
++			return;
++		}
+ 		ExportProjectDialog dialog = new ExportProjectDialog(this, props -> {
+ 			JadxArgs args = wrapper.getArgs();
+ 			if (props.isAsGradleMode()) {
+@@ -1746,10 +1786,18 @@ public void windowClosing(WindowEvent e) {
+ 	}
+ 
+ 	public void setLocationAndPosition() {
++		GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
++		if (WebBridge.isWeb()) {
++			DisplayMode mode = gd.getDisplayMode();
++			AffineTransform trans = gd.getDefaultConfiguration().getDefaultTransform();
++			int w = (int) (mode.getWidth() / trans.getScaleX());
++			int h = (int) (mode.getHeight() / trans.getScaleY());
++			setBounds(0, 0, w, h);
++			return;
++		}
+ 		if (settings.loadWindowPos(this)) {
+ 			return;
+ 		}
+-		GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+ 		DisplayMode mode = gd.getDisplayMode();
+ 		AffineTransform trans = gd.getDefaultConfiguration().getDefaultTransform();
+ 		int w = (int) (mode.getWidth() / trans.getScaleX());
+diff --git a/jadx-gui/src/main/java/jadx/gui/web/WebBridge.java b/jadx-gui/src/main/java/jadx/gui/web/WebBridge.java
+new file mode 100644
+index 0000000..98fdf2e
+--- /dev/null
++++ b/jadx-gui/src/main/java/jadx/gui/web/WebBridge.java
+@@ -0,0 +1,573 @@
++package jadx.gui.web;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.nio.file.StandardCopyOption;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.concurrent.atomic.AtomicLong;
++import java.util.stream.Stream;
++import java.util.zip.ZipEntry;
++import java.util.zip.ZipOutputStream;
++
++import javax.swing.SwingUtilities;
++
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import com.google.gson.JsonArray;
++import com.google.gson.JsonElement;
++import com.google.gson.JsonObject;
++import com.google.gson.JsonParser;
++
++import jadx.gui.JadxWrapper;
++import jadx.gui.jobs.ExportTask;
++import jadx.gui.jobs.ITaskInfo;
++import jadx.gui.jobs.TaskStatus;
++import jadx.gui.ui.MainWindow;
++
++/**
++ * Browser integration for jadx-gui running under CheerpJ.
++ *
++ * <p>The browser writes a JSON command into the CheerpJ {@code /str/} filesystem and this
++ * class polls that file. Input files are staged as {@code /str/jadx-web-inbox-<id>-<index>.bin}
++ * and copied into the persistent {@code /files/} filesystem before the GUI opens them.
++ * Java talks back to the page through the {@link #notifyBrowser} native method.</p>
++ */
++public final class WebBridge {
++	private static final Logger LOG = LoggerFactory.getLogger(WebBridge.class);
++
++	private static final String COMMAND_FILE = "/str/jadx-web-command.json";
++	private static final Path WORK_ROOT = Paths.get("/files/jadx-web-files");
++	private static final Path EXPORT_ROOT = Paths.get("/files/jadx-web-export");
++	private static final Path DOWNLOADS_DIR = Paths.get("/files/downloads");
++	private static final Path SAVED_PROJECTS_DIR = Paths.get("/files/jadx-web-projects");
++
++	private static final AtomicLong LOCAL_IDS = new AtomicLong();
++
++	private static volatile boolean web = false;
++	private static volatile MainWindow mainWindow;
++	private static volatile boolean started = false;
++
++	private WebBridge() {
++	}
++
++	public static boolean isWeb() {
++		return web || "true".equalsIgnoreCase(System.getProperty("jadx.web"));
++	}
++
++	/** Start the command polling thread. Safe to call more than once. */
++	public static void install() {
++		web = true;
++		if (started) {
++			return;
++		}
++		synchronized (WebBridge.class) {
++			if (started) {
++				return;
++			}
++			started = true;
++		}
++		Thread thread = new Thread(WebBridge::pollLoop, "jadx-web-bridge");
++		thread.setDaemon(true);
++		thread.start();
++		LOG.info("Web bridge installed");
++	}
++
++	/** Called on the Swing EDT once the main window is visible. */
++	public static void attach(MainWindow window) {
++		mainWindow = window;
++		LOG.info("Web bridge attached");
++		notifyBrowser("ready", "{}");
++	}
++
++	/** Implemented in JavaScript by the page that hosts CheerpJ. */
++	public static native void notifyBrowser(String event, String data);
++
++	/** Ask the browser to open its local file picker ({@code open} or {@code add} mode). */
++	public static void requestFilePicker(String mode) {
++		JsonObject event = new JsonObject();
++		event.addProperty("mode", "add".equals(mode) ? "add" : "open");
++		notifyBrowser("open-picker", event.toString());
++	}
++
++	/** Export the current project (used by JADX's own Export action in web mode). */
++	public static void exportFromGui() {
++		exportProjectAsync("gui-" + LOCAL_IDS.incrementAndGet());
++	}
++
++	/** Called on the Swing EDT after JADX finishes loading a project. */
++	public static void projectLoaded(MainWindow window) {
++		try {
++			JsonObject event = new JsonObject();
++			event.addProperty("name", window.getProject().getName());
++			event.addProperty("classes", window.getWrapper().getClasses().size());
++			event.addProperty("resources", window.getWrapper().getCurrentDecompiler()
++					.map(d -> d.getResources().size()).orElse(0));
++			notifyBrowser("loaded", event.toString());
++		} catch (Throwable e) {
++			LOG.debug("Failed to build loaded event", e);
++			notifyBrowser("loaded", "{}");
++		}
++	}
++
++	/** Called when JADX could not finish loading the current input. */
++	public static void loadFailed(String reason) {
++		notifyError("load", reason != null ? reason : "Loading failed.");
++	}
++
++	/**
++	 * Save the current JADX project into the persistent virtual filesystem and copy it to
++	 * /files/downloads so the browser downloads the .jadx project file.
++	 */
++	public static boolean saveProjectToDownloads(MainWindow window) {
++		try {
++			String projectName = window.getProject().getName();
++			String baseName = safeZipName(projectName == null ? "project" : projectName);
++			Files.createDirectories(SAVED_PROJECTS_DIR);
++			Files.createDirectories(DOWNLOADS_DIR);
++			Path target = SAVED_PROJECTS_DIR.resolve(baseName + ".jadx");
++			window.getProject().saveAs(target);
++			Path download = DOWNLOADS_DIR.resolve(baseName + ".jadx");
++			Files.copy(target, download, StandardCopyOption.REPLACE_EXISTING);
++			JsonObject done = new JsonObject();
++			done.addProperty("file", download.getFileName().toString());
++			done.addProperty("path", "/files/downloads/" + download.getFileName());
++			done.addProperty("size", Files.size(target));
++			notifyBrowser("project-saved", done.toString());
++			return true;
++		} catch (Throwable e) {
++			LOG.error("Failed to save project", e);
++			notifyError("project-save", "Could not save project: " + e.getMessage());
++			return false;
++		}
++	}
++
++	private static void pollLoop() {
++		String lastContent = "";
++		while (true) {
++			try {
++				Path commandFile = Paths.get(COMMAND_FILE);
++				if (Files.isRegularFile(commandFile)) {
++					String content = new String(Files.readAllBytes(commandFile), StandardCharsets.UTF_8);
++					if (!content.isEmpty() && !content.equals(lastContent)) {
++						lastContent = content;
++						handleCommand(content);
++					}
++				}
++				Thread.sleep(120);
++			} catch (InterruptedException e) {
++				return;
++			} catch (Throwable e) {
++				LOG.warn("Web bridge poll error: {}", e.toString());
++				try {
++					Thread.sleep(500);
++				} catch (InterruptedException ie) {
++					return;
++				}
++			}
++		}
++	}
++
++	private static void handleCommand(String content) {
++		String id = "";
++		try {
++			JsonElement parsed = JsonParser.parseString(content);
++			if (!parsed.isJsonObject()) {
++				return;
++			}
++			JsonObject cmd = parsed.getAsJsonObject();
++			id = string(cmd, "id");
++			String action = string(cmd, "action");
++							switch (action) {
++					case "open":
++						handleOpen(id, cmd, false);
++						break;
++					case "add":
++						handleOpen(id, cmd, true);
++						break;
++
++				case "export":
++					sendAck(id);
++					exportProjectAsync(id);
++					break;
++				case "ping":
++					sendAck(id);
++					notifyBrowser("pong", "{\"id\":\"" + jsonEscape(id) + "\"}");
++					break;
++				default:
++					notifyError(id, "Unknown command: " + action);
++					sendAck(id);
++			}
++		} catch (Throwable e) {
++			LOG.error("Web command failed", e);
++			notifyError(id, e.getMessage() != null ? e.getMessage() : e.toString());
++			sendAck(id);
++		}
++	}
++
++	private static void handleOpen(String id, JsonObject cmd, boolean add) throws IOException {
++		JsonArray files = cmd.has("files") && cmd.get("files").isJsonArray()
++				? cmd.getAsJsonArray("files")
++				: new JsonArray();
++		if (files.size() == 0) {
++			notifyError(id, "No files were selected.");
++			sendAck(id);
++			return;
++		}
++		Path requestDir = WORK_ROOT.resolve(safeId(id));
++		deleteRecursive(requestDir);
++		Files.createDirectories(requestDir);
++
++		List<Path> paths = new ArrayList<>();
++		JsonArray names = new JsonArray();
++		Set<String> usedNames = new LinkedHashSet<>();
++		for (int i = 0; i < files.size(); i++) {
++			JsonObject file = files.get(i).getAsJsonObject();
++			String source = string(file, "path");
++			String name = uniqueName(safeFileName(string(file, "name"), i), usedNames);
++			Path target = requestDir.resolve(name);
++			Files.copy(Paths.get(source), target, StandardCopyOption.REPLACE_EXISTING);
++			if (name.toLowerCase().endsWith("." + "jadx")) {
++				rewriteSavedProjectPaths(target);
++			}
++			paths.add(target);
++			names.add(name);
++		}
++		// The browser may reuse /str staging paths after this acknowledgement.
++		sendAck(id);
++
++		JsonObject event = new JsonObject();
++		event.addProperty("id", id);
++		event.addProperty("mode", add ? "add" : "open");
++		event.add("files", names);
++		notifyBrowser("opening", event.toString());
++
++		SwingUtilities.invokeLater(() -> {
++			MainWindow window = mainWindow;
++			if (window == null) {
++				notifyError(id, "JADX is still starting.");
++				return;
++			}
++			if (add && window.getWrapper().getCurrentDecompiler().isPresent()) {
++				window.addFiles(paths);
++			} else {
++				window.open(paths);
++			}
++		});
++	}
++
++	/**
++	 * Project files saved by this bridge store input paths relative to /files/jadx-web-projects.
++	 * Uploaded .jadx files land in a request directory, so rewrite those paths to absolute
++	 * /files paths before JADX resolves them against the wrong parent directory.
++	 */
++	private static void rewriteSavedProjectPaths(Path projectFile) {
++		try {
++			JsonElement parsed = JsonParser.parseString(new String(Files.readAllBytes(projectFile), StandardCharsets.UTF_8));
++			if (!parsed.isJsonObject()) {
++				return;
++			}
++			JsonObject obj = parsed.getAsJsonObject();
++			if (!obj.has("files") || !obj.get("files").isJsonArray()) {
++				return;
++			}
++			JsonArray files = obj.getAsJsonArray("files");
++			boolean changed = false;
++			for (int i = 0; i < files.size(); i++) {
++				JsonElement entry = files.get(i);
++				if (!entry.isJsonPrimitive()) {
++					continue;
++				}
++				String raw = entry.getAsString();
++				try {
++					Path path = Paths.get(raw);
++					if (path.isAbsolute()) {
++						continue;
++					}
++					Path resolved = SAVED_PROJECTS_DIR.resolve(raw).normalize();
++					if (Files.exists(resolved)) {
++						files.set(i, new com.google.gson.JsonPrimitive(resolved.toString()));
++						changed = true;
++					}
++				} catch (Exception e) {
++					LOG.debug("Skipping invalid path in project file: {}", raw, e);
++				}
++			}
++			if (changed) {
++				Files.write(projectFile, new com.google.gson.GsonBuilder().setPrettyPrinting().create()
++						.toJson(obj).getBytes(StandardCharsets.UTF_8));
++			}
++		} catch (Throwable e) {
++			LOG.warn("Failed to rewrite project paths in {}", projectFile, e);
++		}
++	}
++
++	private static void exportProjectAsync(String id) {
++		SwingUtilities.invokeLater(() -> {
++			MainWindow window = mainWindow;
++			if (window == null) {
++				notifyError(id, "JADX is still starting.");
++				return;
++			}
++			JadxWrapper wrapper = window.getWrapper();
++			if (!wrapper.getCurrentDecompiler().isPresent()) {
++				notifyError(id, "Open a file before exporting.");
++				return;
++			}
++			String baseName = "jadx-export";
++			try {
++				String projectName = window.getProject().getName();
++				if (projectName != null && !projectName.trim().isEmpty()) {
++					baseName = projectName.trim();
++				}
++			} catch (Throwable e) {
++				LOG.debug("Failed to read project name", e);
++			}
++			final String zipBaseName = safeZipName(baseName);
++
++			Path requestBase = EXPORT_ROOT.resolve(safeId(id));
++			Path outDir = requestBase.resolve("out");
++			Path stagedZip = requestBase.resolve(zipBaseName + ".zip");
++			Path downloadZip = DOWNLOADS_DIR.resolve(zipBaseName + ".zip");
++			try {
++				deleteRecursive(requestBase);
++				Files.createDirectories(outDir);
++				Files.createDirectories(DOWNLOADS_DIR);
++			} catch (IOException e) {
++				LOG.error("Failed to prepare export dirs", e);
++				notifyError(id, "Failed to prepare export directory: " + e.getMessage());
++				return;
++			}
++
++			JsonObject startEvent = new JsonObject();
++			startEvent.addProperty("id", id);
++			startEvent.addProperty("file", zipBaseName + ".zip");
++			notifyBrowser("export-start", startEvent.toString());
++
++			ExportTask task = new ExportTask(window, wrapper, outDir.toFile()) {
++				@Override
++				public int timeLimit() {
++					// The browser JVM is much slower than a desktop JVM; do not abort exports by time.
++					// The task can still be canceled from JADX's progress panel or by memory checks.
++					return 0;
++				}
++
++				@Override
++				public void onFinish(ITaskInfo taskInfo) {
++					super.onFinish(taskInfo);
++					if (taskInfo.getStatus() != TaskStatus.COMPLETE || taskInfo.getJobsSkipped() > 0) {
++						String reason = taskInfo.getJobsSkipped() > 0
++								? "Export incomplete: " + taskInfo.getJobsSkipped() + " of " + taskInfo.getJobsCount()
++										+ " jobs did not finish."
++								: "Export did not complete (" + taskInfo.getStatus() + ").";
++						notifyError(id, reason);
++						cleanup(requestBase);
++						return;
++					}
++					Thread zipper = new Thread(() -> {
++						try {
++							zipDirectory(outDir, stagedZip);
++							// Copy the finished archive into /files/downloads; CheerpJ then downloads it.
++							Files.copy(stagedZip, downloadZip, StandardCopyOption.REPLACE_EXISTING);
++							JsonObject done = new JsonObject();
++							done.addProperty("id", id);
++							done.addProperty("file", downloadZip.getFileName().toString());
++							done.addProperty("path", "/files/downloads/" + downloadZip.getFileName());
++							done.addProperty("size", Files.size(stagedZip));
++							done.addProperty("project", zipBaseName);
++							notifyBrowser("exported", done.toString());
++						} catch (Throwable e) {
++							LOG.error("Web export packaging failed", e);
++							notifyError(id, "Export packaging failed: " + e.getMessage());
++						} finally {
++							cleanup(requestBase);
++						}
++					}, "jadx-web-zip");
++					zipper.setDaemon(true);
++					zipper.start();
++				}
++			};
++			window.getBackgroundExecutor().execute(task);
++		});
++	}
++
++	private static void zipDirectory(Path sourceDir, Path zipFile) throws IOException {
++		Files.createDirectories(zipFile.getParent());
++		try (OutputStream fos = Files.newOutputStream(zipFile);
++				ZipOutputStream zos = new ZipOutputStream(fos, StandardCharsets.UTF_8);
++				Stream<Path> stream = Files.walk(sourceDir)) {
++			List<Path> entries = new ArrayList<>();
++			stream.forEach(entries::add);
++			entries.sort(Comparator.comparing(p -> sourceDir.relativize(p).toString()));
++			byte[] buffer = new byte[64 * 1024];
++			for (Path entry : entries) {
++				if (entry.equals(sourceDir)) {
++					continue;
++				}
++				String name = sourceDir.relativize(entry).toString().replace('\\', '/');
++				if (Files.isDirectory(entry)) {
++					zos.putNextEntry(new ZipEntry(name + "/"));
++					zos.closeEntry();
++					continue;
++				}
++				zos.putNextEntry(new ZipEntry(name));
++				try (InputStream in = Files.newInputStream(entry)) {
++					int read;
++					while ((read = in.read(buffer)) != -1) {
++						zos.write(buffer, 0, read);
++					}
++				}
++				zos.closeEntry();
++			}
++		}
++	}
++
++	private static void cleanup(Path dir) {
++		try {
++			deleteRecursive(dir);
++		} catch (Throwable e) {
++			LOG.debug("Cleanup failed for {}", dir, e);
++		}
++	}
++
++	private static void deleteRecursive(Path dir) throws IOException {
++		if (!Files.exists(dir)) {
++			return;
++		}
++		try (Stream<Path> stream = Files.walk(dir)) {
++			stream.sorted(Comparator.reverseOrder()).forEach(p -> {
++				try {
++					Files.deleteIfExists(p);
++				} catch (IOException e) {
++					LOG.debug("Failed to delete {}", p, e);
++				}
++			});
++		}
++	}
++
++	private static void sendAck(String id) {
++		try {
++			JsonObject ack = new JsonObject();
++			ack.addProperty("id", id);
++			notifyBrowser("ack", ack.toString());
++		} catch (Throwable e) {
++			LOG.debug("Failed to send ack", e);
++		}
++	}
++
++	private static void notifyError(String id, String message) {
++		try {
++			JsonObject err = new JsonObject();
++			err.addProperty("id", id);
++			err.addProperty("message", message != null ? message : "Unknown error");
++			notifyBrowser("error", err.toString());
++		} catch (Throwable e) {
++			LOG.debug("Failed to send error notification", e);
++		}
++	}
++
++	private static String string(JsonObject obj, String key) {
++		if (obj == null || !obj.has(key) || obj.get(key).isJsonNull()) {
++			return "";
++		}
++		return obj.get(key).getAsString();
++	}
++
++	private static String safeId(String id) {
++		String s = id == null ? "" : id.replaceAll("[^A-Za-z0-9._-]", "_");
++		if (s.isEmpty()) {
++			s = "req-" + LOCAL_IDS.incrementAndGet();
++		}
++		return s.length() > 64 ? s.substring(0, 64) : s;
++	}
++
++	private static String safeFileName(String raw, int index) {
++		String name = raw == null ? "" : raw;
++		name = name.replace('\\', '/');
++		int slash = name.lastIndexOf('/');
++		if (slash >= 0) {
++			name = name.substring(slash + 1);
++		}
++		name = name.replaceAll("[\\x00-\\x1f\\x7f<>:\"|?*]", "_").trim();
++		if (name.isEmpty() || name.equals(".") || name.equals("..")) {
++			name = "input-" + (index + 1);
++		}
++		if (name.length() > 140) {
++			int dot = name.lastIndexOf('.');
++			String ext = dot > 0 && name.length() - dot <= 16 ? name.substring(dot) : "";
++			name = name.substring(0, 140 - ext.length()) + ext;
++		}
++		return name;
++	}
++
++	private static String uniqueName(String name, Set<String> used) {
++		if (used.add(name)) {
++			return name;
++		}
++		int dot = name.lastIndexOf('.');
++		String base = dot > 0 ? name.substring(0, dot) : name;
++		String ext = dot > 0 ? name.substring(dot) : "";
++		for (int i = 2; ; i++) {
++			String candidate = base + "-" + i + ext;
++			if (used.add(candidate)) {
++				return candidate;
++			}
++		}
++	}
++
++	private static String safeZipName(String raw) {
++		String name = raw == null ? "" : raw.trim();
++		name = name.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_");
++		name = name.replaceAll("^[. ]+|[. ]+$", "");
++		while (name.toLowerCase().endsWith(".zip")) {
++			name = name.substring(0, name.length() - 4);
++		}
++		if (name.isEmpty()) {
++			name = "jadx-export";
++		}
++		return name.length() > 80 ? name.substring(0, 80) : name;
++	}
++
++	private static String jsonEscape(String value) {
++		if (value == null) {
++			return "";
++		}
++		StringBuilder sb = new StringBuilder(value.length() + 8);
++		for (int i = 0; i < value.length(); i++) {
++			char c = value.charAt(i);
++			switch (c) {
++				case '"':
++					sb.append("\\\"");
++					break;
++				case '\\':
++					sb.append("\\\\");
++					break;
++				case '\n':
++					sb.append("\\n");
++					break;
++				case '\r':
++					sb.append("\\r");
++					break;
++				case '\t':
++					sb.append("\\t");
++					break;
++				default:
++					if (c < 0x20) {
++						sb.append(String.format("\\u%04x", (int) c));
++					} else {
++						sb.append(c);
++					}
++			}
++		}
++		return sb.toString();
++	}
++}
