@@ -22,7 +22,6 @@ const manifest = {
   wiresharkVersion: '5.0.0',
   license: pkg.license,
   source: 'https://www.npmjs.com/package/@goodtools/wiregasm',
-  builtAt: new Date().toISOString(),
   assets: {},
 };
 
@@ -44,16 +43,12 @@ for (const name of files) {
   };
 }
 
+// The manifest is deterministic so repeat builds leave web/ unchanged.
 const manifestPath = path.join(out, 'engine.json');
-const next = { ...manifest, builtAt: undefined };
-if (existsSync(manifestPath)) {
-  try {
-    const prev = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    if (JSON.stringify({ ...prev, builtAt: undefined }) === JSON.stringify(next)) {
-      console.log('[engine] Wiregasm assets already in sync.');
-      process.exit(0);
-    }
-  } catch {}
+const serialized = JSON.stringify(manifest, null, 2) + '\n';
+if (existsSync(manifestPath) && readFileSync(manifestPath, 'utf8') === serialized) {
+  console.log('[engine] Wiregasm assets already in sync.');
+  process.exit(0);
 }
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+writeFileSync(manifestPath, serialized);
 console.log(`[engine] Synced ${pkg.name}@${pkg.version} assets to public/engine.`);
