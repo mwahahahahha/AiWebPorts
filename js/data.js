@@ -54,7 +54,7 @@ export const APPS = {
     category: 'Productivity', desc: 'Rich text documents', keywords: 'document writing docx microsoft word',
   },
   excel: {
-    name: 'Excel', icon: ic('applications-excel'), w: 1100, h: 720, minW: 820, minH: 560,
+    name: 'Excel', icon: ic('applications-excel'), w: 1100, h: 720, minW: 780, minH: 500,
     category: 'Productivity', desc: 'Spreadsheets', keywords: 'spreadsheet cells csv xlsx microsoft excel',
   },
   powerpoint: {
