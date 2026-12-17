@@ -1,0 +1,47 @@
+name: Add binwalk app to AiWebPorts main
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binwalk-main-entry
+  cancel-in-progress: false
+
+jobs:
+  sync-main:
+    runs-on: ubuntu-latest
+    env:
+      PATCH_URL: https://binwalk-3-1-1-web-port-jh43gm-preview.freebuff.site/source/aiwebports-binwalk-main.tar.gz
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply binwalk app entry files
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 "$PATCH_URL" -o /tmp/binwalk-main.tar.gz
+          tar -xzf /tmp/binwalk-main.tar.gz -C .
+          python3 -c "import json; d=json.load(open('branches.json')); assert any(a.get('id')=='binwalk' for a in d['apps']); print('branches.json has binwalk')"
+          grep -q "binwalk: { branch: 'binwalk', root: 'web' }" sw.js
+          grep -q "binwalk: mountBinwalk" js/apps/index.js
+          grep -q "app-binwalk.svg" js/data.js
+          echo "Binwalk app entry files verified"
+
+      - name: Commit and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add branches.json js/branch-apps.js js/apps/branch.js js/apps/index.js js/apps/terminal.js js/copilot/tools.js js/data.js sw.js assets/icons/app-binwalk.svg
+          if git diff --cached --quiet; then
+            echo "main already has the binwalk app entry."
+          else
+            git commit -m "Add Binwalk web app to GitHub Apps and Win11 desktop"
+            git push origin HEAD:main
+          fi
