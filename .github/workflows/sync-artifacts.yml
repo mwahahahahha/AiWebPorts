@@ -12,7 +12,6 @@ name: Sync sources and prebuilt artifacts
 # Re-run manually after a deployment (Actions -> Run workflow), or update
 # SITE_URL below and push.  The same build can always be reproduced without
 # the site by running scripts/build_all.sh.
-# Re-sync trigger: 2026-12-17 (updated preview deployment).
 
 on:
   push:
