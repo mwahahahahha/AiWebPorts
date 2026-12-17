@@ -30,70 +30,4 @@
 8. **No restore of last opened project by the launcher.** The browser launcher opens the
    front-end main window; use `File > Open Project...` to open a project from `/files`.
 9. **File access is virtual.** Ghidra reads `/app` (read-only web files) and `/files`
-   (IndexedDB). Local files enter through CheerpJ's upload button on a Java window title bar
-   (`Add files to: '/files/uploads'`). Files saved to `/files/downloads` download to the
-   computer. Direct `JFileChooser` browsing of the host disk is not possible in a browser.
-
-10. **DWARF debug-info analysis fails.** On an ELF built with `-g`, Ghidra 12.2's DWARF
-    analyzer throws a `ClassNotFoundException` during line-information import and aborts
-    the default Auto Analysis run. Disable the `DWARF` analyzer in Analysis Options and
-    run Auto Analyze again; disassembly then completes. Binaries without DWARF debug
-    data do not trigger this analyzer.
-11. **Decompiler-dependent analyzers report errors.** `Decompiler Parameter ID` and
-    related analyzers look for `os/null/decompile`, then report `Decompiler Not Found`
-    and lock-file write errors under read-only `/app`. Disassembly is not affected.
-12. **CheerpJ Java 25 preview rendering/JIT issues.** The console logs `JIT failure` for
-    `javax.swing.text.html.CSS.mergeTextDecoration` and
-    `NullPointerException`/`NoClassDefFoundError` from `sun.font.HBShaper` while painting
-    some dialogs. Windows still work, but at a 500x631 initial screen some file chooser
-    bottom controls were clipped; resize the browser window to 1440x900 or larger.
-13. **Startup flakiness in the cloud preview.** Cold startup can take 5-8 minutes and
-    sometimes stopped responding after module scanning. Clearing the site data
-    (IndexedDB `cjFS_/files/`) and reopening the page restored startup. The exact cause
-    was not isolated; it may involve stale virtual filesystem state after a failed import
-    and CheerpJ JIT behavior.
-
-## Performance limitations
-
-1. **Cold startup is slow in the preview cloud browser** (about 5-8 minutes observed). Every module
-   `data/` directory and processor language file is checked with one or more HTTP requests,
-   and the preview proxy adds latency per request. Warm browser cache reduces this on normal
-   hosting, but CheerpJ issues many small requests during discovery.
-2. **CheerpJ executes Java through interpretation/JIT-in-JS.** CPU-heavy analysis (auto
-   analysis of large binaries, large graphs) is much slower than a desktop JVM. Memory use
-   is limited by the browser tab and WASM memory limits.
-3. **Download size:** about 76 MiB for `ghidra-web.jar` plus about 134 MiB of runtime tree
-   (including 80 MiB of module JARs that are only needed to build the fat JAR and source
-   assets). The hosted site is large for a static site; trimming module JARs from the
-   runtime tree is possible in a future build.
-4. **No streaming compression of the fat JAR during Range requests.** Hosting must support
-   HTTP Range requests and should not apply on-the-fly compression to partial JAR responses
-   (the CheerpJ server guide warns about this for Firefox).
-
-## Hosting limitations
-
-1. **Directory redirects are required.** CheerpJ detects directories through a redirect to
-   a URL ending in `/`. Every directory in `web/Ghidra/` contains an empty `index.html`
-   marker so GitHub Pages / Netlify / Vercel redirect `/dir` to `/dir/`. On hosts that do
-   not redirect when `index.html` exists, directory detection fails; test your host or use
-   `server.mjs` (which answers `301` itself).
-2. **`index.list` files are required.** They are generated as real files by
-   `scripts/generate_indexes.py`; do not delete them.
-3. **HTTPS and Range support are required** for CheerpJ. `python -m http.server` does not
-   support Range requests.
-4. **CDN dependency:** CheerpJ 5 loads from `https://cjrtnc.leaningtech.com/5.0/loader.js`.
-   Self-hosting the CheerpJ runtime requires a commercial license from Leaning Technologies.
-
-## Licensing limitations
-
-1. CheerpJ Community Edition is for personal / non-business use only and shows a banner.
-   Commercial use needs a CheerpJ license.
-2. Third-party icons/assets inside Ghidra JARs have their own licenses (LGPL, CC-BY, etc.);
-   see `docs/asset-license-report.md`.
-
-## Browser / device limitations
-
-1. Desktop browser with mouse and keyboard is required; mobile/touch is not supported.
-2. Only modern browsers with WebAssembly and IndexedDB are supported (current Chrome, Edge,
-   Firefox, Safari). CheerpJ Java 25 support is marked preview.
-3. Clearing site data deletes `/files` (Ghidra preferences and projects).
+   (IndexedDB). Local files enter through CheerpJ's upload button bm¸„)…Ù„İ¥¹‘½ÜÑ¥Ñ±”‰…È(€€€¡‘™¥±•ÌÑ¼è€œ½™¥±•Ì½ÕÁ±½…‘Ì€¤¸¥±•ÌÍ…Ù•Ñ¼€½™¥±•Ì½‘½İ¹±½…‘Í€‘½İ¹±½…Ñ¼Ñ¡”(€€½µÁÕÑ•È¸¥É•Ğ)¥±•¡½½Í•É€‰É½İÍ¥¹œ½˜Ñ¡”¡½ÍĞ‘¥Í¬¥Ì¹½ĞÁ½ÍÍ¥‰±”¥¸„‰É½İÍ•È¸((ÄÀ¸€¨©]I‘•‰Õœµ¥¹™¼…¹…±åÍ¥Ì™…¥±Ì¸¨¨=¸…¸1‰Õ¥±Ğİ¥Ñ €µ€°¡¥‘É„€ÄÈ¸ÈÌ]I(€€€…¹…±åé•ÈÑ¡É½İÌ„±…ÍÍ9½Ñ½Õ¹‘á•ÁÑ¥½¹€‘ÕÉ¥¹œ±¥¹”µ¥¹™½Éµ…Ñ¥½¸¥µÁ½ÉĞ…¹…‰½ÉÑÌ(€€€Ñ¡”‘•™…Õ±ĞÕÑ¼¹…±åÍ¥ÌÉÕ¸¸¥Í…‰±”Ñ¡”]I€…¹…±åé•È¥¸¹…±åÍ¥Ì=ÁÑ¥½¹Ì…¹(€€€ÉÕ¸ÕÑ¼¹…±åé”……¥¸ì‘¥Í…ÍÍ•µ‰±äÑ¡•¸½µÁ±•Ñ•Ì¸	¥¹…É¥•Ìİ¥Ñ¡½ÕĞ]I‘•‰Õœ(€€€‘…Ñ„‘¼¹½ĞÑÉ¥•ÈÑ¡¥Ì…¹…±åé•È¸(ÄÄ¸€¨©•½µÁ¥±•Èµ‘•Á•¹‘•¹Ğ…¹…±åé•ÉÌÉ•Á½ÉĞ•ÉÉ½ÉÌ¸¨¨•½µÁ¥±•ÈA…É…µ•Ñ•È%€…¹(€€€É•±…Ñ•…¹…±åé•ÉÌ±½½¬™½È½Ì½¹Õ±°½‘•½µÁ¥±•€°Ñ¡•¸É•Á½ÉĞ•½µÁ¥±•È9½Ğ½Õ¹‘€(€€€…¹±½¬µ™¥±”İÉ¥Ñ”•ÉÉ½ÉÌÕ¹‘•ÈÉ•…µ½¹±ä€½…ÁÁ€¸¥Í…ÍÍ•µ‰±ä¥Ì¹½Ğ…™™•Ñ•¸(ÄÈ¸€¨©¡••ÉÁ()…Ù„€ÈÔÁÉ•Ù¥•ÜÉ•¹‘•É¥¹œ½)%P¥ÍÍÕ•Ì¸¨¨Q¡”½¹Í½±”±½Ì)%P™…¥±ÕÉ•€™½È(€€€©…Ù…à¹Íİ¥¹œ¹Ñ•áĞ¹¡Ñµ°¹ML¹µ•É•Q•áÑ•½É…Ñ¥½¹€…¹(€€€9Õ±±A½¥¹Ñ•Éá•ÁÑ¥½¹€½9½±…ÍÍ•™½Õ¹‘ÉÉ½É€™É½´ÍÕ¸¹™½¹Ğ¹!	M¡…Á•É€İ¡¥±”Á…¥¹Ñ¥¹œ(€€€Í½µ”‘¥…±½Ì¸]¥¹‘½İÌÍÑ¥±°İ½É¬°‰ÕĞ…Ğ„€ÔÀÁàØÌÄ¥¹¥Ñ¥…°ÍÉ••¸Í½µ”™¥±”¡½½Í•È(€€€‰½ÑÑ½´½¹ÑÉ½±Ìİ•É”±¥ÁÁ•ìÉ•Í¥é”Ñ¡”‰É½İÍ•Èİ¥¹‘½ÜÑ¼€ÄĞĞÁàäÀÀ½È±…É•È¸(ÄÌ¸€¨©½±ÍÑ…ÉÑÕÀ¥ÌÍ±½Ü¸¨¨½±ÍÑ…ÉĞµÕÍĞ±½…Ñ¡”¡••ÉÁ(ÉÕ¹Ñ¥µ”°Ñ¡”€ÜÔ¸à5¥™…Ğ(€€€)H…¹Ñ¡”¡¥‘É„ÉÕ¹Ñ¥µ”ÑÉ•”¸Q¡”±½¹•ÍĞÍ¥±•¹ĞÁ…ÕÍ”€¡…™Ñ•ÈUÍ¥¹œ±½œ™¥±•€¤İ…Ì(€€€¡¥‘É„Ì5½‘Õ±•€¡•­¥¹œ•Ù•Éä™¥±”Õ¹‘•Èµ½‘Õ±”‘…Ñ„½€™½±‘•ÉÌİ¥Ñ ½¹”!QQ@(€€€É•ÅÕ•ÍĞÁ•È™¥±”ìÑ¡”•¹•É…Ñ•‘…Ñ„µ™¥±”¥¹‘•àÉ•µ½Ù•ÌÑ¡…Ğİ…±¬¸%¸Ñ¡”±½ÕÑ•ÍĞ(€€€‰É½İÍ•ÈÑ¡”UÍ•ÈÉ••µ•¹ĞÑ¡•¸…ÁÁ•…É•…‰½ÕĞ€ÌÀ´ÔÀÍ•½¹‘Ì…™Ñ•ÈÁ…”±½……¹Ñ¡”(€€€™É½¹Ğ•¹…‰½ÕĞ€ĞÀÍ•½¹‘Ì…™Ñ•È…•ÁÑ¥¹œ¸Í±½Ü¹•Ñİ½É¬½Èµ…¡¥¹”…¸Ñ…­”±½¹•È¸(€€€%˜ÍÑ…ÉÑÕÀÍÑ½ÁÌÉ•ÍÁ½¹‘¥¹œ°±•…ÈÑ¡”Í¥Ñ”‘…Ñ„€¡%¹‘•á•‘©M|½™¥±•Ì½€¤…¹É•½Á•¸(€€€Ñ¡”Á…”èÑ¡¥ÌÉ•ÍÑ½É•ÍÑ…ÉÑÕÀ¥¸•…É±¥•ÈÑ•ÍÑÌ°…¹Ñ¡”É½½Ğ…ÕÍ”½˜Ñ¡½Í”•…É±¥•È(€€€ÍÑ…±±Ìİ…Ì¹½Ğ¥Í½±…Ñ•¸(ÄĞ¸€¨©É½¹Ğµ•¹1½œÁ…¹•°ÍÑ…åÌ•µÁÑä¸¨¨1½œÑ¨±½ÌÑİ¼¡…Éµ±•ÍÌ•ÉÉ½ÉÌ…ĞÍÑ…ÉÑÕÀ(€€€€¡ÉÉ½ÈÁÉ½•ÍÍ¥¹œ•±•µ•¹Ğ1½A…¹•±ÁÁ•¹‘•È€¸¸¸1MM}9=Q}=U9€…¹U¹…‰±”Ñ¼±½…Ñ”(€€€…ÁÁ•¹‘•È€‰±½A…¹•°‰€¤è¥Ğ…¹¹½Ğ±½…¡¥‘É„ÌÕÍÑ½´1½A…¹•±ÁÁ•¹‘•É€±…ÍÌ™É½´Ñ¡”(€€€™…Ğ)H¸¡¥‘É„ÌÉ½¹Ğµ•¹1½œÁ…¹•°Ñ¡•É•™½É”É••¥Ù•Ì¹¼µ•ÍÍ…•Ì¸UÍ”Ñ¡”€¨©1½œ¨¨(€€€‰ÕÑÑ½¸½¸Ñ¡”İ•ˆÁ…”Ñ¼Í•”Ñ¡”ÍÑ…ÉÑÕÀ…¹ÉÕ¹Ñ¥µ”½¹Í½±”½ÕÑÁÕĞ¸((ŒŒA•É™½Éµ…¹”±¥µ¥Ñ…Ñ¥½¹Ì((Ä¸€¨©½±ÍÑ…ÉÑÕÀ¥ÌÍ±½Ü¥¸Ñ¡”±½Õ‰É½İÍ•È¸¨¨Ù•ÉäÉ•Í½ÕÉ”¥Ì„Í•Á…É…Ñ”!QQ@É•ÅÕ•ÍĞ…¹(€€Ñ¡”ÁÉ•Ù¥•ÜÁÉ½áä…‘‘Ì±…Ñ•¹äÁ•ÈÉ•ÅÕ•ÍĞ¸Q¡”•¹•É…Ñ•‘…Ñ„µ™¥±”¥¹‘•à(€€€¡İ•ˆ½¡¥‘É„½İ•ˆµ‘…Ñ„µ¥¹‘•à¹ÑáÑ€¤É•µ½Ù•ÌÁ•Èµ™¥±”ÁÉ½‰•Ì™½È•áÑ•¹Í¥½¸±½½­ÕÁÌ¸=‰Í•ÉÙ•(€€…™Ñ•ÈÑ¡…Ğ¡…¹”èUÍ•ÈÉ••µ•¹Ğ…‰½ÕĞ€ÌÀ´ÔÀÍ•½¹‘Ì…™Ñ•ÈÁ…”±½…°™É½¹Ğ•¹…‰½ÕĞ(€€€ĞÀÍ•½¹‘Ì…™Ñ•È…•ÁÑ¥¹œ€¡•…É±¥•È‰Õ¥±‘Ìè€Ğ´Øµ¥¹ÕÑ•Ìì€Ô´àµ¥¹ÕÑ•Ì¥¸Ñ¡”™¥ÉÍĞÑ•ÍÑÌ¤¸(€€]…É´‰É½İÍ•È…¡”É•‘Õ•ÌÑ¡¥Ì½¸±…Ñ•ÈÍÑ…ÉÑÌ¸(È¸€¨©¡••ÉÁ(•á•ÕÑ•Ì)…Ù„Ñ¡É½Õ ¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸½)%Pµ¥¸µ)L¸¨¨ATµ¡•…Ùä…¹…±åÍ¥Ì€¡…ÕÑ¼(€€…¹…±åÍ¥Ì½˜±…É”‰¥¹…É¥•Ì°±…É”É…Á¡Ì¤¥ÌµÕ Í±½İ•ÈÑ¡…¸„‘•Í­Ñ½À)Y4¸5•µ½ÉäÕÍ”(€€¥Ì±¥µ¥Ñ•‰äÑ¡”‰É½İÍ•ÈÑ…ˆ…¹]M4µ•µ½Éä±¥µ¥ÑÌ¸(Ì¸€¨©½İ¹±½…Í¥é”è¨¨…‰½ÕĞ€ÜØ5¥™½È¡¥‘É„µİ•ˆ¹©…É€Á±ÕÌ…‰½ÕĞ€ÄÌĞ5¥½˜ÉÕ¹Ñ¥µ”ÑÉ•”(€€€¡¥¹±Õ‘¥¹œ€àÀ5¥½˜µ½‘Õ±”)IÌÑ¡…Ğ…É”½¹±ä¹••‘•Ñ¼‰Õ¥±Ñ¡”™…Ğ)H…¹Í½ÕÉ”(€€…ÍÍ•ÑÌ¤¸Q¡”¡½ÍÑ•Í¥Ñ”¥Ì±…É”™½È„ÍÑ…Ñ¥ŒÍ¥Ñ”ìÑÉ¥µµ¥¹œµ½‘Õ±”)IÌ™É½´Ñ¡”(€€ÉÕ¹Ñ¥µ”ÑÉ•”¥ÌÁ½ÍÍ¥‰±”¥¸„™ÕÑÕÉ”‰Õ¥±¸(Ğ¸€¨©9¼ÍÑÉ•…µ¥¹œ½µÁÉ•ÍÍ¥½¸½˜Ñ¡”™…Ğ)H‘ÕÉ¥¹œI…¹”É•ÅÕ•ÍÑÌ¸¨¨!½ÍÑ¥¹œµÕÍĞÍÕÁÁ½ÉĞ(€€!QQ@I…¹”É•ÅÕ•ÍÑÌ…¹Í¡½Õ±¹½Ğ…ÁÁ±ä½¸µÑ¡”µ™±ä½µÁÉ•ÍÍ¥½¸Ñ¼Á…ÉÑ¥…°)HÉ•ÍÁ½¹Í•Ì(€€€¡Ñ¡”¡••ÉÁ(Í•ÉÙ•ÈÕ¥‘”İ…É¹Ì…‰½ÕĞÑ¡¥Ì™½È¥É•™½à¤¸((ŒŒ!½ÍÑ¥¹œ±¥µ¥Ñ…Ñ¥½¹Ì((Ä¸€¨©¥É•Ñ½ÉäÉ•‘¥É•ÑÌ…É”É•ÅÕ¥É•¸¨¨¡••ÉÁ(‘•Ñ•ÑÌ‘¥É•Ñ½É¥•ÌÑ¡É½Õ „É•‘¥É•ĞÑ¼(€€„UI0•¹‘¥¹œ¥¸€½€¸Ù•Éä‘¥É•Ñ½Éä¥¸İ•ˆ½¡¥‘É„½€½¹Ñ…¥¹Ì…¸•µÁÑä¥¹‘•à¹¡Ñµ±€(€€µ…É­•ÈÍ¼¥Ñ!ÕˆA…•Ì€¼9•Ñ±¥™ä€¼Y•É•°É•‘¥É•Ğ€½‘¥É€Ñ¼€½‘¥È½€¸=¸¡½ÍÑÌÑ¡…Ğ‘¼(€€¹½ĞÉ•‘¥É•Ğİ¡•¸¥¹‘•à¹¡Ñµ±€•á¥ÍÑÌ°‘¥É•Ñ½Éä‘•Ñ•Ñ¥½¸™…¥±ÌìÑ•ÍĞå½ÕÈ¡½ÍĞ½ÈÕÍ”(€€Í•ÉÙ•È¹µ©Í€€¡İ¡¥ …¹Íİ•ÉÌ€ÌÀÅ€¥ÑÍ•±˜¤¸(È¸€¨©¥¹‘•à¹±¥ÍÑ€™¥±•Ì…É”É•ÅÕ¥É•¸¨¨Q¡•ä…É”•¹•É…Ñ•…ÌÉ•…°™¥±•Ì‰ä(€€ÍÉ¥ÁÑÌ½•¹•É…Ñ•}¥¹‘•á•Ì¹Áå€ì‘¼¹½Ğ‘•±•Ñ”Ñ¡•´¸(Ì¸€¨©!QQAL…¹I…¹”ÍÕÁÁ½ÉĞ…É”É•ÅÕ¥É•¨¨™½È¡••ÉÁ(¸ÁåÑ¡½¸€µ´¡ÑÑÀ¹Í•ÉÙ•É€‘½•Ì¹½Ğ(€€ÍÕÁÁ½ÉĞI…¹”É•ÅÕ•ÍÑÌ¸(Ğ¸€¨©8‘•Á•¹‘•¹äè¨¨¡••ÉÁ(€Ô±½…‘Ì™É½´¡ÑÑÁÌè¼½©ÉÑ¹Œ¹±•…¹¥¹™Ñ• ¹½´¼Ô¸À½±½…‘•È¹©Í€¸(€€M•±˜µ¡½ÍÑ¥¹œÑ¡”¡••ÉÁ(ÉÕ¹Ñ¥µ”É•ÅÕ¥É•Ì„½µµ•É¥…°±¥•¹Í”™É½´1•…¹¥¹œQ•¡¹½±½¥•Ì¸((ŒŒ1¥•¹Í¥¹œ±¥µ¥Ñ…Ñ¥½¹Ì((Ä¸¡••ÉÁ(½µµÕ¹¥Ñä‘¥Ñ¥½¸¥Ì™½ÈÁ•ÉÍ½¹…°€¼¹½¸µ‰ÕÍ¥¹•ÍÌÕÍ”½¹±ä…¹Í¡½İÌ„‰…¹¹•È¸(€€½µµ•É¥…°ÕÍ”¹••‘Ì„¡••ÉÁ(±¥•¹Í”¸(È¸Q¡¥ÉµÁ…ÉÑä¥½¹Ì½…ÍÍ•ÑÌ¥¹Í¥‘”¡¥‘É„)IÌ¡…Ù”Ñ¡•¥È½İ¸±¥•¹Í•Ì€¡1A0°µ	d°•ÑŒ¸¤ì(€€Í•”‘½Ì½…ÍÍ•Ğµ±¥•¹Í”µÉ•Á½ÉĞ¹µ‘€¸((ŒŒ	É½İÍ•È€¼‘•Ù¥”±¥µ¥Ñ…Ñ¥½¹Ì((Ä¸•Í­Ñ½À‰É½İÍ•Èİ¥Ñ µ½ÕÍ”…¹­•å‰½…É¥ÌÉ•ÅÕ¥É•ìµ½‰¥±”½Ñ½Õ ¥Ì¹½ĞÍÕÁÁ½ÉÑ•¸(È¸=¹±äµ½‘•É¸‰É½İÍ•ÉÌİ¥Ñ ]•‰ÍÍ•µ‰±ä…¹%¹‘•á•‘…É”ÍÕÁÁ½ÉÑ•€¡ÕÉÉ•¹Ğ¡É½µ”°‘”°(€€¥É•™½à°M…™…É¤¤¸¡••ÉÁ()…Ù„€ÈÔÍÕÁÁ½ÉĞ¥Ìµ…É­•ÁÉ•Ù¥•Ü¸(Ì¸±•…É¥¹œÍ¥Ñ”‘…Ñ„‘•±•Ñ•Ì€½™¥±•Í€€¡¡¥‘É„ÁÉ•™•É•¹•Ì…¹É½©•ÑÌ¤¸(
