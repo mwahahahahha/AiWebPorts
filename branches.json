@@ -90,6 +90,18 @@
       "description": "Binwalk 3.1.1 firmware analysis tool. Original Rust engine compiled to WebAssembly: 111 signatures, 40 built-in extractors, recursive extraction, carving, entropy graphs and JSON logs. Runs fully in a Web Worker.",
       "license": "MIT",
       "sizeHint": "~1.3 MB"
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark",
+      "branch": "Wireshark",
+      "repoPath": "web",
+      "entry": "index.html",
+      "source": "github",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/Wireshark",
+      "description": "Wireshark 5.0.0 network protocol analyzer running in the browser on the real Wireshark engine compiled to WebAssembly. Open or capture packet files, apply display filters, inspect dissections, follow streams, export objects and graph traffic with 3,154 protocols.",
+      "license": "GPL-2.0-or-later",
+      "sizeHint": "~22 MB"
     }
   ]
 }

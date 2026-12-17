@@ -1,4 +1,4 @@
-// GitHub branch apps: RetDec, Rizin, angr, Ghidra, Mindustry, Frida and Binwalk in OS windows.
+// GitHub branch apps: RetDec, Rizin, angr, Ghidra, Mindustry, Frida and Binwalk and Wireshark in OS windows.
 import { G } from '../data.js';
 import { state } from '../state.js';
 import { esc, formatBytes } from '../util.js';
@@ -225,3 +225,4 @@ export const mountGhidra = ctx => mountBranchApp(ctx, 'ghidra');
 export const mountMindustry = ctx => mountBranchApp(ctx, 'mindustry');
 export const mountFrida = ctx => mountBranchApp(ctx, 'frida');
 export const mountBinwalk = ctx => mountBranchApp(ctx, 'binwalk');
+export const mountWireshark = ctx => mountBranchApp(ctx, 'wireshark');

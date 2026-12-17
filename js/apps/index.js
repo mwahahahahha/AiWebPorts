@@ -12,7 +12,7 @@ import { mountClock } from './clock.js';
 import { mountCopilot } from './copilot.js';
 import { mountWord, mountExcel, mountPowerPoint, mountOutlook, mountOneNote } from './office.js';
 import { mountXbox, mountSolitaire, mountLinkedIn, mountGetStarted } from './extras.js';
-import { mountRetDec, mountRizin, mountAngr, mountGhidra, mountMindustry, mountFrida, mountBinwalk } from './branch.js';
+import { mountRetDec, mountRizin, mountAngr, mountGhidra, mountMindustry, mountFrida, mountBinwalk, mountWireshark } from './branch.js';
 
 const MOUNTS = {
   explorer: mountExplorer,
@@ -42,6 +42,7 @@ const MOUNTS = {
   mindustry: mountMindustry,
   frida: mountFrida,
   binwalk: mountBinwalk,
+  wireshark: mountWireshark,
 };
 
 export async function mountApp(appId, ctx) {

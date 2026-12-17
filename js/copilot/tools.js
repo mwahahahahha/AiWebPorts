@@ -207,6 +207,7 @@ Copilot reads this file every few messages and keeps it in mind.
 // App + window helpers
 // ---------------------------------------------------------------------------
 const APP_ALIASES = {
+  wireshark: 'wireshark', 'wireshark web': 'wireshark', 'network analyzer': 'wireshark',
   calc: 'calculator', 'file explorer': 'explorer', files: 'explorer', 'file manager': 'explorer',
   browser: 'edge', 'microsoft edge': 'edge', msedge: 'edge',
   powershell: 'terminal', cmd: 'terminal', 'command prompt': 'terminal', console: 'terminal',
