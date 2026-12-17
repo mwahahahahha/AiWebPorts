@@ -12,6 +12,7 @@ import { mountClock } from './clock.js';
 import { mountCopilot } from './copilot.js';
 import { mountWord, mountExcel, mountPowerPoint, mountOutlook, mountOneNote } from './office.js';
 import { mountXbox, mountSolitaire, mountLinkedIn, mountGetStarted } from './extras.js';
+import { mountRetDec, mountRizin, mountAngr, mountGhidra, mountMindustry } from './branch.js';
 
 const MOUNTS = {
   explorer: mountExplorer,
@@ -34,6 +35,11 @@ const MOUNTS = {
   solitaire: mountSolitaire,
   linkedin: mountLinkedIn,
   getstarted: mountGetStarted,
+  retdec: mountRetDec,
+  rizin: mountRizin,
+  angr: mountAngr,
+  ghidra: mountGhidra,
+  mindustry: mountMindustry,
 };
 
 export async function mountApp(appId, ctx) {

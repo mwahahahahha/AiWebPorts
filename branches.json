@@ -1,0 +1,70 @@
+{
+  "repo": "mwahahahahha/AiWebPorts",
+  "updated": "2026-12-17",
+  "note": "Branch apps loaded by the Windows 11 web recreation. GitHub source apps are read from raw.githubusercontent.com through sw.js and can optionally be saved to the browser cache.",
+  "apps": [
+    {
+      "id": "retdec",
+      "name": "RetDec",
+      "branch": "RetDec",
+      "repoPath": "web",
+      "entry": "index.html",
+      "source": "github",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/RetDec",
+      "description": "RetDec v5.0 machine-code decompiler. Original C++/LLVM engine compiled to WebAssembly. Runs locally in a Web Worker.",
+      "license": "MIT",
+      "sizeHint": "~34 MB"
+    },
+    {
+      "id": "rizin",
+      "name": "Rizin",
+      "branch": "Rizin",
+      "repoPath": "src",
+      "entry": "index.html",
+      "source": "live",
+      "liveUrl": "https://rizin.pages.dev/",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/Rizin",
+      "description": "RzWeb browser UI for the Rizin reverse-engineering framework (WebAssembly). The branch holds the React/TypeScript source; this app opens the live build.",
+      "license": "LGPL-3.0-only",
+      "sizeHint": "Live app"
+    },
+    {
+      "id": "angr",
+      "name": "angr",
+      "branch": "angr",
+      "repoPath": "web",
+      "entry": "index.html",
+      "source": "github",
+      "fallbackUrl": "https://angr-9-2-99-web-port-kukctc-preview.freebuff.site/",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/angr",
+      "description": "angr 9.2.99 binary analysis platform. Runs in a Web Worker on Pyodide with 37 local wheels, disassembly, decompiler, call graph and symbolic execution.",
+      "license": "BSD-2-Clause / GPL-2.0",
+      "sizeHint": "~25 MB + Pyodide CDN"
+    },
+    {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "branch": "ghidra",
+      "repoPath": "web",
+      "entry": "index.html",
+      "source": "live",
+      "liveUrl": "https://ghidra-12-2-web-port-c2vnup.freebuff.site/",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/ghidra",
+      "description": "Ghidra 12.2 software reverse-engineering suite on CheerpJ 5.0 (browser JVM). The branch holds the launcher and web shell; the live site serves the generated runtime.",
+      "license": "Apache-2.0",
+      "sizeHint": "~100 MB on first start"
+    },
+    {
+      "id": "mindustry",
+      "name": "Mindustry",
+      "branch": "mindustry",
+      "repoPath": "site",
+      "entry": "index.html",
+      "source": "github",
+      "branchUrl": "https://github.com/mwahahahahha/AiWebPorts/tree/mindustry",
+      "description": "Mindustry v160.7 factory tower-defense RTS. Campaign, sandbox and local saves. TeaVM engine with WebGL 2 and WebAssembly audio.",
+      "license": "GPL-3.0",
+      "sizeHint": "~98 MB"
+    }
+  ]
+}

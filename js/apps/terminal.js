@@ -5,7 +5,26 @@ import * as VFS from '../vfs.js';
 import { esc, uid, formatBytes, fmtDateTimeShort, fmtTime, fmtShortDate } from '../util.js';
 import { openContextMenuAt, requestOpenNode } from '../ui.js';
 
-const APP_COMMANDS = ['explorer', 'notepad', 'calculator', 'calc', 'settings', 'paint', 'photos', 'edge', 'store', 'clock', 'terminal', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'xbox', 'solitaire', 'copilot', 'linkedin'];
+const APP_COMMANDS = ['explorer', 'notepad', 'calculator', 'calc', 'settings', 'paint', 'photos', 'edge', 'store', 'clock', 'terminal', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'xbox', 'solitaire', 'copilot', 'linkedin', 'retdec', 'rizin', 'angr', 'ghidra', 'mindustry'];
+
+// Controller of the most recently opened Terminal window, used by Copilot tools.
+let liveController = null;
+
+export async function runTerminalCommand(raw, { cwdId = null } = {}) {
+  const waitFor = async (ms) => {
+    const start = Date.now();
+    while (!liveController && Date.now() - start < ms) await new Promise(r => setTimeout(r, 40));
+  };
+  if (!liveController) {
+    await waitFor(120);
+    if (!liveController && window.__win11 && typeof window.__win11.openApp === 'function') {
+      try { await window.__win11.openApp('terminal', cwdId ? { cwd: cwdId } : {}); } catch (_) {}
+      await waitFor(2000);
+    }
+  }
+  if (!liveController) return { output: '', lines: [], cwd: '', error: 'Terminal window is not available.' };
+  return liveController.exec(raw, { cwdId });
+}
 
 export async function mountTerminal(ctx) {
   const root = ctx.root;
@@ -162,7 +181,7 @@ export async function mountTerminal(ctx) {
           ['mkdir, md <name>', 'Create a folder'], ['touch, ni <name>', 'Create an empty text file'], ['del, rm <name>', 'Move an item to the Recycle Bin'],
           ['copy, cp <src> <folder>', 'Copy an item to a folder'], ['move, mv <src> <folder>', 'Move an item to a folder'], ['rename, ren <old> <new>', 'Rename an item'],
           ['tree', 'Show the folder tree'], ['cls, clear', 'Clear the screen'], ['whoami, hostname, ver, date, time, ipconfig, ping', 'System information'],
-          ['start <app|file|.>', 'Open an app, file or folder'], ['exit', 'Close the terminal'],
+          ['start <app|file|.>', 'Open an app, file or folder'], ['ai, ask <question>', 'Ask Copilot'], ['exit', 'Close the terminal'],
         ];
         rows.forEach(([c, d]) => print(tab, `  ${c.padEnd(30)} ${d}`));
         return;
@@ -296,6 +315,36 @@ export async function mountTerminal(ctx) {
         print(tab, `Windows cannot find '${target}'. Make sure you typed the name correctly, and then try again.`, 'err');
         return;
       }
+      case 'ai': case 'ask': {
+        if (!argStr) { print(tab, 'Usage: ai <question>', 'dim'); return; }
+        if ((!window.__win11Copilot || typeof window.__win11Copilot.ask !== 'function') && window.__win11?.state?.settings?.copilotEnabled !== false) {
+          print(tab, 'Starting Copilot…', 'dim');
+          renderOutput();
+          try { ctx.openApp('copilot'); } catch (_) { try { window.__win11?.openApp?.('copilot'); } catch (_) {} }
+          for (let i = 0; i < 40 && !(window.__win11Copilot && window.__win11Copilot.ask); i++) {
+            await new Promise(r => setTimeout(r, 100));
+          }
+        }
+        if (!window.__win11Copilot || typeof window.__win11Copilot.ask !== 'function') {
+          print(tab, window.__win11?.state?.settings?.copilotEnabled === false ? 'Copilot is turned off. Turn it on from Start > Copilot or the taskbar settings.' : 'Copilot is not available right now.', 'err');
+          return;
+        }
+        print(tab, 'Copilot is thinking…', 'dim');
+        const thinkingLine = tab.lines[tab.lines.length - 1];
+        renderOutput();
+        try {
+          const answer = await window.__win11Copilot.ask(argStr);
+          const idx = tab.lines.indexOf(thinkingLine);
+          if (idx >= 0) tab.lines.splice(idx, 1);
+          print(tab, String(answer || '(no answer)'));
+        } catch (err) {
+          const idx = tab.lines.indexOf(thinkingLine);
+          if (idx >= 0) tab.lines.splice(idx, 1);
+          print(tab, 'Copilot error: ' + (err && err.message || err), 'err');
+        }
+        renderOutput();
+        return;
+      }
       case 'exit': ctx.close(); return;
       default:
         if (APP_COMMANDS.includes(cmd)) { ctx.openApp(cmd === 'calc' ? 'calculator' : cmd); return; }
@@ -313,6 +362,26 @@ export async function mountTerminal(ctx) {
     renderOutput();
     renderPrompt();
     inputEl.focus();
+  }
+
+  // Run a command for automation (Copilot tools) and return its output lines.
+  async function exec(raw, { cwdId = null, silent = false } = {}) {
+    const tab = active();
+    if (!tab) return { output: '', lines: [], cwd: 'C:\\' };
+    if (cwdId) {
+      const n = VFS.getNode(cwdId);
+      if (n && n.type === 'folder' && !VFS.isEffectivelyDeleted(n.id)) tab.cwd = n.id;
+    }
+    const startIdx = tab.lines.length;
+    await runCommand(tab, raw);
+    const added = tab.lines.slice(startIdx);
+    if (silent) tab.lines.splice(startIdx);
+    const outLines = added.slice(1).map(l => l.text);
+    while (outLines.length && outLines[outLines.length - 1] === '') outLines.pop();
+    renderOutput();
+    renderPrompt();
+    if (!silent) inputEl.focus();
+    return { output: outLines.join('\n'), lines: outLines, cwd: cwdPath(tab) };
   }
 
   // Events
@@ -375,6 +444,8 @@ export async function mountTerminal(ctx) {
 
   newTab('powershell', ctx.args?.cwd || null);
   inputEl.focus();
+  const controller = { winId: ctx.winId, exec };
+  liveController = controller;
 
   return {
     onArgs(args) {
@@ -384,6 +455,6 @@ export async function mountTerminal(ctx) {
         if (tab && n && n.type === 'folder') { tab.cwd = n.id; renderPrompt(); }
       }
     },
-    onClose() { offFs(); },
+    onClose() { offFs(); if (liveController === controller) liveController = null; },
   };
 }

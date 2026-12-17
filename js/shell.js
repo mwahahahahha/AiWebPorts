@@ -188,7 +188,7 @@ export function applyVisualSettings() {
 function onSettingsChange(e) {
   const key = e.detail?.key || '*';
   applyVisualSettings();
-  if (key === '*' || key === 'pinnedTaskbar' || key === 'weatherUnit' || key === 'wifi' || key === 'airplane' || key === 'muted' || key === 'volume') {
+  if (key === '*' || key === 'pinnedTaskbar' || key === 'weatherUnit' || key === 'wifi' || key === 'airplane' || key === 'muted' || key === 'volume' || key === 'copilotEnabled') {
     if (key !== '*' || state.user) renderTaskbar();
   }
   if (key === 'pinnedStart' || key === 'pinnedTaskbar') {
@@ -482,6 +482,10 @@ function openDesktopBackgroundMenu(x, y) {
       { sep: true },
       { label: 'Shortcut', glyph: G.link, disabled: true },
     ] },
+    ...(s.copilotEnabled !== false ? [
+      { sep: true },
+      { label: 'Ask Copilot', icon: 'assets/icons/app-copilot.svg', action: () => { closeAllFlyouts(); WM.openApp('copilot'); } },
+    ] : []),
     { sep: true },
     { label: 'Display settings', glyph: G.display, action: () => openSettingsPage('system') },
     { label: 'Personalize', glyph: G.brush, action: () => openSettingsPage('personalization') },
@@ -625,7 +629,7 @@ function renderTaskbar() {
     <button type="button" class="tb-start ${openFlyout === 'start' ? 'active' : ''}" data-tb="start" title="Start" aria-label="Start"><img src="assets/icons/start-logo.svg" width="24" height="24" alt="" draggable="false"></button>
     <button type="button" class="tb-search ${openFlyout === 'search' ? 'active' : ''}" data-tb="search" title="Search" aria-label="Search"><span class="glyph">${G.search}</span><span class="tb-search-label">Search</span></button>
     <button type="button" class="tb-icon-btn ${taskviewOpen ? 'active' : ''}" data-tb="taskview" title="Task view" aria-label="Task view"><img src="assets/icons/applications-taskview2.png" width="24" height="24" alt="" draggable="false"></button>
-    <button type="button" class="tb-app tb-copilot ${activeApp === 'copilot' ? 'active' : ''} ${runningApps.includes('copilot') ? 'running' : ''}" data-tb="app:copilot" data-app="copilot" title="Copilot" aria-label="Copilot"><img src="assets/icons/app-copilot.svg" width="24" height="24" alt="" draggable="false"><span class="tb-ind"></span></button>
+    ${s.copilotEnabled !== false ? `<button type="button" class="tb-app tb-copilot ${activeApp === 'copilot' ? 'active' : ''} ${runningApps.includes('copilot') ? 'running' : ''}" data-tb="app:copilot" data-app="copilot" title="Copilot" aria-label="Copilot"><img src="assets/icons/app-copilot.svg" width="24" height="24" alt="" draggable="false"><span class="tb-ind"></span></button>` : ''}
     <div class="tb-divider" aria-hidden="true"></div>
     ${pinned.map(appBtn).join('')}
     ${extra.map(appBtn).join('')}`;

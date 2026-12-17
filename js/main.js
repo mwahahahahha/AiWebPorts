@@ -8,6 +8,7 @@ import * as VFS from './vfs.js';
 import { appMeta, G } from './data.js';
 import { parseArgs, extOf } from './util.js';
 import { closeContextMenus, showDialog, showAlert, requestOpenNode } from './ui.js';
+import { initBranchApps, getBranchCatalog, getBranchApp } from './branch-apps.js';
 
 const args = parseArgs();
 
@@ -91,6 +92,8 @@ async function boot() {
   }
   await openDB();
   await loadSettings();
+  // Register the branch-app service worker and sync the GitHub catalog on start.
+  initBranchApps().catch(err => console.warn('Branch apps init failed', err));
   Shell.initShell();
   Auth.initAuth({
     onSignedIn: handleSignedIn,
@@ -101,7 +104,7 @@ async function boot() {
   window.addEventListener('win11:switch-user', () => { handleSwitchUser(); });
 
   // Debug / test hook (read-only helpers plus the same APIs the UI uses).
-  window.__win11 = { WM, VFS, Auth, Shell, state, openFileNode, openApp: WM.openApp, requestOpenNode };
+  window.__win11 = { WM, VFS, Auth, Shell, state, openFileNode, openApp: WM.openApp, requestOpenNode, getBranchCatalog, getBranchApp };
 
   Auth.startBoot();
 }

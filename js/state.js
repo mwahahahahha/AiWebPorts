@@ -32,6 +32,11 @@ export const DEFAULT_SETTINGS = {
   desktopPositions: {},
   pinnedStart: [...PINNED_START],
   pinnedTaskbar: [...PINNED_TASKBAR],
+  copilotEnabled: true,
+  copilotControl: true,
+  copilotMemory: true,
+  copilotMemoryEvery: 4,
+  branchCache: false,
 };
 
 export const state = {

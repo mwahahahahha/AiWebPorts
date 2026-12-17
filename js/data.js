@@ -125,6 +125,26 @@ export const APPS = {
     name: 'Get Started', icon: ic('applications-tips'), w: 860, h: 640, minW: 640, minH: 480,
     category: 'Other', desc: 'Tips for Windows 11', keywords: 'get started tips welcome help', hidden: true,
   },
+  retdec: {
+    name: 'RetDec', icon: 'assets/icons/app-retdec.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Decompile binaries in the browser', keywords: 'retdec decompiler reverse engineering github branch wasm binary',
+  },
+  rizin: {
+    name: 'Rizin', icon: 'assets/icons/app-rizin.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Reverse engineering with Rizin', keywords: 'rizin rzweb reverse engineering disassembly github branch',
+  },
+  angr: {
+    name: 'angr', icon: 'assets/icons/app-angr.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Binary analysis platform', keywords: 'angr binary analysis symbolic execution decompiler github branch',
+  },
+  ghidra: {
+    name: 'Ghidra', icon: 'assets/icons/app-ghidra.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Software reverse engineering suite', keywords: 'ghidra reverse engineering java suite github branch',
+  },
+  mindustry: {
+    name: 'Mindustry', icon: 'assets/icons/app-mindustry.svg', w: 1180, h: 740, minW: 780, minH: 520,
+    category: 'GitHub Apps', desc: 'Factory tower-defense RTS game', keywords: 'mindustry game rts factory tower defense github branch',
+  },
 };
 
 export const PINNED_START = ['edge', 'word', 'excel', 'powerpoint', 'outlook', 'onenote', 'store', 'explorer', 'settings', 'photos', 'xbox', 'solitaire', 'paint', 'clock', 'calculator', 'notepad'];
@@ -136,6 +156,7 @@ export const START_CATEGORIES = [
   { name: 'Creativity', apps: ['photos', 'paint'] },
   { name: 'Entertainment', apps: ['solitaire', 'xbox'] },
   { name: 'Other', apps: ['edge', 'store', 'copilot', 'linkedin', 'getstarted'] },
+  { name: 'GitHub Apps', apps: ['retdec', 'rizin', 'angr', 'ghidra', 'mindustry'] },
 ];
 
 export const ALL_APPS = Object.entries(APPS).filter(([, a]) => !a.hidden).map(([id, a]) => ({ id, ...a })).sort((a, b) => a.name.localeCompare(b.name));
