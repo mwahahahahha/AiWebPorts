@@ -6,7 +6,7 @@
   'use strict';
 
   const GAME_VERSION = '160.7';
-  const CACHE_NAME = 'mindustry-web-v160.7-3';
+  const CACHE_NAME = 'mindustry-web-v160.7-4';
   const DB_NAME = 'mindustry-web';
   const DB_VERSION = 1;
   const STORE = 'files';
@@ -21,6 +21,12 @@
     'styles.css',
     'app.js',
     'manifest.webmanifest',
+    'README.md',
+    'TESTING.md',
+    'COMPATIBILITY.md',
+    'NOTICE.md',
+    'ASSET-LICENSES.md',
+    'LICENSE',
     'assets/brand/logo.png',
     'assets/brand/icon.png',
     'assets/brand/hero.png',

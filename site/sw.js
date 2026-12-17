@@ -1,7 +1,7 @@
 /* Mindustry Web service worker: caches the engine and game data for fast repeat visits and offline play.
  * Bump CACHE_NAME here and in app.js when any file under assets/engine or assets/paks changes.
  */
-const CACHE_NAME = 'mindustry-web-v160.7-3';
+const CACHE_NAME = 'mindustry-web-v160.7-4';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

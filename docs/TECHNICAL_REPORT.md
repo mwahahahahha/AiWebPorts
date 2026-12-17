@@ -68,7 +68,7 @@ Six approaches were compared:
 
 The task asks to reuse existing tools and avoid rewriting what already exists. The wasmga fork already solves the hardest parts: a WebGL 2 implementation of Arc’s `GL20`, TeaVM class-library extensions (concurrency, security, text), reflection policy, generated block/building factories, JNI-to-WASM generation for FreeType/SoLoud, and a working host protocol. It is GPL-3.0, the same license as Mindustry, and its live build was verified to run. This port therefore:
 
-1. Keeps the wasmga engine, native modules and data packs (with checksums and attribution).
+1. Reuses the wasmga browser backend, native modules and host protocol (with checksums and attribution), compiles `mindustry.js` locally from the patched Mindustry + Arc sources, and packs the original assets locally into both data packs.
 2. Adds a new, self-contained host page with a proper loading flow, responsive layout, IndexedDB persistence, backup export/import, offline caching, fullscreen, mute, help and error handling.
 3. Adds build/verification scripts, documentation, licensing reports and automated browser tests.
 
@@ -115,18 +115,19 @@ The static site in `site/` is framework-free HTML/CSS/JS:
 - **Persistence**: IndexedDB database `mindustry-web` (store `files`). The host wraps `mindustryHost.store/remove` to mirror every Java-side file change immediately, plus a 1-second version check as a safety net. Writes are debounced, serialized, retried on failure, and flushed on tab hide/pagehide. `navigator.storage.persist()` is requested. Backups are JSON with base64 file data; import validates paths and replaces the store atomically before reload.
 - **Offline cache**: `sw.js` service worker caches engine/data assets cache-first and HTML network-first. The menu can pre-cache every required file with progress; after that the game starts offline.
 - **Input/UX**: canvas focus management, keyboard shortcuts for the UI, native `<dialog>` help, accessible labels, reduced-motion support, responsive layout for desktop and touch screens, fatal-error overlay with copyable diagnostics.
-- **No external requests**: all CSS, JS, images and fonts are local; the site works from any static host or subpath (relative URLs only).
+- **Local page assets**: all CSS, JS, images and fonts are local and URLs are relative, so the site works from any static host or subpath. The game itself fetches the community server list from GitHub when online; the list is display-only (the build uses an offline network provider) and the failure is ignored when offline.
 
 ## 4. Build and verification
 
-- `scripts/build.sh` reproduces the full source build (requires JDK 17, emsdk 4.0.7, 8 GB+ RAM).
-- `scripts/fetch-runtime.sh` fetches the pinned prebuilt runtime with SHA-256 checks.
+- `scripts/build.sh` reproduces the full source build (requires JDK 17, emsdk 4.0.7, 8 GB+ RAM; the low-memory environment variables are documented in its header and `docs/BUILD.md`).
+- `scripts/build-engine-local.sh` rebuilds only `mindustry.js` with the 4 GB settings used for the shipped engine.
+- `scripts/fetch-runtime.sh` fetches the pinned prebuilt wasmga fallback runtime with SHA-256 checks.
 - `scripts/verify-runtime.sh` checks the runtime files and page files.
 - `scripts/pack-assets.py` packs original assets into the two `.pak` files.
 - `tests/smoke.mjs` is the automated browser regression test (Playwright).
 
-The local build environment for this port had 4 GB RAM. `core:jar` and all Arc/Rhino jars built successfully in 39 seconds. TeaVM code generation exceeded the VM memory limit at `BALANCED` and `NONE` optimization levels (the process was killed at ~2.8 GB RSS), so the shipped engine uses the verified prebuilt wasmga artifacts, whose hashes match the live wasmga build. See `TESTING.md` and `docs/BUILD.md` for details.
+The local build environment for this port had 4 GB RAM. `core:jar` and all Arc/Rhino jars built successfully, and `tools:pack` regenerated the sprite atlas. Early TeaVM runs with default memory settings were killed near the VM memory limit; with `processMemory = 3100` and Gradle `-Xmx2200m -XX:MaxMetaspaceSize=300m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC`, a local `NONE` build (1m53s) and a local `BALANCED` build (1m10s) both succeeded. The shipped `site/assets/engine/mindustry.js` is the locally built `BALANCED` engine (12,870,228 bytes, SHA-256 `8109d077…`), and both data packs were packed locally from the original assets. `arc-natives.js`, `arc-natives.wasm` and `mindustry-host.js` are the verified wasmga prebuilt source/build outputs. The local music pack is byte-identical to the wasmga prebuilt pack; the local core pack differs only in atlas page order and `version.properties`. See `TESTING.md` and `docs/BUILD.md` for details.
 
 ## 5. Known limitations
 
-See `COMPATIBILITY.md` for the feature matrix and `site/about.html` for the user-facing list. The main limits are: single-player only (no multiplayer or mods), WebGL 2 required, 71 MB first load, single-threaded JS performance, browser-managed storage, and no physical mobile-device or Firefox/Safari test pass in this environment.
+See `COMPATIBILITY.md` for the feature matrix and `site/about.html` for the user-facing list. The main limits are: single-player only (no multiplayer or mods), WebGL 2 required, about 55 MB to reach the menu (42 MB core pack + 13 MB engine; the 28 MB music pack streams after start, about 84 MB total), single-threaded JS performance, browser-managed storage, and no physical mobile-device or Firefox/Safari test pass in this environment.

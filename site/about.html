@@ -39,8 +39,10 @@
           <thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
           <tbody>
             <tr><td>Startup and main menu</td><td><span class="badge badge-yes">Verified</span></td><td>Loads the original menu with the original logo and UI.</td></tr>
-            <tr><td>Single-player campaign (Serpulo &amp; Erekir)</td><td><span class="badge badge-yes">Verified</span></td><td>Planet selection (Serpulo and Erekir), Serpulo sector map and Ground Zero launch were checked. Erekir gameplay was not launched in the test pass.</td></tr>
-            <tr><td>Sandbox, custom games and maps</td><td><span class="badge badge-yes">Verified</span></td><td>Custom Game → Sandbox on Ancient Caldera was checked. The map editor and importing custom maps were not exercised.</td></tr>
+            <tr><td>Campaign: Serpulo</td><td><span class="badge badge-yes">Verified</span></td><td>Planet selection, sector map and Ground Zero launch were checked; the objective HUD and sector save worked.</td></tr>
+            <tr><td>Campaign: Erekir</td><td><span class="badge badge-part">Not tested</span></td><td>Erekir is selectable in the planet dialog and rendered; its campaign was not launched in the test pass.</td></tr>
+            <tr><td>Custom Game → Sandbox</td><td><span class="badge badge-yes">Verified</span></td><td>Ancient Caldera loaded; building, camera movement and zoom were checked.</td></tr>
+            <tr><td>Survival / Attack / PvP, editor, custom maps</td><td><span class="badge badge-part">Included</span></td><td>The original modes, map editor and custom-map import are present but were not exercised in the test pass.</td></tr>
             <tr><td>Local saves</td><td><span class="badge badge-yes">Verified</span></td><td>Player files are written to IndexedDB automatically and restored on reload.</td></tr>
             <tr><td>Backup export / import</td><td><span class="badge badge-yes">Verified</span></td><td>Port menu → Export backup / Import backup. Backups contain saves, settings, schematics and maps.</td></tr>
             <tr><td>Save file import / export in game</td><td><span class="badge badge-part">Included</span></td><td>The game’s save dialog uses the browser’s download and file picker through the host. The port’s own backup export/import was verified; the in-game save export/import buttons were not exercised.</td></tr>

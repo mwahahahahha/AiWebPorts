@@ -9,9 +9,12 @@
 # Usage:
 #   EMSDK=/path/to/emsdk ./scripts/build.sh
 #   TEAVM_OPT=NONE TEAVM_MEM=3000 ./scripts/build.sh   # low-memory fallback, slower JS
-#   TEAVM_OPT=BALANCED TEAVM_MEM=3100 GRADLE_MEM=2200m \
+#   TEAVM_OPT=BALANCED TEAVM_MEM=3100 \
 #     GRADLE_JVMARGS='-Xmx2200m -XX:MaxMetaspaceSize=300m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC' \
+#     ROOT_JVMARGS='-Xms256m -Xmx2000m -XX:MaxMetaspaceSize=700m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC' \
 #     ./scripts/build.sh   # 4 GB RAM path used for the shipped build
+#   (GRADLE_JVMARGS sets the TeaVM project heap; ROOT_JVMARGS sets core:jar/tools:pack;
+#    the JDK add-opens flags required by Mindustry's kapt build are appended automatically.)
 #
 # Outputs go to site/assets/engine and site/assets/paks. The prebuilt runtime can also be
 # fetched with scripts/fetch-runtime.sh when you do not want to compile.
@@ -25,6 +28,20 @@ TEAVM_OPT="${TEAVM_OPT:-BALANCED}"
 TEAVM_MEM="${TEAVM_MEM:-6000}"
 GRADLE_MEM="${GRADLE_MEM:-6g}"
 GRADLE_JVMARGS="${GRADLE_JVMARGS:--Xmx${GRADLE_MEM} -XX:MaxMetaspaceSize=1g}"
+ROOT_JVMARGS="${ROOT_JVMARGS:-$GRADLE_JVMARGS}"
+ADD_OPENS="--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED \
+--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED \
+--add-opens=java.base/sun.reflect.annotation=ALL-UNNAMED"
+ROOT_GRADLE_ARGS=("-Dorg.gradle.jvmargs=$ROOT_JVMARGS $ADD_OPENS")
 
 MINDUSTRY_COMMIT=17012d61d9e4c3cbd9820d87e81c24495486ac53
 ARC_COMMIT=7445105cd2683daf5b9ac7033ebb07265d3e814d
@@ -97,13 +114,13 @@ echo "==> Compiling FreeType and SoLoud to WebAssembly (emsdk 4.0.7)"
 echo "==> Building Mindustry, Arc and Rhino jars"
 (
   cd "$WORK/Mindustry"
-  ./gradlew core:jar -Pbuildversion=160.7 -PlocalRhino --no-daemon
+  ./gradlew core:jar -Pbuildversion=160.7 -PlocalRhino --no-daemon "${ROOT_GRADLE_ARGS[@]}"
 )
 
 echo "==> Packing sprites (tools:pack)"
 (
   cd "$WORK/Mindustry"
-  ./gradlew tools:pack -Pbuildversion=160.7 -PlocalRhino --no-daemon
+  ./gradlew tools:pack -Pbuildversion=160.7 -PlocalRhino --no-daemon "${ROOT_GRADLE_ARGS[@]}"
 )
 
 echo "==> Generating block-to-building factories"

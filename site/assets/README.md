@@ -10,4 +10,4 @@ This folder holds the files the browser needs at runtime:
 - `brand/logo.png`, `brand/icon.png` — original Mindustry logo and icon.
 - `brand/hero.png` — real gameplay screenshot used on the landing page.
 
-The runtime files are checked by `scripts/verify-runtime.sh`; checksums and build notes are in `docs/BUILD.md`. To rebuild them from source, run `scripts/build.sh` (or `scripts/build-engine-local.sh` for only the engine). To fetch the verified wasmga prebuilt fallback instead, run `scripts/fetch-runtime.sh`.
+Run `scripts/verify-runtime.sh` from the repository root to check the runtime files; checksums and build notes are in `docs/BUILD.md`. To rebuild them from source, run `scripts/build.sh` from the repository root (or `scripts/build-engine-local.sh` for only the engine). To fetch the verified wasmga prebuilt fallback instead, run `scripts/fetch-runtime.sh`.

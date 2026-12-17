@@ -52,6 +52,7 @@ Earlier interactive checks also ran with the wasmga prebuilt `BALANCED` engine a
 6. **Backup import was only reachable after starting the game** — added an “Import backup” button to the landing page actions.
 7. **Landing fact said ~71 MB** — corrected to “~55 MB to start · music streams” (42 MB core + 13 MB engine; 28 MB music streams after start; ~84 MB total).
 8. **Save pill could stay on “Saving…” under heavy writes** — the automated test caught a write queued in the short window after the sync loop exited but before `state.syncing` was cleared; its scheduled flush saw `syncing` set and returned without writing. The `finally` block now schedules another flush when pending writes or `syncAgain` remain.
+9. **About-page links failed offline** — `README.md`, `TESTING.md`, `COMPATIBILITY.md`, `NOTICE.md`, `ASSET-LICENSES.md` and `LICENSE` are now in `OFFLINE_FILES`, and the cache name was bumped to `mindustry-web-v160.7-4` so offline users can open the license and testing documents.
 
 ## 3. Automated smoke test
 

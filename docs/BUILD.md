@@ -72,10 +72,13 @@ EMSDK=/path/to/emsdk ./scripts/build.sh
 Low-memory invocation (the settings used for this port):
 
 ```bash
-EMSDK=/path/to/emsdk TEAVM_OPT=BALANCED TEAVM_MEM=3100 GRADLE_MEM=2200m \
+EMSDK=/path/to/emsdk TEAVM_OPT=BALANCED TEAVM_MEM=3100 \
 GRADLE_JVMARGS='-Xmx2200m -XX:MaxMetaspaceSize=300m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC' \
+ROOT_JVMARGS='-Xms256m -Xmx2000m -XX:MaxMetaspaceSize=700m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC' \
 ./scripts/build.sh
 ```
+
+`GRADLE_JVMARGS` sets the heap for the TeaVM `port/web` build. `ROOT_JVMARGS` sets the heap for the two root Gradle calls (`core:jar` and `tools:pack`); the `--add-opens` flags Mindustry's kapt build needs are appended automatically.
 
 > **Verification note:** the individual stages above were run in the wasmga checkout in this VM. The from-scratch `scripts/build.sh` wrapper (fresh fetch + patch + native build + jars + TeaVM + packs) was not run end-to-end here because the VM has only 4 GB RAM and no swap. The wrapper is assembled from the wasmga build script and the commands that were run; expect to adjust `GRADLE_JVMARGS` or use a machine with 8 GB+ for the full pipeline.
 
@@ -112,7 +115,7 @@ python3 scripts/pack-assets.py <out-dir> <core/assets> <dir-with-vfxshaders>
 
 ## 6. After changing runtime files
 
-1. Bump `CACHE_NAME` in **both** `site/sw.js` and `site/app.js` (currently `mindustry-web-v160.7-3`).
+1. Bump `CACHE_NAME` in **both** `site/sw.js` and `site/app.js` (currently `mindustry-web-v160.7-4`).
 2. Update `CORE_BYTES` in `site/app.js` if `mindustry-core.pak` changed (currently `41995534`).
 3. Update the checksums in `scripts/verify-runtime.sh` and the tables in this file, `NOTICE.md` and `ASSET-LICENSES.md`.
 4. Run `./scripts/verify-runtime.sh` and `node --check site/app.js site/sw.js`.

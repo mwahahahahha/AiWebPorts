@@ -2,7 +2,7 @@
 
 An unofficial browser port of **Mindustry v160.7** — the automation tower-defense RTS by Anuken. The original Java game code, Arc engine, maps, sprites, sounds, music and fonts run in a modern browser; nothing is a remake.
 
-- **Playable site:** [`site/index.html`](site/index.html) (static files, no server code)
+- **Playable site:** [`index.html`](index.html) (static files, no server code)
 - **Engine:** TeaVM 0.16.0 (Java → JavaScript), built locally from the pinned source with `BALANCED` optimization
 - **Native audio/fonts:** FreeType + SoLoud compiled to WebAssembly with Emscripten 4.0.7
 - **Assets:** original Mindustry v160.7 assets, packed unchanged into two `.pak` files
@@ -83,7 +83,7 @@ GRADLE_JVMARGS='-Xmx2200m -XX:MaxMetaspaceSize=300m -XX:ReservedCodeCacheSize=48
 ./scripts/build-engine-local.sh
 ```
 
-This port was built in a 4 GB RAM VM. `core:jar`, `tools:pack`, the Arc/Rhino jars and TeaVM with `BALANCED` optimization all completed there using the low-memory settings above. See [`docs/BUILD.md`](docs/BUILD.md) for exact revisions, commands and checksums.
+This port was built in a 4 GB RAM VM. `core:jar`, `tools:pack`, the Arc/Rhino jars and TeaVM with `BALANCED` optimization all completed there using the low-memory settings above. See [`docs/BUILD.md`](https://github.com/mwahahahahha/AiWebPorts/blob/mindustry/docs/BUILD.md) for exact revisions, commands and checksums.
 
 If you do not want to compile, `scripts/fetch-runtime.sh` downloads the verified prebuilt wasmga runtime (same GPL source, checksums checked). The shipped site uses the locally built engine and locally packed assets; `scripts/verify-runtime.sh` checks them.
 
@@ -105,7 +105,7 @@ The smoke test covers landing, loading, main menu, sandbox start, save creation,
 3. **Original assets → data packs.** `scripts/pack-assets.py` packs `core/assets` plus Arc’s `vfxshaders/` into `mindustry-core.pak` (42 MB) and `mindustry-music.pak` (28 MB). Music is listed lazily in the core pack and streamed by the host after startup.
 4. **Host page.** `site/app.js` loads the engine, passes input events to the game, mirrors `/data` files to IndexedDB, and adds backup export/import, reset, offline caching, fullscreen, mute, help and error handling.
 
-More detail: [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md).
+More detail: [`docs/TECHNICAL_REPORT.md`](https://github.com/mwahahahahha/AiWebPorts/blob/mindustry/docs/TECHNICAL_REPORT.md).
 
 ## Known limitations
 
