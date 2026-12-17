@@ -38,7 +38,7 @@ See [docs/FEATURE_COMPATIBILITY.md](docs/FEATURE_COMPATIBILITY.md) for the full 
 | `scripts/build-local.sh` | Rebuilds `web/jadx-gui-all.jar` locally (needs JDK 17+, git, zip, network). |
 | `scripts/serve.mjs` | Local static server with HTTP Range support. |
 | `.github/workflows/build-jadx-web.yml` | GitHub Actions workflow that builds the JAR and commits it to `web/jadx-gui-all.jar` on the `Jadx` branch. |
-| `tests/` | Playwright regression/smoke test scripts used for the recorded results. |
+| `tests/` | Playwright smoke/UI/project tests plus AiWebPorts main-site integration checks (`main-site-jadx.mjs`, `sw-range-check.mjs`) used for the recorded results. |
 | `docs/` | Technical report, feature compatibility, testing results and asset/license report. |
 
 ## Build

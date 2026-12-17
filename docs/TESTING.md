@@ -104,7 +104,7 @@ The main-site changes (`branches.json`, `js/data.js`, `js/apps/index.js`, `js/br
 | Sample load and export inside the main-site iframe | Passed; `Try sample APK` loaded `small.apk` at 73.8 s; `Export ZIP` downloaded `small.zip` (7,129 bytes, ZIP magic OK) at 75.0 s. A screenshot of the loaded state showed the original JADX Swing GUI with the `small.apk` project tree inside the branch-app window; the post-export screenshot showed the “Export ready — small.zip (7.0 KB) was saved to your browser downloads” toast. |
 | Raw main content | `branches.json` lists `jadx` (branch `Jadx`, `repoPath: web`, entry `index.html`, source `github`); `assets/icons/app-jadx.webp` is 3,656 bytes served as `image/webp` and is identical to the generated icon. |
 
-The browser test script is outside the branch under the port workspace (`main-site-jadx.mjs`); the branch ships `tests/` for the app itself. Early attempts of this test failed because the script clicked `#start-btn` (the main site uses `[data-tb="start"]`), then because the logos/sample were not yet staged and GitHub did not expose `Content-Range` through CORS, then because the JAR URL filter in the script was too narrow. The final run passed with the results above.
+The integration test scripts are shipped in this branch as `tests/main-site-jadx.mjs` (full iframe flow) and `tests/sw-range-check.mjs` (proxy and Range check). Early attempts of this test failed because the script clicked `#start-btn` (the main site uses `[data-tb="start"]`), then because the logos/sample were not yet staged and GitHub did not expose `Content-Range` through CORS, then because the JAR URL filter in the script was too narrow. The final run passed with the results above.
 
 ## 7. Automated tests in this branch
 
@@ -121,8 +121,10 @@ node smoke.mjs http://127.0.0.1:8080/web/index.html
 - `ui-actions.mjs` — tree/code view, filter, text search, JADX export and open actions, drag-and-drop.
 - `save-project.mjs` — save project download, re-upload reopen.
 - `real-apk.mjs` — parameterized (`TEST_APK=/path/to/app.apk`) real-APK load and export test.
+- `main-site-jadx.mjs` — AiWebPorts main-site integration test: Start → GitHub Apps → JADX tile, iframe launch, service-worker Range proxy, sample load and ZIP export inside the iframe. It expects the main-site HTML/JS/`sw.js` to be served on `http://127.0.0.1:8090/` by default (pass another base URL as the first argument); the service worker then loads the JADX branch build from GitHub.
+- `sw-range-check.mjs` — quick service-worker proxy check against the same base URL: JAR Range requests must return 206 with the correct `Content-Range`, and `index.html`, logos, `app.js` and `sample/small.apk` must return 200.
 
-Notes: the tests use Chromium's full build (`channel: 'chromium'`) and require Linux libraries/fonts if run in a minimal container. Timings are not asserted; the tests assert state transitions, downloads and ZIP structure.
+Notes: the tests use Chromium's full build (`channel: 'chromium'`) and require Linux libraries/fonts if run in a minimal container. Timings are not asserted; the tests assert state transitions, downloads and ZIP structure. Logs, screenshots and downloaded ZIPs are written under `tests-out/`.
 
 ## 8. Not tested
 
