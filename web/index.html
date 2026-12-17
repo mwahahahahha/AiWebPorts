@@ -3,67 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ghidra 12.2 — Web</title>
-  <link rel="icon" type="image/png" href="assets/ghidra-icon-32.png">
-  <link rel="stylesheet" href="styles.css">
-  <script>
-    // Capture console output early: the launcher and CheerpJ log progress here.
-    window.__cjl = [];
-    for (const k of ['log', 'info', 'warn', 'error', 'debug']) {
-      const orig = console[k].bind(console);
-      console[k] = (...args) => {
-        try {
-          window.__cjl.push(k + ': ' + args.map((x) => (x && x.stack) || String(x)).join(' '));
-          if (window.__cjl.length > 4000) window.__cjl.splice(0, 1000);
-        } catch (e) {}
-        orig(...args);
-      };
-    }
-    window.addEventListener('error', (e) => window.__cjl.push('window.error: ' + e.message));
-    window.addEventListener('unhandledrejection', (e) => window.__cjl.push('unhandledrejection: ' + ((e.reason && e.reason.stack) || e.reason)));
-  </script>
-  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <meta name="description" content="angr management web port — the angr 9.2.99 binary analysis framework running fully in the browser on Pyodide and WebAssembly.">
+  <title>angr management — web port</title>
+  <link rel="icon" type="image/png" href="assets/angr_32x32.png">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div id="stage">
-    <div id="display"></div>
-  </div>
-
-  <div id="boot" role="status" aria-live="polite">
-    <div class="boot-card">
-      <div class="boot-head">
-        <img src="assets/ghidra-icon-64.png" alt="" width="48" height="48">
-        <div>
-          <h1>Ghidra <span>12.2</span></h1>
-          <p class="sub">Software Reverse Engineering Suite &mdash; running in your browser</p>
-        </div>
+  <!-- Boot / splash screen (original angr-management splash art) -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <div class="boot-art">
+        <img class="boot-splash" src="assets/angr-splash.png" width="620" height="300" alt="angr management">
+        <span class="boot-ribbon">web port</span>
       </div>
-      <p id="boot-status">Loading CheerpJ 5.0 (Java 25 preview)&hellip;</p>
-      <div class="bar"><div id="boot-bar"></div></div>
-      <ol id="boot-steps">
-        <li data-step="runtime">Start CheerpJ browser JVM</li>
-        <li data-step="jar">Load Ghidra runtime (ghidra-web.jar)</li>
-        <li data-step="modules">Discover Ghidra modules and themes</li>
-        <li data-step="ui">Open Ghidra windows</li>
-      </ol>
-      <details id="boot-details">
-        <summary>Startup log</summary>
-        <pre id="boot-log"></pre>
-      </details>
-      <p class="fine">First start downloads the runtime and Ghidra data (about 100&nbsp;MB). Later starts reuse browser cache. Ghidra 12.2 is Apache-2.0 licensed. Browser JVM: CheerpJ Community Edition (personal / non-business use; see <a href="docs/asset-license-report.md">licensing notes</a>).</p>
+      <h1 class="boot-title">angr management <span>in your browser</span></h1>
+      <p class="boot-desc">
+        The real <strong>angr 9.2.99</strong> binary analysis framework — cle, pyvex, capstone, claripy and z3 —
+        running locally as WebAssembly inside Pyodide (CPython 3.14). No server, no upload: your binaries stay on this device.
+      </p>
+      <div class="boot-progress" aria-hidden="true"><div id="bootBar" class="boot-bar"></div></div>
+      <div class="boot-row"><span id="bootStage">Starting…</span><span id="bootPct" class="mono">0%</span></div>
+      <ul id="bootSteps" class="boot-steps"></ul>
+      <p class="boot-note">
+        First start downloads the Pyodide runtime and about 25 MB of pinned Python wheels (z3-solver, angr, sympy, networkx…).
+        They are cached by the browser for later visits.
+      </p>
     </div>
   </div>
 
-  <div id="corner" hidden>
-    <span id="corner-dot"></span>
-    <span id="corner-text">Ghidra 12.2 web</span>
-    <button id="corner-toggle" title="Show startup log" aria-label="Show startup log">Log</button>
-  </div>
-  <div id="logpanel" hidden>
-    <div class="log-head"><strong>Startup / runtime log</strong><button id="log-close" aria-label="Close log">&times;</button></div>
-    <pre id="log-body"></pre>
+  <!-- Application -->
+  <div id="app" class="app is-hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/angr_48x48.png" width="30" height="30" alt="angr logo">
+        <div class="brand-text">
+          <span class="brand-name">angr management</span>
+          <span class="brand-tag">web port</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnOpen" class="btn btn-primary" title="Open an ELF, PE, Mach-O or other binary supported by cle">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1.5 3.5A1.5 1.5 0 0 1 3 2h3l1.5 1.5H13A1.5 1.5 0 0 1 14.5 5v1H3.2L1.5 11V3.5Zm1 3h12.1l-1.4 5.3a1.5 1.5 0 0 1-1.45 1.1H3.2a1.5 1.5 0 0 1-1.45-1.1L2.5 6.5Z"/></svg>
+          Open binary
+        </button>
+        <button id="btnSample" class="btn" title="Load the bundled x86-64 crackme sample">Load sample <code>crackme</code></button>
+        <input type="file" id="fileInput" hidden>
+      </div>
+      <div class="top-meta">
+        <span class="pill" id="pillRuntime"><i class="dot"></i><span id="pillRuntimeText">starting…</span></span>
+        <span class="pill pill-strong" title="angr version running inside Pyodide">angr 9.2.99</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Functions">
+        <div class="side-head">
+          <span>Functions</span>
+          <span class="badge" id="funcCount" title="Number of functions found by CFGFast">0</span>
+        </div>
+        <div class="side-search">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M7 1.5a5.5 5.5 0 1 0 3.36 9.85l3.14 3.15a.75.75 0 1 0 1.06-1.06l-3.15-3.15A5.5 5.5 0 0 0 7 1.5Zm0 1.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+          <input id="funcSearch" type="search" placeholder="Filter functions…" autocomplete="off" spellcheck="false" aria-label="Filter functions">
+        </div>
+        <div id="funcList" class="func-list" role="listbox" aria-label="Function list"></div>
+      </aside>
+
+      <main class="main">
+        <div id="binaryBar" class="binary-bar is-hidden"></div>
+
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Views">
+          <button class="tab is-active" data-tab="disasm" role="tab" aria-selected="true">Disassembly</button>
+          <button class="tab" data-tab="decompiler" role="tab" aria-selected="false">Decompiler</button>
+          <button class="tab" data-tab="hex" role="tab" aria-selected="false">Hex</button>
+          <button class="tab" data-tab="strings" role="tab" aria-selected="false">Strings</button>
+          <button class="tab" data-tab="graph" role="tab" aria-selected="false">Call graph</button>
+          <button class="tab" data-tab="symexec" role="tab" aria-selected="false">Symbolic execution</button>
+        </nav>
+
+        <div class="views" id="views">
+          <section id="view-disasm" class="view is-active" role="tabpanel"></section>
+          <section id="view-decompiler" class="view" role="tabpanel"></section>
+          <section id="view-hex" class="view" role="tabpanel"></section>
+          <section id="view-strings" class="view" role="tabpanel"></section>
+          <section id="view-graph" class="view view-graph" role="tabpanel">
+            <div class="graph-wrap" id="graphWrap">
+              <canvas id="graphCanvas" aria-label="Function call graph"></canvas>
+              <div class="graph-tools">
+                <button class="btn btn-small" data-action="graph-fit" title="Fit the whole graph in view">Fit</button>
+                <button class="btn btn-small" data-action="graph-center" title="Center on the selected function">Center on selection</button>
+                <span class="graph-hint">drag to pan · wheel to zoom · click to select · double-click to disassemble</span>
+              </div>
+              <div class="graph-legend">
+                <span><i class="lg lg-fn"></i>function</span>
+                <span><i class="lg lg-lib"></i>PLT / library stub</span>
+                <span><i class="lg lg-sel"></i>selected</span>
+              </div>
+            </div>
+          </section>
+          <section id="view-symexec" class="view" role="tabpanel"></section>
+        </div>
+      </main>
+    </div>
+
+    <section class="dock" id="dock" aria-label="Log and Python console">
+      <div class="dock-head">
+        <button class="dock-tab is-active" data-dock="log">Log</button>
+        <button class="dock-tab" data-dock="console">Python console</button>
+        <span class="dock-spacer"></span>
+        <span class="dock-hint" id="dockHint">job output from angr · press F12 for the browser console</span>
+        <button id="dockToggle" class="dock-toggle" title="Collapse panel" aria-label="Collapse panel">▾</button>
+      </div>
+      <div class="dock-body">
+        <div id="dock-log" class="dock-view is-active">
+          <div id="logList" class="log-list"></div>
+        </div>
+        <div id="dock-console" class="dock-view">
+          <div id="consoleOut" class="console-out"></div>
+          <div class="console-presets" id="consolePresets">
+            <button class="chip" data-action="console-preset" data-code="p.arch.name">p.arch.name</button>
+            <button class="chip" data-action="console-preset" data-code="hex(p.entry)">hex(p.entry)</button>
+            <button class="chip" data-action="console-preset" data-code="len(cfg.kb.functions)">len(cfg.kb.functions)</button>
+            <button class="chip" data-action="console-preset" data-code="sorted(f.name for f in cfg.kb.functions.values())[:24]">function names</button>
+            <button class="chip" data-action="console-preset" data-code="claripy.BVS('x', 32) + 5 == 42">claripy</button>
+          </div>
+          <div class="console-bar">
+            <textarea id="consoleIn" rows="2" spellcheck="false" autocomplete="off" placeholder=">>> p and cfg are ready — try: hex(p.entry)   (Ctrl+Enter to run)"></textarea>
+            <button id="consoleRun" class="btn btn-primary">Run</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast is-hidden" role="alert"></div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

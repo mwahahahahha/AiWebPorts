@@ -1,0 +1,13 @@
+{
+  "name": "angr-web-port-tests",
+  "private": true,
+  "type": "module",
+  "description": "Regression tests for the angr 9.2.99 web port (Node + Pyodide and Playwright browser smoke test).",
+  "scripts": {
+    "test": "node runner.test.mjs",
+    "test:browser": "node browser-smoke.mjs"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}
