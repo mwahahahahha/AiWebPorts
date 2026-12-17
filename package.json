@@ -1,0 +1,16 @@
+{
+  "name": "mindustry-web",
+  "version": "160.7.0",
+  "private": true,
+  "description": "Unofficial browser port of Mindustry v160.7 (TeaVM + WebAssembly + original assets)",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 3000 --directory site",
+    "test": "node tests/smoke.mjs",
+    "verify": "bash scripts/verify-runtime.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

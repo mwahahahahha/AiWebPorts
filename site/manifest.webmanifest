@@ -1,0 +1,27 @@
+{
+  "name": "Mindustry Web",
+  "short_name": "Mindustry",
+  "description": "The original Mindustry v160.7 factory tower-defense RTS, compiled from Java to run in your browser.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d10",
+  "theme_color": "#101318",
+  "categories": ["games", "strategy"],
+  "icons": [
+    {
+      "src": "assets/brand/icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

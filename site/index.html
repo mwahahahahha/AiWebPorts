@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Mindustry Web — Play Mindustry in your browser</title>
+  <meta name="description" content="Play the original Mindustry v160.7 factory tower-defense RTS in your browser. Campaign, sandbox, local saves and original assets. No install or account.">
+  <meta name="theme-color" content="#101318">
+  <meta property="og:title" content="Mindustry Web — Play Mindustry in your browser">
+  <meta property="og:description" content="The original Mindustry RTS, compiled from Java to run in your browser. Single-player campaign, sandbox and local saves.">
+  <meta property="og:type" content="website">
+      <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" type="image/png" href="assets/brand/icon.png">
+  <link rel="apple-touch-icon" href="assets/brand/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/engine/mindustry-host.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-phase="splash">
+  <div id="stage">
+    <header id="topbar" class="topbar" aria-hidden="true">
+      <div class="topbar-brand">
+        <img src="assets/brand/icon.png" alt="" width="24" height="24">
+        <span class="topbar-name">Mindustry</span>
+        <span class="topbar-tag">web</span>
+      </div>
+      <button id="savePill" class="save-pill" type="button" data-state="idle" title="Local save status" aria-label="Local save status: checking storage">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="saveLabel">Saves on</span>
+      </button>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Mute sound" title="Mute sound" aria-pressed="false">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 8.5H3v7h3.5L11 19V5Z"/><path d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="icon-off" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 8.5H3v7h3.5L11 19V5Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/></svg>
+        </button>
+        <button id="btnMenu" class="menu-btn" type="button" aria-label="Open port menu" aria-expanded="false" aria-controls="drawer" title="Port menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>
+          <span>Menu</span>
+        </button>
+      </div>
+    </header>
+    <div id="viewport">
+      <canvas id="canvas" tabindex="0" aria-label="Mindustry game view"></canvas>
+    </div>
+  </div>
+
+  <section id="splash" class="splash has-art" aria-label="Mindustry Web start screen">
+    <div class="splash-art" aria-hidden="true"></div>
+    <div class="splash-shade" aria-hidden="true"></div>
+    <div class="splash-content">
+      <div class="splash-main">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Original game · compiled for the web</p>
+        <img class="splash-logo" src="assets/brand/logo.png" alt="Mindustry" width="768" height="107">
+        <h1>Build the factory.<br><span>Hold the line.</span></h1>
+        <p class="lede">Mindustry’s automation tower-defense RTS, running from its real Java code and original assets. Mine resources, build supply lines and defend your Core across Serpulo and Erekir.</p>
+        <div class="splash-actions">
+          <button id="btnPlay" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2Z"/></svg>
+            <span>Play now</span>
+          </button>
+          <button id="btnControls" class="btn btn-ghost" type="button">Controls</button>
+          <button id="btnImportLanding" class="btn btn-ghost" type="button" title="Restore a Mindustry Web backup file">Import backup</button>
+        </div>
+        <p id="savedHint" class="saved-hint">Single-player saves stay in this browser. No account needed.</p>
+      </div>
+      <aside class="splash-card" aria-label="About this port">
+        <div class="card-kicker">Port facts</div>
+        <dl class="facts">
+          <div><dt>Game</dt><dd>Mindustry v160.7</dd></div>
+          <div><dt>Runtime</dt><dd>TeaVM 0.16 · WebAssembly audio</dd></div>
+          <div><dt>First load</dt><dd>~55 MB to start · music streams</dd></div>
+          <div><dt>Playable</dt><dd>Campaign · Sandbox · Saves</dd></div>
+          <div><dt>Needs</dt><dd>WebGL 2 · Keyboard, mouse or touch</dd></div>
+        </dl>
+        <div class="card-foot">No install. No account. Runs locally in your browser.</div>
+      </aside>
+    </div>
+    <footer class="splash-footer">
+      <span>Unofficial web port · GPL-3.0 · Built from Mindustry’s source</span>
+      <nav aria-label="Links">
+        <a href="about.html">About &amp; licenses</a>
+        <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener">Original game ↗</a>
+      </nav>
+    </footer>
+  </section>
+
+  <section id="loading" class="loading" hidden aria-live="polite" aria-label="Loading Mindustry">
+    <div class="loading-card">
+      <img class="loading-logo" src="assets/brand/logo.png" alt="Mindustry" width="768" height="107">
+      <div class="loading-status">
+        <span id="loadTitle">Loading Mindustry</span>
+        <span id="loadPercent">0%</span>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading progress">
+        <span id="loadBar"></span>
+      </div>
+      <p id="loadDetail" class="loading-detail">Preparing the game…</p>
+      <div class="loading-foot" aria-hidden="true"><span>WebGL 2</span><span>TeaVM</span><span>WebAssembly</span><span>Local saves</span></div>
+    </div>
+  </section>
+
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="drawer" class="drawer" hidden aria-label="Port menu">
+    <div class="drawer-head">
+      <div>
+        <div class="card-kicker">Mindustry Web</div>
+        <h2>Port menu</h2>
+      </div>
+      <button id="btnDrawerClose" class="icon-btn" type="button" aria-label="Close port menu" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="drawer-section">
+      <h3>Local saves</h3>
+      <p id="storageSummary" class="stat-line">Checking this browser…</p>
+      <p id="storageTime" class="muted-line">Saves are written automatically while you play.</p>
+      <p id="storageQuota" class="muted-line"></p>
+      <div class="btn-grid">
+        <button id="btnSync" class="btn btn-small" type="button">Sync now</button>
+        <button id="btnExport" class="btn btn-small" type="button">Export backup</button>
+        <button id="btnImport" class="btn btn-small" type="button">Import backup</button>
+        <button id="btnReload" class="btn btn-small" type="button">Reload game</button>
+      </div>
+      <button id="btnReset" class="btn btn-small btn-danger" type="button">Erase local data…</button>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Offline play</h3>
+      <p id="offlineSummary" class="stat-line">Checking cache…</p>
+      <p class="muted-line">Cached files let you play again without downloading the game data.</p>
+      <button id="btnOffline" class="btn btn-small" type="button">Cache for offline play</button>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Help</h3>
+      <div class="btn-grid">
+        <button id="btnHelp" class="btn btn-small" type="button">Controls &amp; tips</button>
+        <a id="btnAbout" class="btn btn-small" href="about.html" target="_blank" rel="noopener">About &amp; licenses ↗</a>
+      </div>
+      <p class="muted-line" style="margin-bottom:0">Saving a campaign or map in the game writes it to this browser. Export a backup before clearing browser data.</p>
+    </section>
+
+    <p class="drawer-foot">Mindustry v160.7 · GPL-3.0 · TeaVM + Emscripten</p>
+  </aside>
+
+  <dialog id="helpDialog" class="modal" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <h2 id="helpTitle">Controls &amp; tips</h2>
+      <button id="btnHelpClose" class="icon-btn" type="button" aria-label="Close controls" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="controls-grid">
+        <div>
+          <h3>Desktop</h3>
+          <ul class="keys">
+            <li><span>Move / pan the camera</span><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrows</span></li>
+            <li><span>Aim, select, build</span><span>Mouse</span></li>
+            <li><span>Shoot, place, confirm</span><span>Left click</span></li>
+            <li><span>Remove or cancel</span><span>Right click</span></li>
+            <li><span>Zoom · rotate while placing</span><span>Mouse wheel</span></li>
+            <li><span>Pick a block from the hotbar</span><span><kbd>1</kbd>–<kbd>0</kbd></span></li>
+            <li><span>Pause the game</span><span><kbd>Space</kbd></span></li>
+            <li><span>Open the in-game menu / go back</span><span><kbd>Esc</kbd></span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Touch &amp; browser</h3>
+          <ul class="keys">
+            <li><span>Move and aim</span><span>Left joystick / drag</span></li>
+            <li><span>Build, shoot, use abilities</span><span>On-screen buttons</span></li>
+            <li><span>Fullscreen</span><span>Menu bar button or <kbd>F11</kbd></span></li>
+            <li><span>Mute the game</span><span>Speaker button</span></li>
+            <li><span>Save your progress</span><span>In-game <em>Save</em>, then keep the tab open briefly</span></li>
+            <li><span>Back up saves</span><span>Port menu → <em>Export backup</em></span></li>
+            <li><span>Return to this page</span><span>Reload the tab</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="modal-note">Click the game view if keyboard input does not respond. A reload ends the current unsaved match. Campaign progress and saves you created in-game stay in this browser. Multiplayer and mods are not included in this single-player port.</p>
+    </div>
+  </dialog>
+
+  <section id="fatal" class="fatal" hidden role="alertdialog" aria-modal="true" aria-labelledby="fatalTitle">
+    <div class="fatal-card">
+      <div class="fatal-badge" aria-hidden="true">!</div>
+      <h2 id="fatalTitle">Mindustry could not start</h2>
+      <p id="fatalMessage">An unexpected error occurred.</p>
+      <details>
+        <summary>Technical details</summary>
+        <pre id="fatalDetails"></pre>
+      </details>
+      <div class="fatal-actions">
+        <button id="btnFatalReload" class="btn btn-primary" type="button">Reload page</button>
+        <button id="btnFatalCopy" class="btn btn-ghost" type="button">Copy details</button>
+      </div>
+    </div>
+  </section>
+
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0d10;padding:24px;text-align:center">
+      <div><h1 style="margin:0 0 8px">Mindustry Web needs JavaScript</h1><p style="color:#aab4bf;max-width:440px">Enable JavaScript in your browser to run the game. It needs WebGL 2 and WebAssembly.</p></div>
+    </div>
+  </noscript>
+</body>
+</html>

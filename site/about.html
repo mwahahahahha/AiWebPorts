@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About &amp; licenses — Mindustry Web</title>
+  <meta name="description" content="How the Mindustry Web port works, what is supported, known limits, credits and licenses.">
+  <meta name="theme-color" content="#101318">
+  <link rel="icon" type="image/png" href="assets/brand/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="doc-body">
+  <header class="doc-top">
+    <a class="doc-brand" href="index.html"><img src="assets/brand/icon.png" alt="" width="26" height="26"> Mindustry Web</a>
+    <nav aria-label="Page links">
+      <a href="index.html">← Play</a>
+      <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener">Upstream game ↗</a>
+      <a href="https://github.com/wasmga-me/mindustry-wasm" target="_blank" rel="noopener">Port base ↗</a>
+    </nav>
+  </header>
+
+  <main class="doc-shell">
+    <p class="card-kicker">Unofficial browser port · v160.7</p>
+    <h1>About this port</h1>
+    <p class="doc-lede">Mindustry Web runs the original Mindustry v160.7 game code in a modern browser. It is not a remake: the game logic, interface, maps, sprites, sounds and music come from the upstream project. The Java code is compiled ahead of time, and the browser supplies the screen, input, audio and storage.</p>
+
+    <section class="doc-card">
+      <h2>How it works</h2>
+      <p><strong>Game and engine.</strong> Mindustry v160.7 (upstream commit <code>17012d6</code>) and its Arc engine (commit <code>7445105</code>) are compiled from Java to JavaScript with <strong>TeaVM 0.16.0</strong>. The browser backend in <code>port/web</code> implements Arc’s graphics (WebGL 2), input, files, audio and storage layers. Small patches in <code>source/patches/</code> adapt the game and engine for the browser.</p>
+      <p><strong>Native pieces.</strong> FreeType (font rasterizing) and SoLoud (sound mixing) are compiled to WebAssembly with <strong>Emscripten 4.0.7</strong> into <code>arc-natives.wasm</code>. A generator, <code>port/natives/jni2wasm.py</code>, writes both sides of the Java-to-WebAssembly calls from Arc’s JNI bodies.</p>
+      <p><strong>Original assets.</strong> The game data pack is built from Mindustry’s own <code>core/assets</code> folder plus Arc’s visual-effects shaders. Sprites, maps, bundles, sounds and music are the original files, not replacements. The music pack streams in the background after the game starts.</p>
+      <p><strong>Page host.</strong> The page around the canvas loads the engine and data with a progress bar, passes keyboard, mouse, wheel and touch events to the game, stores player files in IndexedDB, and adds backup export/import, an offline cache and a fullscreen button. The game itself runs single-player; the browser build uses an offline network provider.</p>
+    </section>
+
+    <section class="doc-card">
+      <h2>Feature status</h2>
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Startup and main menu</td><td><span class="badge badge-yes">Verified</span></td><td>Loads the original menu with the original logo and UI.</td></tr>
+            <tr><td>Single-player campaign (Serpulo &amp; Erekir)</td><td><span class="badge badge-yes">Verified</span></td><td>Planet selection (Serpulo and Erekir), Serpulo sector map and Ground Zero launch were checked. Erekir gameplay was not launched in the test pass.</td></tr>
+            <tr><td>Sandbox, custom games and maps</td><td><span class="badge badge-yes">Verified</span></td><td>Custom Game → Sandbox on Ancient Caldera was checked. The map editor and importing custom maps were not exercised.</td></tr>
+            <tr><td>Local saves</td><td><span class="badge badge-yes">Verified</span></td><td>Player files are written to IndexedDB automatically and restored on reload.</td></tr>
+            <tr><td>Backup export / import</td><td><span class="badge badge-yes">Verified</span></td><td>Port menu → Export backup / Import backup. Backups contain saves, settings, schematics and maps.</td></tr>
+            <tr><td>Save file import / export in game</td><td><span class="badge badge-part">Included</span></td><td>The game’s save dialog uses the browser’s download and file picker through the host. The port’s own backup export/import was verified; the in-game save export/import buttons were not exercised.</td></tr>
+            <tr><td>Original music and sound effects</td><td><span class="badge badge-part">Included</span></td><td>SoLoud is compiled to WebAssembly and the audio context starts; the mute button was checked. Sound output was not listened to in the headless test environment.</td></tr>
+            <tr><td>Keyboard, mouse and touch input</td><td><span class="badge badge-part">Partly verified</span></td><td>Keyboard, mouse, wheel and build-menu clicks were verified on desktop. Touch controls are enabled on coarse-pointer devices; not tested on a physical phone or tablet here.</td></tr>
+            <tr><td>Fullscreen</td><td><span class="badge badge-yes">Verified</span></td><td>Use the toolbar button or <kbd>F11</kbd>. The in-game fullscreen setting is a no-op; the page owns fullscreen.</td></tr>
+            <tr><td>Offline play</td><td><span class="badge badge-yes">Verified</span></td><td>Port menu → Cache for offline play stores the engine and data in the browser cache for later offline starts.</td></tr>
+            <tr><td>Mods</td><td><span class="badge badge-no">Not available</span></td><td>TeaVM compiles classes ahead of time; dynamic mod loading is not supported in this build.</td></tr>
+            <tr><td>Multiplayer</td><td><span class="badge badge-no">Not available</span></td><td>The browser build uses an offline network provider. Joining or hosting games is disabled.</td></tr>
+            <tr><td>Gamepad</td><td><span class="badge badge-no">Not available</span></td><td>The host maps keyboard, mouse and touch only.</td></tr>
+            <tr><td>Steam / itch.io / desktop integration</td><td><span class="badge badge-no">Not available</span></td><td>Desktop-only services are not part of the web build.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>“Verified” means checked in this build during the port’s test pass in Chromium. “Included” means the code path is present but was not checked on the target hardware. See <a href="TESTING.md">TESTING.md</a> for the test log and <a href="COMPATIBILITY.md">COMPATIBILITY.md</a> for the full report.</p>
+    </section>
+
+    <section class="doc-card">
+      <h2>Known limitations</h2>
+      <ul>
+        <li><strong>First load is about 55 MB to start.</strong> The core data pack is 42 MB and the engine is about 13 MB; the 28 MB music pack streams after the game starts (about 84 MB in total). Later visits use the browser cache; use the port menu to cache everything for offline play.</li>
+        <li><strong>WebGL 2 is required.</strong> Browsers without WebGL 2 or hardware acceleration cannot run the game. A current Chrome, Edge, Firefox or Safari is recommended.</li>
+        <li><strong>Single-threaded JavaScript.</strong> The game runs on the browser main thread. Frame rate depends on the device and scene size; very large late-game factories can be slower than on desktop Java.</li>
+        <li><strong>Browser storage is not permanent.</strong> Clearing site data, using private windows, or browser storage pressure can remove local saves. Export a backup from the port menu to keep a copy.</li>
+        <li><strong>Reloading ends the current unsaved match.</strong> Save from the in-game menu first. Campaign progress and saves you created stay in the browser.</li>
+        <li><strong>No mods or multiplayer.</strong> These need runtime class loading and network sockets that this TeaVM build does not provide.</li>
+        <li><strong>Browser coverage.</strong> The test pass used Chromium. Firefox and Safari support the same APIs, but were not verified in this environment.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card">
+      <h2>Credits</h2>
+      <ul>
+        <li><strong>Mindustry</strong> — created by Anuken and contributors. Source, assets and music are distributed under GPL-3.0 at <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener">github.com/Anuken/Mindustry</a>.</li>
+        <li><strong>Arc</strong> — Anuken’s game framework, also GPL-3.0: <a href="https://github.com/Anuken/Arc" target="_blank" rel="noopener">github.com/Anuken/Arc</a>.</li>
+        <li><strong>wasmga-me/mindustry-wasm</strong> — the TeaVM browser backend, native bridge, host protocol and build patches this port is based on (GPL-3.0): <a href="https://github.com/wasmga-me/mindustry-wasm" target="_blank" rel="noopener">github.com/wasmga-me/mindustry-wasm</a>, commit <code>4e4497e5eb</code>.</li>
+        <li><strong>TeaVM</strong> (Apache-2.0), <strong>Emscripten</strong> (MIT / University of Illinois), <strong>FreeType</strong> (FreeType License / GPLv2), <strong>SoLoud</strong> (zlib), <strong>Rhino</strong> (MPL-2.0), <strong>lz4-java</strong> (Apache-2.0).</li>
+        <li><strong>Fonts</strong> — bundled by upstream Mindustry from Google Fonts; the upstream project notes that their authors are not recorded. They are redistributed here as part of the original game assets.</li>
+      </ul>
+      <p>This is an unofficial fan port. It is not affiliated with or endorsed by Anuken or the Mindustry contributors.</p>
+    </section>
+
+    <section class="doc-card">
+      <h2>Licenses and source</h2>
+      <p>Mindustry, its assets and this port are distributed under the <strong>GNU General Public License v3.0</strong>. The full license text is in <a href="LICENSE">LICENSE</a>. Asset details and attribution notes are in <a href="ASSET-LICENSES.md">ASSET-LICENSES.md</a>; third-party notices are in <a href="NOTICE.md">NOTICE.md</a>.</p>
+      <p>The corresponding source, build scripts and documentation are kept in the <a href="https://github.com/mwahahahahha/AiWebPorts/tree/mindustry" target="_blank" rel="noopener">AiWebPorts repository, branch <code>mindustry</code></a>. The upstream port base and exact pinned revisions are listed in <a href="README.md">README.md</a>.</p>
+      <div class="doc-actions">
+        <a class="btn btn-primary" href="index.html">← Back to the game</a>
+        <a class="btn btn-ghost" href="LICENSE">Read GPL-3.0</a>
+        <a class="btn btn-ghost" href="README.md">Build notes</a>
+      </div>
+    </section>
+
+    <p class="doc-footer">Mindustry Web · v160.7 · TeaVM 0.16.0 · Emscripten 4.0.7 · GPL-3.0</p>
+  </main>
+</body>
+</html>
