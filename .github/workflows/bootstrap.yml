@@ -1,0 +1,71 @@
+name: Bootstrap Wireshark Web source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [Wireshark]
+    paths:
+      - '.github/workflows/bootstrap.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    name: Import source, test and build web/
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download and extract source archive
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          PAGE_URL='https://tmpfiles.org/wJAxGdbd0w2C/wireshark-src.tar.gz'
+          PAGE="$(curl -fsSL --retry 5 --retry-delay 3 --max-time 60 "$PAGE_URL")"
+          DL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[^"]+' | head -1)"
+          test -n "$DL"
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -o /tmp/wireshark-src.tar.gz "$DL"
+          echo "681012fc132293a1881727bdc1966e84175df321bdc4f92e1d6eae3cf7ece248  /tmp/wireshark-src.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/ws-src
+          tar -xzf /tmp/wireshark-src.tar.gz -C /tmp/ws-src
+          cp -a /tmp/ws-src/. .
+          rm -f .github/workflows/bootstrap.yml
+          test -f package.json
+          test -f .github/workflows/build.yml
+          test -f tests/engine-regression.mjs
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install, test and build
+        run: |
+          set -euo pipefail
+          npm ci
+          node tests/engine-regression.mjs
+          npm run build
+          test -f dist/index.html
+          test -f dist/engine/wiregasm.wasm.gz
+          test -f dist/engine/wiregasm.data.gz
+          test -f dist/logo/wslogo-outlined.svg
+
+      - name: Commit imported source and web build
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf web
+          cp -a dist web
+          git add -A
+          git status --short | head -40
+          git commit -m "Import Wireshark Web port source and initial web/ build"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
